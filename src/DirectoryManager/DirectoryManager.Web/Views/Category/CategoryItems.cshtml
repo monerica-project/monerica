@@ -85,7 +85,8 @@
 @if (!string.IsNullOrWhiteSpace(Model.Description))
 {
     // Same rule as subcategory PageDetails: block-level HTML goes in a <div>, plain text in a <p>.
-    var descriptionHtml = ContentSanitizer.Sanitize(Model.Description);
+    // Only the first block goes above the sponsor; the rest is shown below the listings.
+    var descriptionHtml = DirectoryManager.Web.Helpers.PageIntroSplitter.Split(ContentSanitizer.Sanitize(Model.Description)).Lead;
     if (descriptionHtml.TrimStart().StartsWith("<p", StringComparison.OrdinalIgnoreCase)
         || descriptionHtml.TrimStart().StartsWith("<ul", StringComparison.OrdinalIgnoreCase))
     {
@@ -276,6 +277,18 @@
                 }
             </ul>
         </nav>
+    }
+
+    @{
+        var descriptionMore = string.IsNullOrWhiteSpace(Model.Description)
+            ? string.Empty
+            : DirectoryManager.Web.Helpers.PageIntroSplitter.Split(ContentSanitizer.Sanitize(Model.Description)).More;
+    }
+    @if (!string.IsNullOrEmpty(descriptionMore))
+    {
+        <section class="page-intro page-intro-more" aria-label="More about this section">
+            @Html.Raw(descriptionMore)
+        </section>
     }
 
 <hr />

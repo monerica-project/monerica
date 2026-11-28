@@ -13,8 +13,17 @@ namespace DirectoryManager.Web.Tests.Helpers
             Assert.Equal("<p>See <a href=\"/x\">x</a>.</p><p>Guides: y</p>", more);
         }
 
+        [Fact]
+        public void PlainTextWithBlankLine_SplitsThere()
+        {
+            var (lead, more) = PageIntroSplitter.Split("Places to buy XMR. <br /><br />Guides: <a href=\"/g\">G</a>");
+            Assert.Equal("Places to buy XMR.", lead);
+            Assert.Equal("<p>Guides: <a href=\"/g\">G</a></p>", more);
+        }
+
         [Theory]
         [InlineData("Plain text intro.")]
+        [InlineData("One line<br />second line")]
         [InlineData("<p>Only one paragraph.</p>")]
         [InlineData("<ul><li>a</li></ul>")]
         [InlineData("")]

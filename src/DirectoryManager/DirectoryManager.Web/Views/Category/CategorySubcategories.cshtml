@@ -60,7 +60,7 @@
 
 @if (!string.IsNullOrWhiteSpace(Model.Description))
 {
-    <p><span>@Html.Raw(ContentSanitizer.Sanitize(Model.Description))</span></p>
+    <p><span>@Html.Raw(DirectoryManager.Web.Helpers.PageIntroSplitter.Split(ContentSanitizer.Sanitize(Model.Description)).Lead)</span></p>
 }
 
 @if (!string.IsNullOrWhiteSpace(Model.Note))
@@ -200,6 +200,18 @@
             }
         </ul>
         </nav>
+
+@{
+    var descriptionMore = string.IsNullOrWhiteSpace(Model.Description)
+        ? string.Empty
+        : DirectoryManager.Web.Helpers.PageIntroSplitter.Split(ContentSanitizer.Sanitize(Model.Description)).More;
+}
+@if (!string.IsNullOrEmpty(descriptionMore))
+{
+    <section class="page-intro page-intro-more" aria-label="More about this section">
+        @Html.Raw(descriptionMore)
+    </section>
+}
 
 <hr />
 

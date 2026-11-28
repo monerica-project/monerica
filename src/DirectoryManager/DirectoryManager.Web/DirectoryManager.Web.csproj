@@ -27,11 +27,11 @@
 	  </PackageReference>
  
  
-	  <PackageReference Include="QRCoder" Version="1.8.1" />
+	  <PackageReference Include="QRCoder" Version="1.9.0" />
 	  <PackageReference Include="ScottPlot" Version="5.1.59" />
     <PackageReference Include="Serilog" Version="4.4.0" />
-    <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
-    <PackageReference Include="Serilog.Settings.Configuration" Version="10.0.1" />
+    <PackageReference Include="Serilog.AspNetCore" Version="11.0.0" />
+    <PackageReference Include="Serilog.Settings.Configuration" Version="11.0.0" />
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
     <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
       <PrivateAssets>all</PrivateAssets>
