@@ -196,5 +196,49 @@ namespace DirectoryManager.ReviewOrderChecker.Tests
             Assert.Equal(500, page.FinalUrl!.Length);
             Assert.Throws<System.Text.Json.JsonException>(() => OrderPageReader.Parse("Traceback: no json here", null));
         }
-    }
+    
+        private static DirectoryManager.Data.Models.DirectoryEntry Listing(DirectoryStatus status = DirectoryStatus.Verified, bool requireDetails = false) => new ()
+        {
+            DirectoryEntryId = 5, Name = "PegasusSwap", DirectoryEntryKey = "pegasusswap", Link = "https://pegasusswap.com", DirectoryStatus = status, RequireReviewVerificationDetails = requireDetails,
+        };
+
+        private static DirectoryEntryReview RealReview() => new () { Rating = 5, Body = "Swapped BTC to XMR, arrived in 20 minutes.", OrderUrl = "https://pegasusswap.com/order/x4eFLoWZDL" };
+
+        [Fact]
+        public void AutoApprove_OnlyWhenEverythingIsCertain()
+        {
+            var ok = OrderAutoApproveRules.Check(AiOrderCheckResult.ChecksOut, Good(), OwnSite, 120m, false, RealReview(), Listing());
+            Assert.True(ok.Ok, ok.Reason);
+        }
+
+        [Fact]
+        public void AutoApprove_IsRefused_ForEachDoubt()
+        {
+            (bool Ok, string Reason) Run(AiOrderCheckResult result = AiOrderCheckResult.ChecksOut, Action<OrderVerdict>? v = null, LinkFacts? facts = null, decimal? usd = 120m, bool shared = false, Action<DirectoryEntryReview>? r = null, DirectoryManager.Data.Models.DirectoryEntry? entry = null)
+            {
+                var verdict = Good();
+                v?.Invoke(verdict);
+                var review = RealReview();
+                r?.Invoke(review);
+                return OrderAutoApproveRules.Check(result, verdict, facts ?? OwnSite, usd, shared, review, entry ?? Listing());
+            }
+
+            Assert.False(Run(result: AiOrderCheckResult.CouldNotVerify).Ok);
+            Assert.False(Run(result: AiOrderCheckResult.InProgress).Ok);
+            Assert.False(Run(v: x => x.Confidence = 0.8m).Ok);                  // fine for "checks out", not for this
+            Assert.False(Run(v: x => x.ReviewFitsOrder = "unclear").Ok);
+            Assert.False(Run(v: x => x.Issues.Add("Amount in the review differs from the order.")).Ok);
+            Assert.False(Run(v: x => x.OrderStatus = OrderProofStatus.Sending).Ok);
+            Assert.False(Run(facts: new LinkFacts(false, "otherswap.io", null, false)).Ok);
+            Assert.False(Run(facts: new LinkFacts(true, "pegasusswap.com", 77, false)).Ok); // even the same reviewer's reuse
+            Assert.False(Run(usd: null).Ok);
+            Assert.False(Run(shared: true).Ok);
+            Assert.False(Run(r: x => x.IsOfficial = true).Ok);
+            Assert.False(Run(r: x => x.Rating = null).Ok);
+            Assert.False(Run(entry: Listing(DirectoryStatus.Questionable)).Ok);
+            Assert.False(Run(entry: Listing(DirectoryStatus.Scam)).Ok);
+            Assert.False(Run(entry: Listing(requireDetails: true)).Ok);
+            Assert.True(Run(entry: Listing(requireDetails: true), r: x => x.OrderProofContext = "bc1qexampleaddress0000000000000000000000").Ok);
+        }
+}
 }

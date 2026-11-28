@@ -1,0 +1,29 @@
+@model IReadOnlyList<DirectoryManager.Data.Models.ContactItem>
+@using DirectoryManager.Data.Enums
+@using DirectoryManager.Data.Helpers
+@*
+    The rows of the "Contact methods" block on a listing form: a kind and the address per row.
+    Plain inputs named Contacts[i].Type / .Value (the label travels along hidden; it is only set by the site), so it works without
+    JavaScript. Blank rows are ignored when the form is saved.
+*@
+@{
+    // Field name prefix: "Contacts" on the listing and submit forms, "ContactItems" on the review form.
+    var prefix = (ViewData["ContactPrefix"] as string) ?? "Contacts";
+}
+@for (int ci = 0; ci < ContactMethodHelper.MaxContacts; ci++)
+{
+    var c = Model != null && ci < Model.Count ? Model[ci] : new DirectoryManager.Data.Models.ContactItem();
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:6px;">
+        <select name="@(prefix)[@ci].Type" class="form-control" style="flex:0 1 150px;" aria-label="Contact @(ci + 1): kind">
+            <option value="0" selected="@(c.Type == ContactType.Unknown)">(kind)</option>
+            @foreach (var kind in ContactMethodHelper.Selectable)
+            {
+                <option value="@((int)kind)" selected="@(c.Type == kind)">@ContactMethodHelper.Label(kind)</option>
+            }
+        </select>
+        <input autocomplete="off" class="form-control" style="flex:3 1 260px;" type="text" name="@(prefix)[@ci].Value" value="@c.Value"
+               maxlength="@DirectoryManager.Data.Models.DirectoryEntryContact.MaxValueLength" placeholder="Address, handle or link" aria-label="Contact @(ci + 1): address" />
+        <input type="hidden" name="@(prefix)[@ci].Label" value="@c.Label" />
+    </div>
+    <span class="text-danger">@Html.ValidationMessage($"{prefix}[{ci}].Value")</span>
+}

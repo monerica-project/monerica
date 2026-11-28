@@ -164,12 +164,12 @@
 
 @* ---- Contact details (public) ---- *@
 <details class="ui-fieldset" id="group-@SubmissionFormLayout.Contact.Id"@OpenIf(SubmissionFormLayout.Contact)>
-    <summary><b>Contact details</b> <span class="text-muted">(optional, shown publicly: email, messenger, social, PGP key)</span></summary>
+    <summary><b>Contact details</b> <span class="text-muted">(optional, shown publicly: email, Telegram, SimpleX and other contact methods, PGP key)</span></summary>
 
     <div class="form-group">
         <div style="border-left:4px solid #ff6600; background:rgba(255,102,0,0.08); padding:.6rem .8rem; border-radius:4px; margin-bottom:.6rem;">
             <strong>&#9888;&#65039; These contact details are shown publicly on your listing.</strong>
-            The <strong>Email</strong>, <strong>Messenger</strong>, and <strong>Social</strong> fields below are
+            The <strong>Contact methods</strong> below are
             displayed <strong>on your public listing page</strong> so visitors can contact you &mdash; they are
             <strong>not</strong> a private way to reach @siteName, and they are not kept confidential.
             Only enter details you're comfortable showing to everyone. Leave any field blank to not display it.
@@ -177,25 +177,11 @@
     </div>
 
     <div class="form-group">
-        <label asp-for="Email">Email</label>
-        <input autocomplete="off" asp-for="Email" class="form-control input-width" aria-describedby="EmailHint" />
-        <small id="EmailHint" class="form-text text-muted">An email address customers can write to. To list more than one, separate them with commas. Example: support@example.com</small>
-        <span asp-validation-for="Email" class="text-danger"></span>
+        <label>Contact methods</label>
+        <p class="text-muted">How customers can reach the business: email, Telegram, SimpleX, Signal, Session, Matrix, X and so on. Choose the kind and enter the address, one per row. Leave unused rows empty.</p>
+        @await Html.PartialAsync("_ContactRows", (IReadOnlyList<DirectoryManager.Data.Models.ContactItem>)(Model.Contacts ?? new List<DirectoryManager.Data.Models.ContactItem>()))
     </div>
 
-    <div class="form-group">
-        <label asp-for="Messenger">Messenger</label>
-        <input autocomplete="off" asp-for="Messenger" class="form-control input-width" aria-describedby="MessengerHint" />
-        <small id="MessengerHint" class="form-text text-muted">A full link to a chat account, such as Telegram, Signal, Session or SimpleX. A bare handle like @@yourname isn't accepted; use the full link (or an email address). To list more than one, separate them with commas. Example: https://t.me/yourname</small>
-        <span asp-validation-for="Messenger" class="text-danger"></span>
-    </div>
-
-    <div class="form-group">
-        <label asp-for="Social">Social</label>
-        <input autocomplete="off" asp-for="Social" class="form-control input-width" aria-describedby="SocialHint" />
-        <small id="SocialHint" class="form-text text-muted">A full link to a social media profile, such as X, Mastodon, Nostr or Reddit. A bare handle like @@yourname isn't accepted; use the full link. To list more than one, separate them with commas. Example: https://x.com/yourname</small>
-        <span asp-validation-for="Social" class="text-danger"></span>
-    </div>
 
     <div class="form-group">
         <label asp-for="PgpKey">PGP Key</label>
@@ -268,6 +254,10 @@
         <span asp-validation-for="Processor" class="text-danger"></span>
     </div>
 
+    @* Founded date: set automatically from the listing's links (domain registration, code host,
+       Wayback Machine); only admins can type or change it. *@
+    @if (User.IsAdmin())
+    {
     <div class="form-group">
         <span class="u-fw-600" id="FoundedHeading">Founded Date</span>
         <div class="u-flex-gap-8px-items-center-flexwrap-wrap" role="group" aria-labelledby="FoundedHeading" aria-describedby="FoundedHint">
@@ -302,11 +292,12 @@
                        placeholder="DD" />
             </div>
         </div>
-        <small id="FoundedHint" class="form-text text-muted">When the business started. Fill in the year, month and day, or leave all three blank. For a new listing it can't be earlier than the date the website's domain was registered. Example: 2019 04 23</small>
+        <small id="FoundedHint" class="form-text text-muted">Admin only. Leave all three blank to fill it automatically from the links. Example: 2019 04 23</small>
         <span class="text-danger">
             @Html.ValidationMessage(nameof(Model.FoundedYear))
         </span>
     </div>
+    }
 
     <div class="form-group">
         <label asp-for="Note">Note</label>

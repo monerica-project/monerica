@@ -1,8 +1,9 @@
 @using DirectoryManager.Data.Enums
 @model DirectoryManager.Data.Models.Reviews.DirectoryEntryReview
 @*
-    AI order check box on the admin review page. Advisory only: the job never approves, rejects,
-    edits or tags a review. "Apply suggested tags" and "Check again" are the moderator's buttons.
+    AI order check box on the admin review page. The job never edits a review; when every strict
+    rule passes the site approves it by itself (ReviewAutoApprover) and says so here.
+    "Apply suggested tags" and "Check again" are the moderator's buttons.
 *@
 @{
     var r = Model;
@@ -36,6 +37,10 @@
     @if (!string.IsNullOrWhiteSpace(r.AiOrderCheckSummary))
     {
         <p class="mb-1">@r.AiOrderCheckSummary</p>
+    }
+    @if (r.AutoApprovedUtc is { } autoAt)
+    {
+        <p class="mb-1"><b>Approved automatically</b> on @autoAt.ToString("yyyy-MM-dd HH:mm") UTC: the order check passed every rule and the text had no blocked terms or links.</p>
     }
     @if (r.AiOrderCheckedUtc is { } at)
     {

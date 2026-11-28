@@ -125,12 +125,13 @@ namespace DirectoryManager.Data.Models.Reviews
         public decimal? VerifiedOrderUsdValue { get; set; }
 
         // =========================================================
-        // AI order check (advisory only)
+        // AI order check
         //
         // Written by the DirectoryManager.ReviewOrderChecker job. It opens the order link the
         // reviewer gave, reads the page and records whether it looks like a real, finished order
-        // on this listing's own site. It NEVER approves, rejects or edits a review and never
-        // changes its tags: a person still decides. These columns only hold the AI's findings.
+        // on this listing's own site. The job itself never approves, rejects or edits a review.
+        // Since 2026-11-26 (owner's request) it also sets AiOrderAutoApprove when every strict
+        // rule passed, and the site then approves that review by itself (ReviewAutoApprover).
         // =========================================================
         public AiOrderCheckResult AiOrderCheckResult { get; set; } = AiOrderCheckResult.NotChecked;
 
@@ -162,6 +163,13 @@ namespace DirectoryManager.Data.Models.Reviews
         // Set by the admin "Check again" button; the job checks the review on its next run
         // whatever its moderation status, then clears this.
         public bool AiOrderCheckQueued { get; set; }
+
+        // True when the last check passed every strict rule for publishing without a person
+        // (see OrderAutoApproveRules). Read once by the site's ReviewAutoApprover, then cleared.
+        public bool AiOrderAutoApprove { get; set; }
+
+        // When the site approved this review by itself after the order check. Null = a person did.
+        public DateTime? AutoApprovedUtc { get; set; }
 
         // =========================================================
         // Official review

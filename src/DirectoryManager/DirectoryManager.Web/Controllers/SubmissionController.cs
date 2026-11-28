@@ -56,6 +56,10 @@ namespace DirectoryManager.Web.Controllers
         private readonly IStaticPublishService? staticPublish;
         private readonly DirectoryManager.Web.Services.Implementations.SubmissionDraftThrottle? draftThrottle;
 
+        // Founded dates come from the listing's links (domain, code host, Wayback), never from the
+        // public form; only admins may set or change one.
+        private readonly IFoundedDateLookupService? foundedDateLookup;
+
         // Site-wide cap on outbound "does this link load" checks, so the form can't be used to make
         // the server request arbitrary sites in bulk. Over the cap the check is skipped (in doubt: valid).
         private readonly DirectoryManager.Web.Services.Implementations.SubmissionLinkCheckThrottle? linkCheckThrottle;
@@ -82,9 +86,11 @@ namespace DirectoryManager.Web.Controllers
             ISubmissionLinkChecker? linkChecker = null,
             IStaticPublishService? staticPublish = null,
             DirectoryManager.Web.Services.Implementations.SubmissionDraftThrottle? draftThrottle = null,
-            DirectoryManager.Web.Services.Implementations.SubmissionLinkCheckThrottle? linkCheckThrottle = null)
+            DirectoryManager.Web.Services.Implementations.SubmissionLinkCheckThrottle? linkCheckThrottle = null,
+            IFoundedDateLookupService? foundedDateLookup = null)
             : base(cache)
         {
+            this.foundedDateLookup = foundedDateLookup;
             this.linkCheckThrottle = linkCheckThrottle;
             this.draftThrottle = draftThrottle;
             this.linkChecker = linkChecker;
@@ -242,6 +248,19 @@ namespace DirectoryManager.Web.Controllers
             }
 
             GuaranteeValidation.ValidateGuarantees(model.Guarantees, this.ModelState, model.Link, model.Link2, model.Link3);
+            var cleanContacts = ValidateContactRows(model.Contacts, this.ModelState, "Contacts");
+
+            // The form has one contact list and no separate Email / Messenger / Social boxes: when
+            // it posted its rows, those three old fields are filled from the list.
+            if (model.Contacts is { Count: > 0 })
+            {
+                (model.Email, model.Messenger, model.Social) = ContactMethodHelper.Mirror(cleanContacts);
+            }
+
+            if (this.ModelState.IsValid)
+            {
+                model.Contacts = cleanContacts;
+            }
 
             // ---- Every link must be different (proof and source code links may equal the main link) ----
             foreach (var (field, message) in DirectoryManager.Utilities.Helpers.LinkUniqueness.FindDuplicates(new (string, string, string?)[]
@@ -324,6 +343,13 @@ namespace DirectoryManager.Web.Controllers
                 ? null
                 : string.Join(",", model.SelectedTagIds);
 
+            // The founded date is admin-only: a visitor's posted Year/Month/Day is dropped and the
+            // date is looked up from the links when the submission is confirmed.
+            if (!this.User.IsAdmin())
+            {
+                model.FoundedYear = model.FoundedMonth = model.FoundedDay = null;
+            }
+
             if (!TryParseFoundedDateParts(model.FoundedYear, model.FoundedMonth, model.FoundedDay, out var foundedDate, out var foundedErr))
             {
                 this.ModelState.AddModelError(nameof(model.FoundedYear), foundedErr!);
@@ -335,6 +361,8 @@ namespace DirectoryManager.Web.Controllers
                 // entry are exempt — a listing's URL can change while keeping its older date.
                 await this.ValidateFoundedDateAgainstDomainAsync(model, foundedDate, this.HttpContext.RequestAborted);
             }
+
+            await this.RejectMoneroAcceptedFillerAsync(model.SubCategoryId, model.Description, nameof(model.Description));
 
             // ---- Note-to-admin length: enforce explicitly. This field uses the custom
             // multi-line model binder, so guarantee an over-length message surfaces as a
@@ -455,6 +483,7 @@ namespace DirectoryManager.Web.Controllers
             model.Guarantees = entryGuarantees
                 .Select(g => new GuaranteeItem { Link = g.Link, Amount = g.Amount, Currency = g.Currency })
                 .ToList();
+            model.Contacts = await this.EntryContactsAsync(id, ct);
 
             // Existing tags are reflected by the checkbox grid (SelectedTagIds) below — do NOT
             // pre-fill the free-text "Suggested Tags" box, which is only for proposing NEW tags.
@@ -772,7 +801,7 @@ namespace DirectoryManager.Web.Controllers
                         .Select(g => new GuaranteeItem { Link = g.Link, Amount = g.Amount, Currency = g.Currency })
                         .ToList();
 
-                    this.ViewBag.SensitiveChanges = SubmissionProtectedFields.SensitiveChanges(existing, submission);
+                    this.ViewBag.SensitiveChanges = SubmissionProtectedFields.SensitiveChanges(existing, submission, await this.EntryContactsAsync(existing.DirectoryEntryId, ct));
 
                     this.ViewBag.Differences = ModelComparisonHelpers.CompareEntries(
                         existing,
@@ -780,7 +809,8 @@ namespace DirectoryManager.Web.Controllers
                         entryTagNames: existingTagNames,
                         selectedTagNames: selectedTagNames,
                         entryRelatedLinks: entryRelatedLinks,
-                        entryGuarantees: entryGuarantees);
+                        entryGuarantees: entryGuarantees,
+                        entryContacts: await this.EntryContactsAsync(existing.DirectoryEntryId, ct));
                 }
             }
 
@@ -860,6 +890,7 @@ namespace DirectoryManager.Web.Controllers
                 .ThenBy(g => g.DirectoryEntryGuaranteeId)
                 .Select(g => new GuaranteeItem { Link = g.Link, Amount = g.Amount, Currency = g.Currency })
                 .ToList();
+            submission.Contacts = await this.EntryContactsAsync(entry.DirectoryEntryId, ct);
         }
 
         [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
@@ -877,7 +908,8 @@ namespace DirectoryManager.Web.Controllers
             CancellationToken ct,
             string? decision = null,
             bool confirmSensitive = false,
-            string? from = null)
+            string? from = null,
+            List<ContactItem>? contactItems = null)
         {
             // The form doesn't post the id, so a validation error re-rendered the page with
             // SubmissionId 0 and the next Save/Delete went to /submission/0. Keep the route id.
@@ -929,6 +961,30 @@ namespace DirectoryManager.Web.Controllers
             }
 
             model.Guarantees = guaranteeItems ?? new List<GuaranteeItem>();
+            // Contact rows: when the form posted none at all (an older page still open, a scripted
+            // call), the submission's own list is kept rather than wiped.
+            var storedContactsJson = (await this.submissionRepository.GetByIdAsync(id))?.ContactsJson;
+            if (contactItems != null)
+            {
+                var cleanedContacts = ValidateContactRows(contactItems, this.ModelState, "ContactItems");
+
+                // A submission that said nothing about contacts (older and automated ones) shows
+                // empty rows here. Saving those empty rows must not turn into "remove every
+                // contact from the listing", so it stays "says nothing" unless a row was filled in.
+                if (storedContactsJson == null && cleanedContacts.Count == 0 && !contactItems.Any(c => !string.IsNullOrWhiteSpace(c?.Value)))
+                {
+                    model.ContactsJson = null;
+                }
+                else
+                {
+                    model.Contacts = contactItems;
+                    (model.Email, model.Messenger, model.Social) = ContactMethodHelper.Mirror(cleanedContacts);
+                }
+            }
+            else
+            {
+                model.ContactsJson = storedContactsJson;
+            }
 
             // Restrictions: known countries only (codes or names, saved as sorted codes), a short
             // "other" line, and no Tor "Not Allowed" on a listing with a .onion link.
@@ -1000,7 +1056,7 @@ namespace DirectoryManager.Web.Controllers
                 var quickEntry = await this.directoryEntryRepository.GetByIdAsync(quickEntryId);
                 if (quickEntry != null)
                 {
-                    var sensitive = SubmissionProtectedFields.SensitiveChanges(quickEntry, model);
+                    var sensitive = SubmissionProtectedFields.SensitiveChanges(quickEntry, model, await this.EntryContactsAsync(quickEntry.DirectoryEntryId));
                     var block = SubmissionDecision.QuickApproveBlockReason(sensitive, confirmSensitive);
                     if (block != null)
                     {
@@ -1038,6 +1094,7 @@ namespace DirectoryManager.Web.Controllers
                 submission.TorPolicy = model.TorPolicy;
                 submission.OtherRestrictions = model.OtherRestrictions;
                 submission.Guarantees = model.Guarantees;
+                submission.Contacts = model.Contacts;
 
                 if (model.SubmissionStatus is SubmissionStatus.Approved or SubmissionStatus.Rejected or SubmissionStatus.Spam)
                 {
@@ -1351,8 +1408,11 @@ namespace DirectoryManager.Web.Controllers
                 submission.DirectoryEntryId = nowListed.DirectoryEntryId;
                 await this.KeepCurrentStatusIfUnsetAsync(submission);
                 await this.ProtectListingFieldsAsync(submission);
+                await this.ReadmitRemovedListingAsync(submission);
 
-                if (string.IsNullOrWhiteSpace(submission.NoteToAdmin) && await this.MatchesListingAsync(submission, nowListed, ct))
+                // A removed listing sent in again is a request to list it again, so it always goes to review.
+                if (nowListed.DirectoryStatus != DirectoryStatus.Removed
+                    && string.IsNullOrWhiteSpace(submission.NoteToAdmin) && await this.MatchesListingAsync(submission, nowListed, ct))
                 {
                     this.ModelState.AddModelError(
                         string.Empty,
@@ -1394,17 +1454,13 @@ namespace DirectoryManager.Web.Controllers
                     }
                 }
 
-                // 2) Otherwise try domain registration lookup
-                if (submission.FoundedDate is null && !string.IsNullOrWhiteSpace(submission.Link))
+                // 2) Otherwise look it up from the links (domain registration, code host, Wayback)
+                if (submission.FoundedDate is null)
                 {
-                    var lookedUp = await this.domainRegistrationDateService
-                        .GetDomainRegistrationDateAsync(submission.Link, ct)
-                        .ConfigureAwait(false);
-
-                    if (lookedUp.HasValue)
-                    {
-                        submission.FoundedDate = lookedUp.Value;
-                    }
+                    submission.FoundedDate = await this.LookupFoundedDateAsync(
+                        new[] { submission.Link, submission.Link2, submission.Link3, submission.SourceCodeLink }
+                            .Concat(submission.RelatedLinks),
+                        ct);
                 }
             }
 
@@ -1417,6 +1473,51 @@ namespace DirectoryManager.Web.Controllers
             // (one button that mints a pay-what-you-want Monero donation invoice) rather than
             // the generic success/donate page.
             return this.RedirectToAction(nameof(this.Pay), new { token = submission.PaymentToken });
+        }
+
+        /// <summary>
+        /// Sellers may not pad the description with "XMR accepted": every Monerica listing takes Monero
+        /// (owner rule 2026-11-28). Exchanges, payment tools and directories are exempt.
+        /// </summary>
+        private async Task RejectMoneroAcceptedFillerAsync(int? subCategoryId, string? description, string field)
+        {
+            if (subCategoryId is not > 0 || !ListingText.SaysMoneroAccepted(description))
+            {
+                return;
+            }
+
+            var sub = await this.subCategoryRepository.GetByIdAsync(subCategoryId.Value);
+            if (sub?.Category is { } cat && ListingText.SellerCategoryKeys.Contains(cat.CategoryKey))
+            {
+                this.ModelState.AddModelError(
+                    field,
+                    "Please leave out that the business accepts Monero: every listing on this site does. Describe what it sells or offers instead.");
+            }
+        }
+
+        /// <summary>Best-effort founded date from a listing's links; null when nothing gives one.</summary>
+        private async Task<DateOnly?> LookupFoundedDateAsync(IEnumerable<string?> links, CancellationToken ct)
+        {
+            if (this.foundedDateLookup is null)
+            {
+                return null;
+            }
+
+            // Never hold a submitter's request for long: give up after 20 seconds in total.
+            using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            budget.CancelAfter(TimeSpan.FromSeconds(20));
+            try
+            {
+                return (await this.foundedDateLookup.LookupAsync(links, budget.Token).ConfigureAwait(false))?.Date;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private static bool TryParseFoundedDateParts(
@@ -1604,7 +1705,8 @@ namespace DirectoryManager.Web.Controllers
                 entryTagNames: entryTags,
                 selectedTagNames: pickedTags,
                 entryRelatedLinks: entryRelated,
-                entryGuarantees: entryGuarantees);
+                entryGuarantees: entryGuarantees,
+                entryContacts: await this.EntryContactsAsync(entry.DirectoryEntryId, ct));
 
             return differences.Contains(ModelComparisonHelpers.NoDifferencesText, StringComparison.Ordinal);
         }
@@ -1987,6 +2089,7 @@ namespace DirectoryManager.Web.Controllers
                 TorPolicy = submission.TorPolicy,
                 OtherRestrictions = submission.OtherRestrictions,
                 Guarantees = submission.Guarantees,
+                Contacts = submission.Contacts,
                 PgpKey = submission.PgpKey,
                 RelatedLink1 = related.ElementAtOrDefault(0),
                 RelatedLink2 = related.ElementAtOrDefault(1),
@@ -2119,6 +2222,7 @@ namespace DirectoryManager.Web.Controllers
                     TorPolicy = submission.TorPolicy,
                     OtherRestrictions = submission.OtherRestrictions,
                     Guarantees = submission.Guarantees,
+                    Contacts = submission.Contacts,
                     FoundedDate = submission.FoundedDate,
                 },
                 SubmissionId = submission.SubmissionId,
@@ -2183,6 +2287,7 @@ namespace DirectoryManager.Web.Controllers
                 submissionModel.DirectoryEntryId = existingDirectoryEntryId;
                 await this.KeepCurrentStatusIfUnsetAsync(submissionModel);
                 await this.ProtectListingFieldsAsync(submissionModel);
+                await this.ReadmitRemovedListingAsync(submissionModel);
 
                 if (this.draftThrottle != null && !this.User.IsAdmin() && !this.draftThrottle.TryReserve())
                 {
@@ -2230,6 +2335,7 @@ namespace DirectoryManager.Web.Controllers
                 submissionModel.DirectoryEntryId ??= existingSubmission.DirectoryEntryId;
                 await this.KeepCurrentStatusIfUnsetAsync(submissionModel);
                 await this.ProtectListingFieldsAsync(submissionModel);
+                await this.ReadmitRemovedListingAsync(submissionModel);
                 await this.UpdateSubmission(submissionModel, existingSubmission);
             }
 
@@ -2597,6 +2703,27 @@ namespace DirectoryManager.Web.Controllers
             }
         }
 
+        /// <summary>
+        /// A site that was removed and is submitted again is a request to list it again. The
+        /// submission then proposes Admitted, so approving it puts the listing back; left alone it
+        /// would keep the Removed status and stay hidden after approval. Only Removed is lifted:
+        /// Scam and Questionable listings keep their status, and an admin's own choice is untouched.
+        /// The change shows on the review screen as "Status changes from Removed to Admitted".
+        /// </summary>
+        private async Task ReadmitRemovedListingAsync(Submission submissionModel)
+        {
+            if (this.User.IsAdmin() || submissionModel.DirectoryEntryId is not int entryId)
+            {
+                return;
+            }
+
+            var entry = await this.directoryEntryRepository.GetByIdAsync(entryId);
+            if (SubmissionProtectedFields.ShouldReadmit(entry))
+            {
+                submissionModel.DirectoryStatus = DirectoryStatus.Admitted;
+            }
+        }
+
         private async Task KeepCurrentStatusIfUnsetAsync(Submission submissionModel)
         {
             if (submissionModel.DirectoryEntryId is not int entryId ||
@@ -2633,6 +2760,7 @@ namespace DirectoryManager.Web.Controllers
                 submissionModel.Guarantees = existingGuarantees
                     .Select(g => new GuaranteeItem { Link = g.Link, Amount = g.Amount, Currency = g.Currency })
                     .ToList();
+                submissionModel.Contacts = await this.EntryContactsAsync(existingDirectoryEntry.DirectoryEntryId);
             }
         }
 
@@ -2685,11 +2813,13 @@ namespace DirectoryManager.Web.Controllers
                 ProofLink = model.ProofLink?.Trim(),
                 VideoLink = model.VideoLink?.Trim(),
                 SourceCodeLink = model.SourceCodeLink?.Trim(),
-                FoundedDate = model.FoundedDate,
+                FoundedDate = model.FoundedDate
+                    ?? await this.LookupFoundedDateAsync(new[] { model.Link, model.Link2, model.Link3, model.SourceCodeLink }, CancellationToken.None),
             };
 
             await this.directoryEntryRepository.CreateAsync(entry);
             await this.SyncGuaranteesAsync(entry.DirectoryEntryId, model.Guarantees);
+            await this.SaveEntryContactsAsync(entry.DirectoryEntryId, model);
         }
 
         private async Task UpdateDirectoryEntry(Submission model)
@@ -2734,7 +2864,8 @@ namespace DirectoryManager.Web.Controllers
             existing.ProofLink = model.ProofLink?.Trim();
             existing.SourceCodeLink = model.SourceCodeLink?.Trim();
             existing.VideoLink = model.VideoLink?.Trim();
-            existing.FoundedDate = model.FoundedDate;
+            existing.FoundedDate = model.FoundedDate ?? existing.FoundedDate
+                ?? await this.LookupFoundedDateAsync(new[] { existing.Link, existing.Link2, existing.Link3, existing.SourceCodeLink }, CancellationToken.None);
 
             if (model.DirectoryStatus != null)
             {
@@ -2746,6 +2877,7 @@ namespace DirectoryManager.Web.Controllers
 
             await this.directoryEntryRepository.UpdateAsync(existing);
             await this.SyncGuaranteesAsync(existing.DirectoryEntryId, model.Guarantees);
+            await this.SaveEntryContactsAsync(existing.DirectoryEntryId, model);
 
             // An additional subcategory can never equal the main one (the listing would show twice):
             // if this edit moved the main subcategory onto one of them, drop that additional row.
@@ -2804,9 +2936,10 @@ namespace DirectoryManager.Web.Controllers
                 TorPolicy = model.TorPolicy,
                 OtherRestrictions = ListingRestrictions.CleanOther(model.OtherRestrictions),
                 Guarantees = model.Guarantees,
+                Contacts = model.Contacts,
                 PgpKey = (model.PgpKey ?? string.Empty).Trim(),
                 SelectedTagIdsCsv = model.SelectedTagIdsCsv,
-                FoundedDate = foundedDate,
+                FoundedDate = this.User.IsAdmin() ? foundedDate : null,
             };
 
             submission.RelatedLinks = relatedLinks;
@@ -2895,6 +3028,7 @@ namespace DirectoryManager.Web.Controllers
             existingSubmission.TorPolicy = submissionModel.TorPolicy;
             existingSubmission.OtherRestrictions = submissionModel.OtherRestrictions;
             existingSubmission.Guarantees = submissionModel.Guarantees;
+            existingSubmission.Contacts = submissionModel.Contacts;
             existingSubmission.PgpKey = submissionModel.PgpKey;
             existingSubmission.ProofLink = submissionModel.ProofLink;
             existingSubmission.VideoLink = submissionModel.VideoLink;
@@ -2978,7 +3112,7 @@ namespace DirectoryManager.Web.Controllers
 
             TryParseFoundedDateParts(model.FoundedYear, model.FoundedMonth, model.FoundedDay, out var requestedFounded, out _);
 
-            if (existingEntry.FoundedDate != requestedFounded)
+            if (this.User.IsAdmin() && existingEntry.FoundedDate != requestedFounded)
             {
                 return true;
             }
@@ -3213,6 +3347,11 @@ namespace DirectoryManager.Web.Controllers
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             if (!incomingGuaranteeKeys.SetEquals(existingGuaranteeKeys))
+            {
+                return true;
+            }
+
+            if (!SameContacts(model.Contacts, await this.EntryContactsAsync(existingEntry.DirectoryEntryId)))
             {
                 return true;
             }

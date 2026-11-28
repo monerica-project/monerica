@@ -126,8 +126,9 @@ namespace DirectoryManager.SubmissionReviewer.Review
                 return "empty link";
             }
 
-            // An edit of an existing listing may leave the description as it is.
-            if (s.DirectoryEntryId is null)
+            // An edit of an existing listing may leave the description as it is. A link-only
+            // submission from the admin portal has no description on purpose: the review drafts it.
+            if (s.DirectoryEntryId is null && !DirectoryManager.Data.Helpers.LinkOnlySubmission.IsLinkOnly(s))
             {
                 if (desc.Length < 15)
                 {

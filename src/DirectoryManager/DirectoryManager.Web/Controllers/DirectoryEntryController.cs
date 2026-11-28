@@ -17,6 +17,7 @@ using DirectoryManager.Web.Helpers;
 using DirectoryManager.Web.Models;
 using DirectoryManager.Web.Models.Reviews;
 using DirectoryManager.Web.Services.Interfaces;
+using DirectoryManager.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -53,6 +54,7 @@ namespace DirectoryManager.Web.Controllers
         private readonly IProcessorRepository processorRepository;
         private readonly IStaticPublishService staticPublish;
         private readonly IStaticPublishRepository staticPublishRepository;
+        private readonly IFoundedDateLookupService? foundedDateLookup;
 
         // -------------------------------------------------------------------------
         // Constructor
@@ -77,9 +79,11 @@ namespace DirectoryManager.Web.Controllers
             IProcessorRepository processorRepository,
             IDirectoryEntryAdditionalSubcategoryRepository additionalSubcategoryRepo,
             IStaticPublishService staticPublish,
-            IStaticPublishRepository staticPublishRepository)
+            IStaticPublishRepository staticPublishRepository,
+            IFoundedDateLookupService? foundedDateLookup = null)
             : base(cache)
         {
+            this.foundedDateLookup = foundedDateLookup;
             this.staticPublish = staticPublish;
             this.staticPublishRepository = staticPublishRepository;
             this.userManager = userManager;
@@ -183,7 +187,14 @@ namespace DirectoryManager.Web.Controllers
                 this.ModelState.AddModelError(nameof(vm.FoundedYear), foundedErr!);
             }
 
+            await this.RejectMoneroAcceptedFillerAsync(vm.SubCategoryId, vm.Description);
             GuaranteeValidation.ValidateGuarantees(vm.Guarantees, this.ModelState, vm.Link, vm.Link2, vm.Link3);
+            var cleanContacts = this.ValidateContacts(vm.Contacts);
+            if (vm.Contacts is { Count: > 0 })
+            {
+                // One contact list on the form; the three old columns are a copy of it.
+                (vm.Email, vm.Messenger, vm.Social) = DirectoryManager.Data.Helpers.ContactMethodHelper.Mirror(cleanContacts);
+            }
 
             if (!this.ModelState.IsValid || vm.DirectoryStatus == DirectoryStatus.Unknown || vm.SubCategoryId == 0)
             {
@@ -258,7 +269,7 @@ namespace DirectoryManager.Web.Controllers
                 VpnPolicy = vm.VpnPolicy,
                 TorPolicy = vm.TorPolicy,
                 OtherRestrictions = DirectoryManager.Data.Helpers.ListingRestrictions.CleanOther(vm.OtherRestrictions),
-                FoundedDate = foundedDate,
+                FoundedDate = foundedDate ?? await this.LookupFoundedDateAsync(vm.Link, vm.Link2, vm.Link3, vm.SourceCodeLink),
                 ReviewsDisabled = vm.ReviewsDisabled,
                 RequireReviewVerificationDetails = vm.RequireReviewVerificationDetails,
             };
@@ -266,6 +277,7 @@ namespace DirectoryManager.Web.Controllers
             await this.directoryEntryRepository.CreateAsync(model);
             await this.SyncAdditionalLinksAsync(model.DirectoryEntryId, normalizedAdditional);
             await this.SyncGuaranteesAsync(model.DirectoryEntryId, vm.Guarantees);
+            await this.SaveContactsAsync(model.DirectoryEntryId, cleanContacts);
             await this.AssignTagsAsync(model.DirectoryEntryId, NormalizeSelectedIds(vm.SelectedTagIds), vm.NewTagsCsv);
             await this.SyncAdditionalSubcategoriesAsync(model.DirectoryEntryId, vm);
 
@@ -361,6 +373,11 @@ namespace DirectoryManager.Web.Controllers
 
             var guaranteeRows = await this.guaranteeRepo.GetByDirectoryEntryIdAsync(id, CancellationToken.None);
             vm.Guarantees = BuildGuaranteeFormList(guaranteeRows);
+            vm.Contacts = DirectoryManager.Data.Helpers.ContactMethodHelper.Merge(
+                (await this.ContactRepo.GetByDirectoryEntryIdAsync(id)).Select(c => new ContactItem { Type = c.ContactType, Value = c.Value, Label = c.Label }),
+                entry.Messenger,
+                entry.Social,
+                entry.Email).Take(DirectoryManager.Data.Helpers.ContactMethodHelper.MaxContacts).ToList();
 
             this.ViewBag.LastPublished = await this.staticPublishRepository.GetLastPublishForPathAsync(UrlBuilder.ListingPath(entry.DirectoryEntryKey));
 
@@ -411,7 +428,14 @@ namespace DirectoryManager.Web.Controllers
                 this.ModelState.AddModelError(nameof(vm.FoundedYear), foundedErr!);
             }
 
+            await this.RejectMoneroAcceptedFillerAsync(vm.SubCategoryId, vm.Description);
             GuaranteeValidation.ValidateGuarantees(vm.Guarantees, this.ModelState, vm.Link, vm.Link2, vm.Link3);
+            var cleanContacts = this.ValidateContacts(vm.Contacts);
+            if (vm.Contacts is { Count: > 0 })
+            {
+                // One contact list on the form; the three old columns are a copy of it.
+                (vm.Email, vm.Messenger, vm.Social) = DirectoryManager.Data.Helpers.ContactMethodHelper.Mirror(cleanContacts);
+            }
 
             if (!this.ModelState.IsValid || vm.DirectoryStatus == DirectoryStatus.Unknown || vm.SubCategoryId == 0)
             {
@@ -459,13 +483,18 @@ namespace DirectoryManager.Web.Controllers
             existingEntry.TorPolicy = vm.TorPolicy;
             existingEntry.OtherRestrictions = DirectoryManager.Data.Helpers.ListingRestrictions.CleanOther(vm.OtherRestrictions);
             existingEntry.PgpKey = vm.PgpKey?.Trim();
-            existingEntry.FoundedDate = foundedDate;
+            // Blank stays blank once an admin cleared a date; a listing that never had one is looked up.
+            existingEntry.FoundedDate = foundedDate
+                ?? (existingEntry.FoundedDate is null
+                    ? await this.LookupFoundedDateAsync(vm.Link, vm.Link2, vm.Link3, vm.SourceCodeLink)
+                    : null);
             existingEntry.ReviewsDisabled = vm.ReviewsDisabled;
             existingEntry.RequireReviewVerificationDetails = vm.RequireReviewVerificationDetails;
 
             await this.directoryEntryRepository.UpdateAsync(existingEntry);
             await this.SyncAdditionalLinksAsync(id, normalizedAdditional);
             await this.SyncGuaranteesAsync(id, vm.Guarantees);
+            await this.SaveContactsAsync(id, cleanContacts);
             await this.SyncTagsAsync(id, NormalizeSelectedIds(vm.SelectedTagIds), vm.NewTagsCsv);
             await this.SyncAdditionalSubcategoriesAsync(id, vm);
 
@@ -700,6 +729,9 @@ namespace DirectoryManager.Web.Controllers
 
             var model = this.BuildDirectoryEntryViewModel(
                 entry, link2Name, link3Name, tagNames, tagDict, isSponsor, sponsorSince, additionalLinkUrls, guarantees);
+            model.Contacts = (await this.ContactRepo.GetByDirectoryEntryIdAsync(entry.DirectoryEntryId, ct))
+                .Select(c => new ContactItem { Type = c.ContactType, Value = c.Value, Label = c.Label })
+                .ToList();
 
             await this.SetCategoryContextViewBagAsync(entry.SubCategoryId);
             this.ViewBag.AdditionalSubcategories = await this.additionalSubcategoryRepo.GetByDirectoryEntryIdAsync(entry.DirectoryEntryId);
@@ -732,6 +764,41 @@ namespace DirectoryManager.Web.Controllers
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .Take(max)
                 .ToList();
+        }
+
+        // Same rule as the public form: sellers don't say "XMR accepted" (every listing does).
+        private async Task RejectMoneroAcceptedFillerAsync(int subCategoryId, string? description)
+        {
+            if (subCategoryId <= 0 || !DirectoryManager.Data.Helpers.ListingText.SaysMoneroAccepted(description))
+            {
+                return;
+            }
+
+            var sub = await this.subCategoryRepository.GetByIdAsync(subCategoryId);
+            if (sub?.Category is { } cat && DirectoryManager.Data.Helpers.ListingText.SellerCategoryKeys.Contains(cat.CategoryKey))
+            {
+                this.ModelState.AddModelError(
+                    nameof(DirectoryEntryEditViewModel.Description),
+                    "Leave out that the business accepts Monero: every listing on this site does.");
+            }
+        }
+
+        private async Task<DateOnly?> LookupFoundedDateAsync(params string?[] links)
+        {
+            if (this.foundedDateLookup is null)
+            {
+                return null;
+            }
+
+            using var budget = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            try
+            {
+                return (await this.foundedDateLookup.LookupAsync(links, budget.Token))?.Date;
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private static bool TryParseFoundedDate(
@@ -1014,6 +1081,24 @@ namespace DirectoryManager.Web.Controllers
                     ct);
             }
         }
+
+        private IDirectoryEntryContactRepository ContactRepo =>
+            this.HttpContext.RequestServices.GetRequiredService<IDirectoryEntryContactRepository>();
+
+        // Contact methods: cleans the form rows and reports any bad row on the form.
+        private List<ContactItem> ValidateContacts(List<ContactItem>? rows)
+        {
+            var cleaned = DirectoryManager.Data.Helpers.ContactMethodHelper.Clean(rows, out var problems);
+            foreach (var (row, error) in problems)
+            {
+                this.ModelState.AddModelError($"Contacts[{row}].Value", error);
+            }
+
+            return cleaned;
+        }
+
+        private Task SaveContactsAsync(int directoryEntryId, List<ContactItem> contacts) =>
+            this.ContactRepo.ReplaceAsync(directoryEntryId, contacts, this.userManager.GetUserId(this.User) ?? string.Empty);
 
         // Deposit guarantees: delete-all then recreate, mirroring SyncAdditionalLinksAsync.
         private async Task SyncGuaranteesAsync(

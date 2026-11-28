@@ -260,32 +260,30 @@
                         </tr>
                     }
 
-                    @if (!string.IsNullOrEmpty(Model.Email))
+                    @* One list of contact methods: the Email column, the contact rows and any old Messenger/Social
+                       values, each under its platform's name and never twice. *@
+                    @foreach (var contact in DirectoryManager.Data.Helpers.ContactMethodHelper.Merge(Model.Contacts, Model.Messenger, Model.Social, Model.Email))
                     {
+                        var contactHref = DirectoryManager.Data.Helpers.ContactMethodHelper.Href(contact.Type, contact.Value);
                         <tr>
-                            <th scope="row">Email</th>
+                            <th scope="row">@DirectoryManager.Data.Helpers.ContactMethodHelper.Heading(contact)</th>
                             <td>
-                                @Html.Raw(StringHelpers.RenderContactFieldHtml(Model.Email, ContactFieldKind.Email, cssClass: "multi-line-text"))
-                            </td>
-                        </tr>
-                    }
-
-                    @if (!string.IsNullOrEmpty(Model.Messenger))
-                    {
-                        <tr>
-                            <th scope="row">Messenger</th>
-                            <td>
-                                @Html.Raw(StringHelpers.RenderContactFieldHtml(Model.Messenger, ContactFieldKind.Messenger, cssClass: "multi-line-text"))
-                            </td>
-                        </tr>
-                    }
-
-                    @if (!string.IsNullOrEmpty(Model.Social))
-                    {
-                        <tr>
-                            <th scope="row">Social</th>
-                            <td>
-                                @Html.Raw(StringHelpers.RenderContactFieldHtml(Model.Social, ContactFieldKind.Social, cssClass: "multi-line-text"))
+                                @if (contact.Type == DirectoryManager.Data.Enums.ContactType.Email)
+                                {
+                                    @Html.Raw(StringHelpers.RenderContactFieldHtml(contact.Value, ContactFieldKind.Email, cssClass: "multi-line-text"))
+                                }
+                                else if (contactHref != null)
+                                {
+                                    <a class="multi-line-text" href="@contactHref" target="_blank" rel="nofollow noopener">@contact.Value</a>
+                                }
+                                else
+                                {
+                                    <span class="multi-line-text">@contact.Value</span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(contact.Label) && contact.Type != DirectoryManager.Data.Enums.ContactType.Other)
+                                {
+                                    <span class="text-muted">(@contact.Label)</span>
+                                }
                             </td>
                         </tr>
                     }

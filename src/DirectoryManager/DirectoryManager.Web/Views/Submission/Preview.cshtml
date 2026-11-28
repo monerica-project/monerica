@@ -92,6 +92,17 @@
     </ul>
 }
 
+@if (Model.DirectoryEntryViewModel.Contacts != null && Model.DirectoryEntryViewModel.Contacts.Any())
+{
+    <p><b>Contact methods:</b></p>
+    <ul class="blank_list_item">
+        @foreach (var c in Model.DirectoryEntryViewModel.Contacts)
+        {
+            <li>@DirectoryManager.Data.Helpers.ContactMethodHelper.Describe(c)</li>
+        }
+    </ul>
+}
+
 <ul class="blank_list_item">
     @await Html.PartialAsync("_DirectoryEntryPartial", Model.DirectoryEntryViewModel)
 </ul>

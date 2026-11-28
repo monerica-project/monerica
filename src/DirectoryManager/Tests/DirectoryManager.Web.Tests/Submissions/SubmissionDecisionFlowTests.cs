@@ -175,7 +175,9 @@ namespace DirectoryManager.Web.Tests.Submissions
 
                 var http = new DefaultHttpContext
                 {
-                    RequestServices = new ServiceCollection().BuildServiceProvider(),
+                    RequestServices = new ServiceCollection()
+                        .AddSingleton<DirectoryManager.Data.Repositories.Interfaces.IDirectoryEntryContactRepository>(new InMemoryContactRepository())
+                        .BuildServiceProvider(),
                     User = new ClaimsPrincipal(new ClaimsIdentity(
                         new[] { new Claim(ClaimTypes.Name, "admin@example.com"), new Claim(ClaimTypes.NameIdentifier, "admin-1"), new Claim(ClaimTypes.Role, DirectoryManager.Data.Constants.AuthRoles.Admin) },
                         "test")),
@@ -286,4 +288,25 @@ namespace DirectoryManager.Web.Tests.Submissions
                 throw new NotSupportedException(targetMethod?.Name);
         }
     }
+
+    /// <summary>Contact methods kept in memory, so the flow tests need no database for them.</summary>
+    internal sealed class InMemoryContactRepository : DirectoryManager.Data.Repositories.Interfaces.IDirectoryEntryContactRepository
+    {
+        public Dictionary<int, List<DirectoryManager.Data.Models.ContactItem>> Saved { get; } = new ();
+
+        public Task<List<DirectoryManager.Data.Models.DirectoryEntryContact>> GetByDirectoryEntryIdAsync(int directoryEntryId, CancellationToken ct = default) =>
+            Task.FromResult((this.Saved.TryGetValue(directoryEntryId, out var list) ? list : new List<DirectoryManager.Data.Models.ContactItem>())
+                .Select((c, i) => new DirectoryManager.Data.Models.DirectoryEntryContact
+                {
+                    DirectoryEntryId = directoryEntryId, SortOrder = i + 1, ContactType = c.Type, Value = c.Value ?? string.Empty, Label = c.Label,
+                })
+                .ToList());
+
+        public Task ReplaceAsync(int directoryEntryId, IReadOnlyList<DirectoryManager.Data.Models.ContactItem> contacts, string userId, CancellationToken ct = default)
+        {
+            this.Saved[directoryEntryId] = contacts.ToList();
+            return Task.CompletedTask;
+        }
+    }
+
 }

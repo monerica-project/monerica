@@ -19,7 +19,8 @@ namespace DirectoryManager.Web.Helpers
             IReadOnlyList<string>? entryTagNames = null,
             IReadOnlyList<string>? selectedTagNames = null,
             IReadOnlyList<string>? entryRelatedLinks = null,
-            IReadOnlyList<DirectoryManager.Data.Models.GuaranteeItem>? entryGuarantees = null)
+            IReadOnlyList<DirectoryManager.Data.Models.GuaranteeItem>? entryGuarantees = null,
+            IReadOnlyList<DirectoryManager.Data.Models.ContactItem>? entryContacts = null)
         {
             if (entry == null || submission == null)
             {
@@ -381,6 +382,26 @@ namespace DirectoryManager.Web.Helpers
                     $"<em>Submission:</em><br> {Join(submissionGs)}<br>" +
                     $"<em>Added:</em><br> {Join(added)}<br>" +
                     $"<em>Removed:</em><br> {Join(removed)}</p>");
+            }
+
+            // Contact methods diff (kind + address + label). A submission that says nothing about
+            // contacts (older or automated ones) leaves them alone, so it shows no difference.
+            if (entryContacts != null && submission.HasContactsList)
+            {
+                static string Line(DirectoryManager.Data.Models.ContactItem c) =>
+                    System.Net.WebUtility.HtmlEncode(DirectoryManager.Data.Helpers.ContactMethodHelper.Describe(c));
+                var entryLines = entryContacts.Select(Line).ToList();
+                var submissionLines = submission.Contacts.Select(Line).ToList();
+                var addedContacts = submissionLines.Where(x => !entryLines.Contains(x, StringComparer.OrdinalIgnoreCase)).ToList();
+                var removedContacts = entryLines.Where(x => !submissionLines.Contains(x, StringComparer.OrdinalIgnoreCase)).ToList();
+                if (addedContacts.Count > 0 || removedContacts.Count > 0)
+                {
+                    static string JoinLines(List<string> list) => list.Count == 0 ? "<i>(none)</i>" : string.Join("<br>", list);
+                    differences.Add(
+                        "<p><strong>Contact methods:</strong><br>" +
+                        $"<em>Added:</em><br> {JoinLines(addedContacts)}<br>" +
+                        $"<em>Removed:</em><br> {JoinLines(removedContacts)}</p>");
+                }
             }
 
             if (differences.Count > 0)

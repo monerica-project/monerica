@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261124220121_AffiliateCommissionAmountPrecision";
+    public override string LastMigrationId => "20261126175613_AddReviewAutoApprove";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -805,6 +805,54 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("DirectoryEntryAdditionalSubcategories");
+            });
+
+        modelBuilder.Entity("DirectoryManager.Data.Models.DirectoryEntryContact", b =>
+            {
+                var directoryEntryContactId = b.Property<int>("DirectoryEntryContactId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(directoryEntryContactId);
+
+                b.Property<int>("ContactType")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreateDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedByUserId")
+                    .IsRequired()
+                    .HasMaxLength(36)
+                    .HasColumnType("character varying(36)");
+
+                b.Property<int>("DirectoryEntryId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Label")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UpdateDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedByUserId")
+                    .HasMaxLength(36)
+                    .HasColumnType("character varying(36)");
+
+                b.Property<string>("Value")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.HasKey("DirectoryEntryContactId");
+
+                b.HasIndex("DirectoryEntryId", "SortOrder");
+
+                b.ToTable("DirectoryEntryContacts");
             });
 
         modelBuilder.Entity("DirectoryManager.Data.Models.DirectoryEntryGuarantee", b =>
@@ -1732,6 +1780,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(directoryEntryReviewId);
 
+                b.Property<bool>("AiOrderAutoApprove")
+                    .HasColumnType("boolean");
+
                 b.Property<int>("AiOrderCheckAttempts")
                     .HasColumnType("integer");
 
@@ -1788,6 +1839,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("AuthorUsername")
                     .HasMaxLength(32)
                     .HasColumnType("character varying(32)");
+
+                b.Property<DateTime?>("AutoApprovedUtc")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime?>("AutoModeratedAtUtc")
                     .HasColumnType("timestamp with time zone");
@@ -2999,6 +3053,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)");
 
+                b.Property<string>("ContactsJson")
+                    .HasColumnType("text");
+
                 b.Property<string>("CountryCode")
                     .HasMaxLength(2)
                     .HasColumnType("character varying(2)");
@@ -3959,6 +4016,17 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("DirectoryEntry");
 
                 b.Navigation("SubCategory");
+            });
+
+        modelBuilder.Entity("DirectoryManager.Data.Models.DirectoryEntryContact", b =>
+            {
+                b.HasOne("DirectoryManager.Data.Models.DirectoryEntry", "DirectoryEntry")
+                    .WithMany()
+                    .HasForeignKey("DirectoryEntryId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("DirectoryEntry");
             });
 
         modelBuilder.Entity("DirectoryManager.Data.Models.DirectoryEntryGuarantee", b =>

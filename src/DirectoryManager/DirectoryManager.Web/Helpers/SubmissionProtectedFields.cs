@@ -11,6 +11,11 @@ namespace DirectoryManager.Web.Helpers
     /// </summary>
     public static class SubmissionProtectedFields
     {
+        /// <summary>True when a listing is hidden only because it was removed, so a new submission may ask for it back.</summary>
+        /// <returns>True for a Removed listing; false for every other status and for null.</returns>
+        public static bool ShouldReadmit(DirectoryEntry? entry) =>
+            entry != null && entry.DirectoryStatus == DirectoryStatus.Removed;
+
         /// <summary>Keep the listing's current status and (if it has one) its PGP key.</summary>
         public static void KeepProtected(Submission submission, DirectoryEntry entry)
         {
@@ -22,9 +27,26 @@ namespace DirectoryManager.Web.Helpers
         }
 
         /// <summary>Human-readable list of sensitive changes this submission would make to the listing.</summary>
-        public static List<string> SensitiveChanges(DirectoryEntry entry, Submission submission)
+        /// <param name="entryContacts">The listing's saved contact methods; pass them so a changed contact is caught.</param>
+        public static List<string> SensitiveChanges(DirectoryEntry entry, Submission submission, IReadOnlyList<ContactItem>? entryContacts = null)
         {
             var changes = new List<string>();
+
+            // Contact methods: a swapped Telegram or support link is how a listing gets hijacked.
+            if (entryContacts != null && submission.HasContactsList)
+            {
+                var currentContacts = entryContacts.Select(DirectoryManager.Data.Helpers.ContactMethodHelper.Describe).ToList();
+                var proposedContacts = submission.Contacts.Select(DirectoryManager.Data.Helpers.ContactMethodHelper.Describe).ToList();
+                foreach (var added in proposedContacts.Where(x => !currentContacts.Contains(x, StringComparer.OrdinalIgnoreCase)))
+                {
+                    changes.Add("Contact is added: " + added);
+                }
+
+                foreach (var removed in currentContacts.Where(x => !proposedContacts.Contains(x, StringComparer.OrdinalIgnoreCase)))
+                {
+                    changes.Add("Contact is removed: " + removed);
+                }
+            }
 
             if (!SameUrl(entry.Link, submission.Link))
             {

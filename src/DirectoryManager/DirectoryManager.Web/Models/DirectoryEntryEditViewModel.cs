@@ -49,6 +49,9 @@ namespace DirectoryManager.Web.Models
 
         public List<DirectoryManager.Data.Models.GuaranteeItem> Guarantees { get; set; } = new ();
 
+        /// <summary>Contact methods (Telegram, SimpleX, a support page, ...), one per form row.</summary>
+        public List<DirectoryManager.Data.Models.ContactItem> Contacts { get; set; } = new ();
+
         [Required]
         public int SubCategoryId { get; set; }
 

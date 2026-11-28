@@ -100,7 +100,8 @@
 {
     // Plain text keeps the old single <p>. HTML that brings its own blocks (<p>, <ul>) goes in a
     // <div>, because a <p> or <ul> nested inside a <p> is invalid and the browser splits it.
-    var pageDetailsHtml = ContentSanitizer.Sanitize(Model.PageDetails);
+    // Only the first paragraph goes above the sponsor; the rest is shown below the listings.
+    var pageDetailsHtml = DirectoryManager.Web.Helpers.PageIntroSplitter.Split(ContentSanitizer.Sanitize(Model.PageDetails)).Lead;
     if (pageDetailsHtml.TrimStart().StartsWith("<p", StringComparison.OrdinalIgnoreCase)
         || pageDetailsHtml.TrimStart().StartsWith("<ul", StringComparison.OrdinalIgnoreCase))
     {
@@ -297,6 +298,17 @@
         </nav>
     }
 
+    @{
+        var pageDetailsRest = string.IsNullOrWhiteSpace(Model.PageDetails)
+            ? string.Empty
+            : DirectoryManager.Web.Helpers.PageIntroSplitter.Split(ContentSanitizer.Sanitize(Model.PageDetails)).More;
+    }
+    @if (!string.IsNullOrEmpty(pageDetailsRest))
+    {
+        <section class="page-intro page-intro-more" aria-label="More about this section">
+            @Html.Raw(pageDetailsRest)
+        </section>
+    }
 
 <hr />
 

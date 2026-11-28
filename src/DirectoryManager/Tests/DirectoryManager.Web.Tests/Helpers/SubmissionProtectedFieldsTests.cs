@@ -40,6 +40,39 @@ namespace DirectoryManager.Web.Tests.Helpers
             Assert.Equal("new key", sub.PgpKey);
         }
 
+        [Theory]
+        [InlineData(DirectoryStatus.Removed, true)]
+        [InlineData(DirectoryStatus.Admitted, false)]
+        [InlineData(DirectoryStatus.Verified, false)]
+        [InlineData(DirectoryStatus.Scam, false)]
+        [InlineData(DirectoryStatus.Questionable, false)]
+        public void ShouldReadmit_OnlyForRemovedListings(DirectoryStatus status, bool expected)
+        {
+            var entry = Entry();
+            entry.DirectoryStatus = status;
+            Assert.Equal(expected, SubmissionProtectedFields.ShouldReadmit(entry));
+            Assert.False(SubmissionProtectedFields.ShouldReadmit(null));
+        }
+
+        [Fact]
+        public void ResubmittedRemovedListing_ProposesAdmitted_AndTheReviewerIsTold()
+        {
+            var entry = Entry();
+            entry.DirectoryStatus = DirectoryStatus.Removed;
+            var sub = new Submission { Link = entry.Link, Email = entry.Email, PgpKey = entry.PgpKey };
+
+            // What the submit flow does for a public resubmission: keep protected fields, then lift Removed.
+            SubmissionProtectedFields.KeepProtected(sub, entry);
+            Assert.Equal(DirectoryStatus.Removed, sub.DirectoryStatus);
+            if (SubmissionProtectedFields.ShouldReadmit(entry))
+            {
+                sub.DirectoryStatus = DirectoryStatus.Admitted;
+            }
+
+            var changes = SubmissionProtectedFields.SensitiveChanges(entry, sub);
+            Assert.Contains(changes, c => c.Contains("Removed") && c.Contains("Admitted"));
+        }
+
         [Fact]
         public void SensitiveChanges_FlagsLinkEmailKeyAndStatus()
         {

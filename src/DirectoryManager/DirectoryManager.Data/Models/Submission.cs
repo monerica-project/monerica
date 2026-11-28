@@ -120,6 +120,9 @@ namespace DirectoryManager.Data.Models
         /// <summary>JSON carrier for the proposed deposit guarantees (see <see cref="Guarantees"/>).</summary>
         public string? GuaranteesJson { get; set; }
 
+        /// <summary>JSON carrier for the proposed contact methods (see <see cref="Contacts"/>).</summary>
+        public string? ContactsJson { get; set; }
+
         [MaxLength(255)]
         public string? Tags { get; set; }
 
@@ -317,6 +320,7 @@ namespace DirectoryManager.Data.Models
             TorPolicy = this.TorPolicy.ToString(),
             this.OtherRestrictions,
             this.GuaranteesJson,
+            this.ContactsJson,
             this.Tags,
             this.CountryCode,
             this.SelectedTagIdsCsv,
@@ -400,6 +404,45 @@ namespace DirectoryManager.Data.Models
                 this.GuaranteesJson = normalized.Count == 0
                     ? null
                     : JsonSerializer.Serialize(normalized);
+            }
+        }
+
+        /// <summary>
+        /// Proposed contact methods (Telegram, SimpleX, a support page, ...), backed by
+        /// <see cref="ContactsJson"/>. Cleaned on read and write: blank or invalid rows are dropped.
+        /// </summary>
+        [NotMapped]
+        public bool HasContactsList => this.ContactsJson != null;
+
+        [NotMapped]
+        public List<ContactItem> Contacts
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(this.ContactsJson))
+                {
+                    return new List<ContactItem>();
+                }
+
+                try
+                {
+                    var list = JsonSerializer.Deserialize<List<ContactItem>>(this.ContactsJson) ?? new List<ContactItem>();
+                    return DirectoryManager.Data.Helpers.ContactMethodHelper.Clean(list, out _);
+                }
+                catch
+                {
+                    return new List<ContactItem>();
+                }
+            }
+
+            set
+            {
+                // An empty list is stored as "[]" on purpose: null means "this submission says
+                // nothing about contacts" (older and automated submissions), and then the
+                // listing's contacts are left as they are.
+                this.ContactsJson = value == null
+                    ? null
+                    : JsonSerializer.Serialize(DirectoryManager.Data.Helpers.ContactMethodHelper.Clean(value, out _));
             }
         }
 

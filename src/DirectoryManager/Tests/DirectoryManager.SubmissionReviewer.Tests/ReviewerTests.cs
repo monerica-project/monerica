@@ -38,6 +38,24 @@ namespace DirectoryManager.SubmissionReviewer.Tests
         }
 
         [Fact]
+        public void Prefilter_LinkOnlySubmission_GoesToTheAi_ThoughItsFieldsAreEmpty()
+        {
+            // "Submit a link" in the admin portal: only the link is filled in, and the review drafts the rest.
+            var linkOnly = new DirectoryManager.Data.Models.Submission
+            {
+                Name = "newshop.example",
+                Link = "https://newshop.example/",
+                NoteToAdmin = DirectoryManager.Data.Helpers.LinkOnlySubmission.NoteText,
+            };
+            Assert.Null(SubmissionPrefilter.SpamReason(linkOnly));
+            Assert.Equal(PrefilterOutcome.PassToAi, SubmissionPrefilter.Evaluate(linkOnly, Listings, NoSubs, Ok()).Outcome);
+
+            // An ordinary submission with no description is still treated as spam.
+            var empty = new DirectoryManager.Data.Models.Submission { Name = "newshop.example", Link = "https://newshop.example/" };
+            Assert.Equal("empty description", SubmissionPrefilter.SpamReason(empty));
+        }
+
+        [Fact]
         public void Prefilter_AlreadyListedUrl_IsAutoRejected()
         {
             var d = SubmissionPrefilter.Evaluate(Sub(link: "http://www.xeovo.com"), Listings, NoSubs, Ok());

@@ -63,6 +63,7 @@ namespace DirectoryManager.Data.Extensions
             services.AddScoped<IAdditionalLinkRepository, AdditionalLinkRepository>();
             services.AddScoped<IDirectoryEntryAdditionalSubcategoryRepository, DirectoryEntryAdditionalSubcategoryRepository>();
             services.AddScoped<IDirectoryEntryGuaranteeRepository, DirectoryEntryGuaranteeRepository>();
+            services.AddScoped<IDirectoryEntryContactRepository, DirectoryEntryContactRepository>();
             services.AddScoped<ISiteCheckStatusRepository, SiteCheckStatusRepository>();
 
             services.AddScoped<IReviewTagRepository, ReviewTagRepository>();

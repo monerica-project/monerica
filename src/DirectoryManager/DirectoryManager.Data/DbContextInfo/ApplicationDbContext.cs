@@ -75,6 +75,8 @@ namespace DirectoryManager.Data.DbContextInfo
         public DbSet<AdditionalLink> AdditionalLinks { get; set; }
 
         public DbSet<DirectoryEntryGuarantee> DirectoryEntryGuarantees { get; set; }
+
+        public DbSet<DirectoryEntryContact> DirectoryEntryContacts { get; set; }
         public DbSet<ReviewTag> ReviewTags { get; set; }
         public DbSet<DirectoryEntryReviewTag> DirectoryEntryReviewTags { get; set; }
         public DbSet<SiteCheckStatus> SiteCheckStatuses { get; set; }
@@ -730,6 +732,9 @@ namespace DirectoryManager.Data.DbContextInfo
             builder.Entity<AdditionalLink>()
                    .HasIndex(x => new { x.DirectoryEntryId, x.SortOrder })
                    .IsUnique();
+
+            builder.Entity<DirectoryEntryContact>()
+                   .HasIndex(x => new { x.DirectoryEntryId, x.SortOrder });
 
             builder.Entity<DirectoryEntryGuarantee>()
                    .HasIndex(x => new { x.DirectoryEntryId, x.SortOrder })

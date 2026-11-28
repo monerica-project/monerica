@@ -171,18 +171,9 @@
 
 
 <div class="form-group">
-    <label asp-for="Email">Email</label>
-    <input autocomplete="off" class="form-control input-width" type="text" asp-for="Email" />
-</div>
-
-<div class="form-group">
-    <label asp-for="Messenger">Messenger</label>
-    <input autocomplete="off" class="form-control input-width" type="text" asp-for="Messenger" />
-</div>
-
-<div class="form-group">
-    <label asp-for="Social">Social</label>
-    <input autocomplete="off" class="form-control input-width" type="text" asp-for="Social" />
+    <label class="control-label">Contact methods</label>
+    <p class="text-muted"><i>Email, Telegram, SimpleX, X and every other way to reach the business, up to @DirectoryManager.Data.Helpers.ContactMethodHelper.MaxContacts: choose the kind and enter the address, one per row. The first email here is also where the site sends this listing its own emails.</i></p>
+    @await Html.PartialAsync("_ContactRows", (IReadOnlyList<DirectoryManager.Data.Models.ContactItem>)(Model.Contacts ?? new List<DirectoryManager.Data.Models.ContactItem>()))
 </div>
 
 <div class="form-group">

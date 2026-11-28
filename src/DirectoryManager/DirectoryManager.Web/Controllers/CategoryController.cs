@@ -8,6 +8,7 @@ using DirectoryManager.DisplayFormatting.Enums;
 using DirectoryManager.DisplayFormatting.Helpers;
 using DirectoryManager.DisplayFormatting.Models;
 using DirectoryManager.Utilities.Helpers;
+using DirectoryManager.Web.Helpers;
 using DirectoryManager.Web.Constants;
 using DirectoryManager.Web.Models;
 using DirectoryManager.Web.Services.Interfaces;
@@ -260,8 +261,8 @@ namespace DirectoryManager.Web.Controllers
         {
             category.Name = category.Name.Trim();
             category.CategoryKey = StringHelpers.UrlKey(category.Name);
-            category.Description = category.Description?.Trim();
-            category.Note = category.Note?.Trim();
+            category.Description = AdminHtmlInput.Clean(category.Description);
+            category.Note = AdminHtmlInput.Clean(category.Note);
             category.MetaDescription = category.MetaDescription?.Trim();
             category.SeoTitle = NullIfBlank(category.SeoTitle);
             category.Heading = NullIfBlank(category.Heading);
@@ -276,8 +277,8 @@ namespace DirectoryManager.Web.Controllers
             existingCategory.Name = newCategory.Name.Trim();
 
             // CategoryKey is intentionally NOT regenerated from the new name (see Edit).
-            existingCategory.Description = newCategory.Description?.Trim();
-            existingCategory.Note = newCategory.Note?.Trim();
+            existingCategory.Description = AdminHtmlInput.Clean(newCategory.Description);
+            existingCategory.Note = AdminHtmlInput.Clean(newCategory.Note);
             existingCategory.MetaDescription = newCategory.MetaDescription?.Trim();
             existingCategory.SeoTitle = NullIfBlank(newCategory.SeoTitle);
             existingCategory.Heading = NullIfBlank(newCategory.Heading);

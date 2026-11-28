@@ -110,6 +110,13 @@ namespace DirectoryManager.Web.Extensions
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("DirectoryManager/1.0");
             });
 
+            // Founded date from a listing's links (code-host APIs, domain registration, Wayback Machine).
+            services.AddHttpClient<IFoundedDateLookupService, FoundedDateLookupService>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(15);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("DirectoryManager/1.0");
+            });
+
             services.AddScoped<ISponsorTickerService, SponsorTickerService>();
             services.AddScoped<IDonationPaymentService, DonationPaymentService>();
 
@@ -205,6 +212,9 @@ namespace DirectoryManager.Web.Extensions
             services.AddScoped<IMarketingEmailContactRepository, MarketingEmailContactRepository>();
             services.AddScoped<IChurnService, ChurnService>();
             services.AddScoped<IUserContentModerationService, UserContentModerationService>();
+
+            // Approves reviews whose order the AI order check fully confirmed (see the class).
+            services.AddHostedService<DirectoryManager.Web.Services.Implementations.ReviewAutoApprover>();
             services.AddScoped<AdminLoginService>(); // admin login: password + optional TOTP 2FA
 
             services.Configure<RouteOptions>(options => options.LowercaseUrls = true);

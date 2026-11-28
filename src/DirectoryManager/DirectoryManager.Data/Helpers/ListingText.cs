@@ -17,6 +17,59 @@ namespace DirectoryManager.Data.Helpers
             value?.Replace("\r\n", "\n").Replace('\r', '\n');
 
         /// <summary>
+        /// True when the text is written in capitals ("HIGH-RISK INFRASTRUCTURE DISTRIBUTED FAILOVER
+        /// NETWORK"). Short all-caps words (tickers like BTC, USDT, MATIC; acronyms like VPS, KYC, RDP)
+        /// are fine: only words of 6+ letters count, and the text shouts when at least 3 of them
+        /// are capitals and they make up at least half of all 6+ letter words.
+        /// </summary>
+        /// <summary>
+        /// Category keys whose listings are sellers (shops, hosts, VPNs, cards, SIMs, freelancers).
+        /// Every Monerica listing takes Monero, so "XMR accepted" in their description says nothing.
+        /// Exchanges, payment tools and directories are different: accepting XMR is what they do.
+        /// </summary>
+        public static readonly IReadOnlySet<string> SellerCategoryKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "businesses", "web-hosting", "vpns", "cards", "phone-and-sms", "freelancers",
+        };
+
+        /// <summary>
+        /// True when a seller's text only states that it takes Monero: "XMR accepted", "Accepts Monero",
+        /// "we accept XMR", "pay with Monero", "Monero payments accepted". Owner rule 2026-11-28.
+        /// "Helping shops accept Monero" (a service about accepting it) is not matched.
+        /// </summary>
+        public static bool SaysMoneroAccepted(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return false;
+            }
+
+            const string coin = @"(?:monero|xmr)(?:\s*\(xmr\))?";
+            return System.Text.RegularExpressions.Regex.IsMatch(
+                value,
+                $@"\b{coin}(?:\s+(?:payments?|is|are))*\s+(?:also\s+|now\s+)?(?:accepted|welcome)\b" +
+                $@"|(?:^|[.;:!?\n]\s*|\b(?:we|they|now|also|and)\s+)accept(?:s|ing)?\s+(?:payments?\s+in\s+)?{coin}" +
+                $@"|\bpay(?:ments?)?\s+(?:in|with|via|using)\s+{coin}" +
+                $@"|\b(?:paid|payable)\s+(?:in|with)\s+{coin}",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant,
+                TimeSpan.FromMilliseconds(250));
+        }
+
+        public static bool IsShouting(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return false;
+            }
+
+            var words = System.Text.RegularExpressions.Regex.Matches(value, @"\p{L}{6,}")
+                .Select(m => m.Value)
+                .ToList();
+            var caps = words.Count(w => w.All(c => !char.IsLetter(c) || char.IsUpper(c)));
+            return caps >= 3 && caps * 2 >= words.Count;
+        }
+
+        /// <summary>
         /// Listings never shout: "Fast swaps!" → "Fast swaps." and "Great!!! Easy" → "Great. Easy".
         /// A "!" inside a word or URL (e.g. "Yahoo!Mail", "/#!/page") is left alone.
         /// </summary>

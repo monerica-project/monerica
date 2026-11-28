@@ -199,6 +199,9 @@ namespace DirectoryManager.Web.Models
 
         public List<DirectoryManager.Data.Models.GuaranteeItem> Guarantees { get; set; } = new ();
 
+        /// <summary>Contact methods, bound from indexed form fields (Contacts[i].Type / .Value / .Label).</summary>
+        public List<DirectoryManager.Data.Models.ContactItem> Contacts { get; set; } = new ();
+
         [MaxLength(255)]
         [Display(Name = "Tags", Prompt = "comma-separated, e.g. vpn, privacy")]
         [CleanSingleLine]
@@ -263,6 +266,21 @@ namespace DirectoryManager.Web.Models
                     "Sentences in the description can't end with an exclamation mark (\"!\"). " +
                     "Please rephrase so no sentence ends with \"!\".",
                     new[] { nameof(this.Description) }));
+            }
+
+            // No all-caps copy (2026-11-28: a listing went live as "HIGH-RISK INFRASTRUCTURE ...").
+            if (DirectoryManager.Data.Helpers.ListingText.IsShouting(this.Description))
+            {
+                results.Add(new ValidationResult(
+                    "Please write the description in normal sentence case, not in capital letters.",
+                    new[] { nameof(this.Description) }));
+            }
+
+            if (DirectoryManager.Data.Helpers.ListingText.IsShouting(this.Note))
+            {
+                results.Add(new ValidationResult(
+                    "Please write the note in normal sentence case, not in capital letters.",
+                    new[] { nameof(this.Note) }));
             }
 
             results.AddRange(RestrictionValidation.Validate(this.RestrictedCountries, this.TorPolicy, this.OtherRestrictions, this.Link, this.Link2, this.Link3));

@@ -47,7 +47,7 @@ namespace DirectoryManager.Web.Controllers
                     continue;
                 }
 
-                var sensitive = SubmissionProtectedFields.SensitiveChanges(entry, OneClickVersion(s));
+                var sensitive = SubmissionProtectedFields.SensitiveChanges(entry, OneClickVersion(s), await this.EntryContactsAsync(entry.DirectoryEntryId, ct));
                 if (sensitive.Count > 0)
                 {
                     model.SensitiveChanges[s.SubmissionId] = sensitive;
@@ -326,7 +326,7 @@ namespace DirectoryManager.Web.Controllers
                     return "the listing it edits no longer exists";
                 }
 
-                var sensitive = SubmissionProtectedFields.SensitiveChanges(entry, posted);
+                var sensitive = SubmissionProtectedFields.SensitiveChanges(entry, posted, await this.EntryContactsAsync(entry.DirectoryEntryId));
                 if (sensitive.Count > 0)
                 {
                     return "it changes sensitive fields (" + string.Join("; ", sensitive) + "); open the full Review page to approve it";

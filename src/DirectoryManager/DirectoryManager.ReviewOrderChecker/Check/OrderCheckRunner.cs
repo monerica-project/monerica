@@ -11,7 +11,8 @@ namespace DirectoryManager.ReviewOrderChecker.Check
     /// <summary>
     /// Checks the order links of reviews waiting for moderation and records what was found in the
     /// review's AiOrder* columns. It never changes a review's text, rating, moderation status or
-    /// tags, and never notifies anyone: the moderator reads the result and decides.
+    /// tags, and never notifies anyone. When every strict rule passes it sets AiOrderAutoApprove,
+    /// which the site reads to approve the review by itself; otherwise the moderator decides.
     /// </summary>
     public sealed class OrderCheckRunner
     {
@@ -99,6 +100,7 @@ namespace DirectoryManager.ReviewOrderChecker.Check
                 {
                     usedToday++; // at least one call may have been made; the saved log is the real count
                     review.AiOrderCheckResult = AiOrderCheckResult.CouldNotVerify;
+                    review.AiOrderAutoApprove = false;
                     review.AiOrderCheckSummary = Truncate("The check stopped with an error (" + ex.GetType().Name + ": " + ex.Message + "). Use \"Check again\" or check by hand.", 1500);
                     Console.WriteLine($"Review #{review.DirectoryEntryReviewId}: check failed: {ex}");
                 }
@@ -117,6 +119,8 @@ namespace DirectoryManager.ReviewOrderChecker.Check
         /// <summary>Checks one review and fills its AiOrder* columns. Returns the number of AI calls made.</summary>
         public async Task<int> CheckOneAsync(DirectoryEntryReview review, IReadOnlyList<ReviewTag> tags, CancellationToken ct)
         {
+            // Only a check that passes every rule this time may set it again.
+            review.AiOrderAutoApprove = false;
             var log = new StringBuilder();
             void Step(string line) => log.AppendLine($"{DateTime.UtcNow:HH:mm:ss} {line}");
             void Store(AiOrderCheckResult result, string summary, OrderProofStatus? status = null, decimal? usd = null, string? suggested = null, string? model = null)
@@ -296,6 +300,11 @@ namespace DirectoryManager.ReviewOrderChecker.Check
                 return calls;
             }
 
+            var auto = OrderAutoApproveRules.Check(decision.Result, verdict!, facts, usd, sharedAddressNote != null, review, entry);
+            Step(auto.Ok
+                ? "Can be approved without a person: " + auto.Reason + "."
+                : "Left for a person to approve: " + auto.Reason + ".");
+            review.AiOrderAutoApprove = auto.Ok && review.ModerationStatus == ReviewModerationStatus.Pending;
             Store(decision.Result, summary.Trim(), verdict!.OrderStatus, usd, string.Join(", ", suggested), last!.Model);
             this.LogCall(review, entry, last, verdict, $"Order check → {decision.Result}");
             return calls;

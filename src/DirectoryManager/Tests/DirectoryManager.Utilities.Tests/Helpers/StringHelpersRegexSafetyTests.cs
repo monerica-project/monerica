@@ -33,7 +33,12 @@ namespace DirectoryManager.Utilities.Tests.Helpers
         [Fact] // HAPPY: normal links and masked emails still work
         public void ReviewBody_NormalText_StillLinkifiesAndMasks()
         {
-            var html = StringHelpers.RenderBodyWithLinksHtml("See https://example.com or mail jane.doe%test@example.com", "multi-line-text", ugcContent: true);
+            // Warm-up: the link regexes have 100 ms match timeouts, and the very first call on a cold,
+            // busy test host (deploy runs every test project at once) can exceed that and fall back to
+            // plain text. This test checks the output, not cold-start speed.
+            StringHelpers.RenderBodyWithLinksHtml("warm up https://example.org", "multi-line-text", ugcContent: true);
+
+            var html =StringHelpers.RenderBodyWithLinksHtml("See https://example.com or mail jane.doe%test@example.com", "multi-line-text", ugcContent: true);
 
             Assert.Contains("href=\"https://example.com\"", html, StringComparison.Ordinal);
             Assert.DoesNotContain("jane.doe%test@example.com", html, StringComparison.Ordinal);

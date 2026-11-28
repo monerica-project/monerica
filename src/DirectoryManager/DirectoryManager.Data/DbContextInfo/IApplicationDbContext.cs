@@ -67,6 +67,8 @@ namespace DirectoryManager.Data.DbContextInfo
         public DbSet<DirectoryManager.Data.Models.Emails.MarketingEmailContact> MarketingEmailContacts { get; set; }
         public DbSet<AdditionalLink> AdditionalLinks { get; set; }
         DbSet<DirectoryEntryGuarantee> DirectoryEntryGuarantees { get; }
+
+        DbSet<DirectoryEntryContact> DirectoryEntryContacts { get; }
         public DbSet<ReviewTag> ReviewTags { get; set; }
         public DbSet<DirectoryEntryReviewTag> DirectoryEntryReviewTags { get; set; }
         public DbSet<Processor> Processors { get; set; }

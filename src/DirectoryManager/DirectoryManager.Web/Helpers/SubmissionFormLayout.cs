@@ -40,8 +40,8 @@ namespace DirectoryManager.Web.Helpers
 
         public static readonly FormGroup Contact = new (
             "contact",
-            new[] { nameof(SubmissionRequest.Email), nameof(SubmissionRequest.Messenger), nameof(SubmissionRequest.Social), nameof(SubmissionRequest.PgpKey) },
-            m => Any(m.Email, m.Messenger, m.Social, m.PgpKey));
+            new[] { nameof(SubmissionRequest.Contacts), nameof(SubmissionRequest.Email), nameof(SubmissionRequest.Messenger), nameof(SubmissionRequest.Social), nameof(SubmissionRequest.PgpKey) },
+            m => Any(m.Email, m.Messenger, m.Social, m.PgpKey) || (m.Contacts?.Any(c => !string.IsNullOrWhiteSpace(c?.Value)) ?? false));
 
         public static readonly FormGroup Location = new (
             "location",

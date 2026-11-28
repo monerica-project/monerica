@@ -65,6 +65,9 @@ namespace DirectoryManager.DisplayFormatting.Models
 
         public List<DirectoryManager.Data.Models.GuaranteeItem> Guarantees { get; set; } = new ();
 
+        /// <summary>The listing's contact methods, in display order.</summary>
+        public List<DirectoryManager.Data.Models.ContactItem> Contacts { get; set; } = new ();
+
         public DirectoryBadge DirectoryBadge { get; set; } = DirectoryBadge.Unknown;
 
         [MaxLength(500)]

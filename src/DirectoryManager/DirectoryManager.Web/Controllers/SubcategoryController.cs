@@ -88,10 +88,10 @@ namespace DirectoryManager.Web.Controllers
             subCategory.CreatedByUserId = this.userManager.GetUserId(this.User) ?? string.Empty;
             subCategory.SubCategoryKey = StringHelpers.UrlKey(subCategory.Name);
             subCategory.Name = subCategory.Name.Trim();
-            subCategory.Description = subCategory.Description?.Trim();
-            subCategory.Note = subCategory.Note?.Trim();
+            subCategory.Description = AdminHtmlInput.Clean(subCategory.Description);
+            subCategory.Note = AdminHtmlInput.Clean(subCategory.Note);
             subCategory.MetaDescription = subCategory.MetaDescription?.Trim();
-            subCategory.PageDetails = subCategory.PageDetails?.Trim();
+            subCategory.PageDetails = AdminHtmlInput.Clean(subCategory.PageDetails);
             subCategory.SeoTitle = string.IsNullOrWhiteSpace(subCategory.SeoTitle) ? null : subCategory.SeoTitle.Trim();
             subCategory.Heading = string.IsNullOrWhiteSpace(subCategory.Heading) ? null : subCategory.Heading.Trim();
 
@@ -161,11 +161,11 @@ namespace DirectoryManager.Web.Controllers
 
             existingSubCategory.Name = subCategory.Name.Trim();
             existingSubCategory.CategoryId = subCategory.CategoryId;
-            existingSubCategory.Description = subCategory.Description?.Trim();
-            existingSubCategory.Note = subCategory.Note?.Trim();
+            existingSubCategory.Description = AdminHtmlInput.Clean(subCategory.Description);
+            existingSubCategory.Note = AdminHtmlInput.Clean(subCategory.Note);
             existingSubCategory.UpdatedByUserId = this.userManager.GetUserId(this.User);
             existingSubCategory.MetaDescription = subCategory.MetaDescription?.Trim();
-            existingSubCategory.PageDetails = subCategory.PageDetails?.Trim();
+            existingSubCategory.PageDetails = AdminHtmlInput.Clean(subCategory.PageDetails);
             existingSubCategory.SeoTitle = string.IsNullOrWhiteSpace(subCategory.SeoTitle) ? null : subCategory.SeoTitle.Trim();
             existingSubCategory.Heading = string.IsNullOrWhiteSpace(subCategory.Heading) ? null : subCategory.Heading.Trim();
             existingSubCategory.IsEnabled = subCategory.IsEnabled;
