@@ -107,7 +107,7 @@ namespace DirectoryManager.Data.Models.SponsoredListings
         public bool IsReminderSent { get; set; }
 
         /// <summary>
-        /// When the first expiry reminder (about 72 hours before the end) was sent for the
+        /// When the first expiry reminder (about 4 days before the end) was sent for the
         /// sponsorship period this invoice paid for. Null = not sent (or sent before this column
         /// existed; then <see cref="IsReminderSent"/> is true). A renewal attaches a new invoice,
         /// so the next period starts with both reminder timestamps empty.

@@ -93,6 +93,76 @@ namespace DirectoryManager.TermsWatcher.Tests
         }
 
         [Fact]
+        public async Task FlaggedChange_QueuesOnePendingSubmission_WithOnlyTheCorrectedFields()
+        {
+            using var db = NewContext();
+            Seed(db);
+            var site = new FakeSite { ["https://example-swap.test/"] = HomeV1, ["https://example-swap.test/terms"] = TermsV1 };
+            var ai = new FakeAi(needsUpdate: true);
+            await Runner(db, site, ai).RunAsync(default);
+            await MakeDueAsync(db);
+
+            site["https://example-swap.test/"] = HomeV1.Replace("We never ask for KYC or identity documents.", "We may ask for identity verification on flagged transactions.");
+            var totals = await Runner(db, site, ai).RunAsync(default);
+
+            Assert.Equal(1, totals.Submissions);
+            var sub = await db.Submissions.SingleAsync();
+            Assert.Equal(SubmissionStatus.Pending, sub.SubmissionStatus);
+            Assert.Equal(1, sub.DirectoryEntryId);
+            Assert.Equal("ExampleSwap", sub.Name);
+            Assert.Equal(DirectoryStatus.Verified, sub.DirectoryStatus);
+            Assert.Equal(KycPolicy.RareKyc, sub.KycPolicy);
+            Assert.StartsWith(TermsSubmissionBuilder.NoteMarker, sub.NoteToAdmin);
+            Assert.Contains("KYC policy: GuaranteedNoKyc → RareKyc", sub.NoteToAdmin);
+
+            // "Atlantis" is not a country, so the country list is left alone and that is said.
+            Assert.Null(sub.RestrictedCountries);
+            Assert.Contains("unknown country Atlantis", sub.NoteToAdmin);
+            Assert.Contains("Queued as a submission", (await db.ListingTermsSnapshots.SingleAsync()).Suggestion);
+        }
+
+        [Fact]
+        public async Task FlaggedChange_DoesNotQueueASecondSubmission_WhenOneIsAlreadyPending()
+        {
+            using var db = NewContext();
+            Seed(db);
+            db.Submissions.Add(new Submission { DirectoryEntryId = 1, Name = "ExampleSwap", Link = "https://example-swap.test/", SubmissionStatus = SubmissionStatus.Pending });
+            db.SaveChanges();
+            var site = new FakeSite { ["https://example-swap.test/"] = HomeV1 };
+            var ai = new FakeAi(needsUpdate: true);
+            await Runner(db, site, ai).RunAsync(default);
+            await MakeDueAsync(db);
+
+            site["https://example-swap.test/"] = HomeV1.Replace("We never ask for KYC or identity documents.", "We may ask for identity verification on flagged transactions.");
+            var totals = await Runner(db, site, ai).RunAsync(default);
+
+            Assert.Equal(1, totals.Flagged);
+            Assert.Equal(0, totals.Submissions);
+            Assert.Equal(1, await db.Submissions.CountAsync());
+        }
+
+        [Fact]
+        public void Builder_AppliesCountriesAndPolicies_AndSkipsWhatDidNotChange()
+        {
+            var entry = new DirectoryEntry { DirectoryEntryId = 7, Name = "X", DirectoryEntryKey = "x", Link = "https://x.test/", KycPolicy = KycPolicy.RareKyc, RestrictedCountries = "IR,KP" };
+            var fields = new Dictionary<string, string>
+            {
+                [TermsSubmissionBuilder.KycField] = "RareKyc",
+                [TermsSubmissionBuilder.CountriesField] = "Iran, North Korea, United States",
+                [TermsSubmissionBuilder.VpnField] = "NotAllowed",
+            };
+            var sub = new Submission();
+            var changes = TermsSubmissionBuilder.Apply(entry, fields, sub, out var ignored);
+
+            Assert.Empty(ignored);
+            Assert.Equal(2, changes.Count);
+            Assert.Equal("IR,KP,US", sub.RestrictedCountries);
+            Assert.Equal(VpnPolicy.NotAllowed, sub.VpnPolicy);
+            Assert.Equal(KycPolicy.RareKyc, sub.KycPolicy);
+            Assert.Contains(changes, c => c == "Restricted countries: add US");
+        }
+
+        [Fact]
         public async Task ChangedWording_OverTheMonthlyBudget_IsRecordedForAPerson_WithNoAiCall()
         {
             using var db = NewContext();
@@ -217,7 +287,7 @@ namespace DirectoryManager.TermsWatcher.Tests
                 this.Calls++;
                 this.LastRequest = userText;
                 var json = this.needsUpdate
-                    ? """{"needs_update":true,"summary":"The site now says it may ask for ID.","suggestions":["KYC policy: RareKyc (site: 'may ask for identity verification')"],"confidence":0.9}"""
+                    ? """{"needs_update":true,"summary":"The site now says it may ask for ID.","suggestions":["KYC policy: RareKyc (site: 'may ask for identity verification')"],"fields":{"kyc_policy":"RareKyc","restricted_countries":"Iran, North Korea, Atlantis","vpn_policy":null,"tor_policy":null,"other_restrictions":null},"confidence":0.9}"""
                     : """{"needs_update":false,"summary":"Wording only.","suggestions":[],"confidence":0.9}""";
                 return Task.FromResult(new TermsAiResult(json, "test-model", 900, 80, null, false));
             }

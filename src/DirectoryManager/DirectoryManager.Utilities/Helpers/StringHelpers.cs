@@ -107,7 +107,7 @@ namespace DirectoryManager.Utilities.Helpers
         private static readonly Regex BareDomainRegex = new (
             @"(?<![\w@.-])[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z][a-z0-9]{1,23}(?![\w-])",
             RegexOptions.Compiled | RegexOptions.CultureInvariant,
-            TimeSpan.FromMilliseconds(250));
+            TimeSpan.FromSeconds(2)); // generous: on a busy machine the first match alone can take over 250 ms
 
         // =========================
         // Regexes

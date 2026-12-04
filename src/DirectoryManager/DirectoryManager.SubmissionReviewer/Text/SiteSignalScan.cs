@@ -29,6 +29,14 @@ namespace DirectoryManager.SubmissionReviewer.Text
             @"\b(?:KYC|AML|know your customer|identity verification|verify (?:your )?identity|identification|ID (?:check|verification|documents?)|passport|selfie|source of funds|proof of (?:identity|address)|freez(?:e|es|ing)|frozen|withh(?:o|e)ld|hold (?:or refuse|funds|transactions)|refuse transactions|compliance|sanction(?:s|ed)?)\b",
             Opts, Timeout);
 
+        // Where a business says who runs it and from where: a company name with its legal form, a
+        // registration, a head office, or the law its terms fall under. Usually in the footer or on
+        // the legal pages, past the part of the page the reviewer otherwise reads.
+        private static readonly Regex CompanyRx = new Regex(
+            @"(?i:registered\s+(?:office|address|in|under)|incorporated\s+(?:in|under)|headquartered\s+in|head\s+office|headquarters|company\s+(?:number|registration|reg\.?|no\.?)|registration\s+(?:number|no\.?)|governed\s+by\s+the\s+laws?\s+of|under\s+the\s+laws?\s+of|is\s+operated\s+by|operated\s+by|trading\s+name\s+of|legal\s+entity|\binc\.)|\b(?:Ltd|Limited|LLC|L\.L\.C|Inc|GmbH|B\.V|S\.A|S\.R\.L|SRL|OÜ|s\.r\.o|Pty|PLC|LLP|Corp|UAB|SIA|ApS|Kft|EOOD|d\.o\.o|Sp\.\s?z\s?o\.o)\b",
+            RegexOptions.CultureInvariant,
+            Timeout);
+
         private static readonly Regex SentenceSplitRx = new Regex(@"(?<=[.!?])\s+", Opts, Timeout);
 
         /// <summary>Links on the page to API / developer documentation ("API docs (https://x.com/api-docs/)").</summary>
@@ -85,6 +93,41 @@ namespace DirectoryManager.SubmissionReviewer.Text
         }
 
         /// <summary>Sentences in a page's text that mention KYC / ID checks / holding funds (distinct, trimmed).</summary>
+        /// <summary>
+        /// Short passages where the page names the company behind the site, its registration, its
+        /// office address or its governing law (the evidence for a listing's country). Taken as a
+        /// window around each match, because footers and legal notices rarely form sentences.
+        /// </summary>
+        public static IReadOnlyList<string> CompanyStatements(string? html, int max = 4)
+        {
+            var body = HtmlText.Extract(html, maxBody: 60000).Body ?? string.Empty;
+            var found = new List<string>();
+            var lastEnd = -1;
+            foreach (Match m in CompanyRx.Matches(body))
+            {
+                if (m.Index < lastEnd)
+                {
+                    continue;
+                }
+
+                var start = Math.Max(0, m.Index - 110);
+                var end = Math.Min(body.Length, m.Index + m.Length + 170);
+                var piece = Regex.Replace(body[start..end], @"\s+", " ", RegexOptions.None, Timeout).Trim();
+                lastEnd = end;
+                if (piece.Length >= 12 && !found.Contains(piece, StringComparer.OrdinalIgnoreCase))
+                {
+                    found.Add(piece);
+                }
+
+                if (found.Count >= max)
+                {
+                    break;
+                }
+            }
+
+            return found;
+        }
+
         public static IReadOnlyList<string> KycSentences(string? html, int max = 6)
         {
             var body = HtmlText.Extract(html, maxBody: 40000).Body ?? string.Empty;

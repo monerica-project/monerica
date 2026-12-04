@@ -9,5 +9,8 @@ namespace DirectoryManager.Web.Models.Submissions
 
         // A payment was already detected for this submission.
         public bool AlreadyPaid { get; set; }
+
+        // Full address of this submission's status page, shown so it can be saved.
+        public string StatusUrl { get; set; } = string.Empty;
     }
 }

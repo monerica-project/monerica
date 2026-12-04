@@ -27,7 +27,7 @@ namespace DirectoryManager.Web.Tests.Security
             ["EmailSubscription"] = new[] { "*" },
             ["Errors"] = new[] { "*" },
             ["Favicon"] = new[] { "*" },
-            ["Home"] = new[] { "IndexAsync", "ContactAsync", "FAQAsync", "DonateAsync", "AboutAsync", "TermsAsync", "NetworkAsync", "PgpAsync", "Newest" },
+            ["Home"] = new[] { "IndexAsync", "ContactAsync", "FAQAsync", "DonateAsync", "AboutAsync", "OtherDirectoriesAsync", "MoreDirectoriesAlias", "TermsAsync", "NetworkAsync", "PgpAsync", "Newest" },
             ["HowWeVerify"] = new[] { "*" },
             ["Incidents"] = new[] { "*" },
             ["ListingHistory"] = new[] { "*" },
@@ -52,7 +52,7 @@ namespace DirectoryManager.Web.Tests.Security
             ["Sponsorship"] = new[] { "*" },
             ["StaticPublishInternal"] = new[] { "*" }, // loopback + shared secret (InternalEndpointGuard)
             ["SubCategory"] = new[] { "SubCategoryListings" },
-            ["Submission"] = new[] { "CreateAsync", "Create", "Preview", "SubmitEdit", "FindExisting", "Success", "Pay", "PayPost", "PayInvoice", "FindingListing", "ConfirmAsync" },
+            ["Submission"] = new[] { "CreateAsync", "Create", "Preview", "SubmitEdit", "FindExisting", "Success", "Pay", "PayPost", "PayInvoice", "Status", "FindingListing", "ConfirmAsync" },
             ["Tag"] = new[] { "*" },
             ["VerificationRequests"] = new[] { "*" },
             ["VideoSponsorship"] = new[] { "*" },

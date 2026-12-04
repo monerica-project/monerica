@@ -623,6 +623,12 @@ namespace DirectoryManager.Web.Controllers
                     0.6);
             }
 
+            siteMapHelper.AddUrl(
+                string.Format("{0}/other-directories", WebRequestHelper.GetCurrentDomain(this.HttpContext)),
+                date,
+                ChangeFrequency.Monthly,
+                0.3);
+
             var termsHtmlConfig = await this.contentSnippetRepository.GetAsync(SiteConfigSetting.TermsAndConditionsHtml);
 
             if (termsHtmlConfig != null && !string.IsNullOrWhiteSpace(termsHtmlConfig.Content))

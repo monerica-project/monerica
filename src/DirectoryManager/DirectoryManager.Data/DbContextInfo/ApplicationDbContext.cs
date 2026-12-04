@@ -104,6 +104,7 @@ namespace DirectoryManager.Data.DbContextInfo
         public override int SaveChanges()
         {
             this.SetDates();
+            this.StripReviewEmoji();
 
             return base.SaveChanges();
         }
@@ -112,6 +113,7 @@ namespace DirectoryManager.Data.DbContextInfo
             CancellationToken cancellationToken = default)
         {
             this.SetDates();
+            this.StripReviewEmoji();
 
             return base.SaveChangesAsync(cancellationToken);
         }
@@ -955,6 +957,32 @@ namespace DirectoryManager.Data.DbContextInfo
                 e.Property(x => x.Name).HasMaxLength(200).IsRequired();
                 e.Property(x => x.Description).HasMaxLength(1000);
             });
+        }
+
+        /// <summary>
+        /// No emojis in reviews or replies, however they are saved (public form, member account,
+        /// admin edit, API). Strips them from the visible text fields of every added or changed
+        /// review and reply.
+        /// </summary>
+        private void StripReviewEmoji()
+        {
+            static string? Clean(string? value) =>
+                string.IsNullOrEmpty(value) ? value : DirectoryManager.Utilities.Validation.UnicodeSanitizer.StripEmoji(value).Trim();
+
+            foreach (var entry in this.ChangeTracker.Entries<DirectoryEntryReview>()
+                .Where(e => e.State is EntityState.Added or EntityState.Modified))
+            {
+                var r = entry.Entity;
+                r.Body = Clean(r.Body) ?? string.Empty;
+                r.Title = Clean(r.Title);
+                r.OrderProofContext = Clean(r.OrderProofContext);
+            }
+
+            foreach (var entry in this.ChangeTracker.Entries<DirectoryEntryReviewComment>()
+                .Where(e => e.State is EntityState.Added or EntityState.Modified))
+            {
+                entry.Entity.Body = Clean(entry.Entity.Body) ?? string.Empty;
+            }
         }
 
         private void SetDates()

@@ -529,7 +529,7 @@ namespace DirectoryManager.Web.Controllers
             {
                 this.ModelState.AddModelError(
                     nameof(input.OrderProof),
-                    "Order proof must be a URL (for example https://shop.example.com/orders/123). Leave it blank if you don't have one.");
+                    "Order proof must be one URL (for example https://shop.example.com/orders/123). Put any other links in your review text, or leave it blank if you don't have one.");
 
                 var entry = await this.directoryEntryRepository.GetByIdAsync(flow.DirectoryEntryId);
                 this.ViewBag.DirectoryEntryName = entry?.Name ?? "Listing";
@@ -764,7 +764,7 @@ namespace DirectoryManager.Web.Controllers
             {
                 this.ModelState.AddModelError(
                     nameof(input.OrderProof),
-                    "Order proof must be a URL (for example https://shop.example.com/orders/123). Leave it blank if there isn't one.");
+                    "Order proof must be one URL (for example https://shop.example.com/orders/123). Leave it blank if there isn't one.");
                 return this.View(input);
             }
 
@@ -978,6 +978,13 @@ namespace DirectoryManager.Web.Controllers
                 return true;
             }
 
+            // Exactly one link: no whitespace inside it and no second scheme
+            // (e.g. "https://shop.example/  https://ibb.co/abc" or "a.com,https://b.com").
+            if (s.Any(char.IsWhiteSpace) || CountSchemes(s) > 1)
+            {
+                return false;
+            }
+
             if (Uri.TryCreate(s, UriKind.Absolute, out var uri) &&
                 (uri.Scheme.Equals("http", StringComparison.OrdinalIgnoreCase) ||
                  uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase)))
@@ -997,6 +1004,19 @@ namespace DirectoryManager.Web.Controllers
             }
 
             return false;
+        }
+
+        private static int CountSchemes(string s)
+        {
+            var count = 0;
+            var i = 0;
+            while ((i = s.IndexOf("://", i, StringComparison.Ordinal)) >= 0)
+            {
+                count++;
+                i += 3;
+            }
+
+            return count;
         }
 
         private static void ApplyOrderProof(DirectoryEntryReview review, string? orderProof)

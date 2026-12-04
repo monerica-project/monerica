@@ -80,6 +80,18 @@ namespace DirectoryManager.Web.Controllers
             return this.View();
         }
 
+        [HttpGet("other-directories")]
+        public async Task<IActionResult> OtherDirectoriesAsync()
+        {
+            var canonicalDomain = await this.cacheService.GetSnippetAsync(SiteConfigSetting.CanonicalDomain);
+            this.PageMeta().CanonicalUrl = UrlBuilder.CombineUrl(canonicalDomain, "other-directories");
+            return this.View("OtherDirectories");
+        }
+
+        // Short-lived first address of the page above; keep old links working.
+        [HttpGet("more-directories")]
+        public IActionResult MoreDirectoriesAlias() => this.RedirectPermanent("/other-directories");
+
         [HttpGet("about")]
         public async Task<IActionResult> AboutAsync()
         {

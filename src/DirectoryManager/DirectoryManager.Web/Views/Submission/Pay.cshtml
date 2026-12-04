@@ -19,6 +19,12 @@
         <div class="u-heading-sm u-mt-4px"><strong>@Model.Name</strong></div>
     </div>
 
+    <div class="alert-warning">
+        <p class="u-m-0"><b>Save this link.</b> It is your private page for this submission, where you can check its status at any time:</p>
+        <p class="u-m-0 u-mono-break"><a href="~/submission/status/@Model.Token">@Model.StatusUrl</a></p>
+        <p class="u-m-0 u-note-sm">Anyone with the link can see the status, so keep it to yourself.</p>
+    </div>
+
     @if (this.TempData["PayError"] is string payError)
     {
         <div class="alert alert-danger">@payError</div>

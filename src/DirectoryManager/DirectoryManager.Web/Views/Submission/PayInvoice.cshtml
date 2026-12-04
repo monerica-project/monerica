@@ -16,6 +16,7 @@
     @if (Model.Paid)
     {
         <div class="alert alert-success"><b>Payment received — thank you!</b> Your submission for <b>@Model.Name</b> is in the review queue.</div>
+        <p><a href="~/submission/status/@Model.Token">Check the status of this submission</a></p>
         @await Html.PartialAsync("_BackToHome")
         return;
     }
@@ -58,7 +59,7 @@
 
     <p class="u-note-sm">Payment does not guarantee approval.</p>
 
-    <p><a class="btn btn-sm" href="~/submission/pay/@Model.Token/invoice">Refresh</a></p>
+    <p><a class="btn btn-sm" href="~/submission/pay/@Model.Token/invoice">Refresh</a> &nbsp; <a href="~/submission/status/@Model.Token">Check the status of this submission</a></p>
 
     @await Html.PartialAsync("_BackToHome")
 }

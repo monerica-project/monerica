@@ -1,4 +1,5 @@
 ﻿using DirectoryManager.Data.DbContextInfo;
+using DirectoryManager.Data.Enums;
 using DirectoryManager.Data.Models.SponsoredListings;
 using DirectoryManager.Data.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,13 @@ namespace DirectoryManager.Data.Repositories.Implementations
     {
         // Arbitrary fixed key for the Postgres advisory lock that serializes slot-hold creation.
         private const long AdvisoryLockKey = 7311850217340001L;
+
+        // A fully received payment keeps its slot while it confirms, for at most this long after the invoice was made.
+        private const int PendingHoldMaxHours = 72;
+
+        // A checkout hold never runs past 30 minutes from when it was made. One that ends later than
+        // this was stretched by the "full amount received" webhook.
+        private const int FullPaymentHoldMarkerMinutes = 45;
 
         private static readonly SemaphoreSlim CreateLock = new (1, 1);
 
@@ -100,6 +108,7 @@ namespace DirectoryManager.Data.Repositories.Implementations
 
         public async Task<int> GetActiveReservationsCountExcludingEntryAsync(string reservationGroup, int directoryEntryId)
         {
+            await this.AlignHoldsWithPaymentsAsync().ConfigureAwait(false);
             var now = DateTime.UtcNow;
             var marker = $"ListingId={directoryEntryId};";
             return await this.context.SponsoredListingReservations
@@ -117,6 +126,7 @@ namespace DirectoryManager.Data.Repositories.Implementations
 
         public async Task<int> GetActiveReservationsCountAsync(string reservationGroup)
         {
+            await this.AlignHoldsWithPaymentsAsync().ConfigureAwait(false);
             var currentDate = DateTime.UtcNow;
             return await this.context
                              .SponsoredListingReservations
@@ -185,6 +195,78 @@ namespace DirectoryManager.Data.Repositories.Implementations
             }
 
             return true;
+        }
+
+        // Run before slot holds are counted, so the count always reflects where each payment stands.
+        //
+        // 1. Payment received in full, waiting for confirmations (invoice status Pending). The
+        //    webhook stretched this hold well past the normal checkout window when the full amount
+        //    arrived; that stretch is how a full payment is told apart from a partial one, which
+        //    never gets it. Confirmations can take hours, sometimes a day or two, so the hold is
+        //    renewed here for as long as the invoice stays Pending. Otherwise it would lapse and a
+        //    second buyer could pay for the same slot.
+        // 2. Payment settled and the sponsorship is live. The hold is ended, because the live
+        //    sponsorship now occupies the slot; leaving the hold would count one slot twice.
+        //
+        // Invoices older than PendingHoldMaxHours are ignored, so a payment that never confirms
+        // cannot keep a slot forever.
+        private async Task AlignHoldsWithPaymentsAsync()
+        {
+            var utcNow = DateTime.UtcNow;
+            var oldest = utcNow.AddHours(-PendingHoldMaxHours);
+
+            var recent = await this.context.SponsoredListingInvoices.AsNoTracking()
+                .Where(i => i.CreateDate > oldest && i.ReservationGuid != Guid.Empty)
+                .Where(i => i.PaymentStatus == PaymentStatus.Pending
+                    || ((i.PaymentStatus == PaymentStatus.Paid || i.PaymentStatus == PaymentStatus.OverPayment)
+                        && i.SponsoredListingId != null && i.SponsoredListingId > 0))
+                .Select(i => new { i.ReservationGuid, i.DirectoryEntryId, i.PaymentStatus })
+                .ToListAsync().ConfigureAwait(false);
+
+            var dirty = false;
+            foreach (var invoice in recent)
+            {
+                var slotHold = await this.context.SponsoredListingReservations
+                    .FirstOrDefaultAsync(r => r.ReservationGuid == invoice.ReservationGuid).ConfigureAwait(false);
+                if (slotHold == null)
+                {
+                    continue;
+                }
+
+                if (invoice.PaymentStatus == PaymentStatus.Pending)
+                {
+                    var stretchedByFullPayment = slotHold.ExpirationDateTime > slotHold.CreateDate.AddMinutes(FullPaymentHoldMarkerMinutes);
+                    if (stretchedByFullPayment && slotHold.ExpirationDateTime < utcNow.AddMinutes(30))
+                    {
+                        slotHold.ExpirationDateTime = utcNow.AddHours(1);
+                        dirty = true;
+                    }
+
+                    continue;
+                }
+
+                // Live: end the slot hold, and the same checkout's per-subcategory hold with it.
+                var listingMarker = $"ListingId={invoice.DirectoryEntryId};";
+                var madeFrom = slotHold.CreateDate.AddSeconds(-5);
+                var madeTo = slotHold.CreateDate.AddSeconds(5);
+                var sameCheckout = await this.context.SponsoredListingReservations
+                    .Where(r => r.ExpirationDateTime > utcNow
+                        && (r.ReservationGuid == slotHold.ReservationGuid
+                            || (r.ReservationGroup.StartsWith("MainSponsorSubcategory-")
+                                && r.Details != null && r.Details.Contains(listingMarker)
+                                && r.CreateDate >= madeFrom && r.CreateDate <= madeTo)))
+                    .ToListAsync().ConfigureAwait(false);
+                foreach (var r in sameCheckout)
+                {
+                    r.ExpirationDateTime = utcNow;
+                    dirty = true;
+                }
+            }
+
+            if (dirty)
+            {
+                await this.context.SaveChangesAsync().ConfigureAwait(false);
+            }
         }
 
         private async Task<SponsoredListingReservation?> CountAndInsertAsync(

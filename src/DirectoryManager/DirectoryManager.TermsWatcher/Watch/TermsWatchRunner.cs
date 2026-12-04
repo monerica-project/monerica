@@ -12,7 +12,7 @@ namespace DirectoryManager.TermsWatcher.Watch
     /// <summary>What was read from one listing's site in this run.</summary>
     public sealed record SiteReading(bool Readable, IReadOnlyList<string> Pages, IReadOnlyList<string> Sentences, string? Problem);
 
-    public sealed record RunTotals(int Checked, int Baselines, int Unchanged, int Changed, int Flagged, int NotReviewed, int Unreadable, int AiCalls);
+    public sealed record RunTotals(int Checked, int Baselines, int Unchanged, int Changed, int Flagged, int NotReviewed, int Unreadable, int AiCalls, int Submissions = 0);
 
     /// <summary>
     /// Monthly check of every live listing's own policy pages. For each listing: read the home
@@ -52,7 +52,7 @@ namespace DirectoryManager.TermsWatcher.Watch
                 .ToListAsync(ct);
             Console.WriteLine($"{due.Count} listing(s) due. AI calls used this month: {aiUsed}/{this.options.MonthlyAiCap}.");
 
-            int baselines = 0, unchanged = 0, changed = 0, flagged = 0, notReviewed = 0, unreadable = 0, aiCalls = 0, done = 0;
+            int baselines = 0, unchanged = 0, changed = 0, flagged = 0, notReviewed = 0, unreadable = 0, aiCalls = 0, done = 0, submissions = 0;
             foreach (var batch in due.Chunk(Math.Max(1, this.options.Concurrency) * 6))
             {
                 if (ct.IsCancellationRequested)
@@ -173,6 +173,13 @@ namespace DirectoryManager.TermsWatcher.Watch
                                         snap.Suggestion = Truncate(string.Join("\n", verdict.Suggestions), 2000);
                                         snap.NeedsReview = true;
                                         flagged++;
+
+                                        var queued = await this.QueueSubmissionAsync(entry, verdict, ct);
+                                        if (queued != null)
+                                        {
+                                            submissions += queued.StartsWith("Queued", StringComparison.Ordinal) ? 1 : 0;
+                                            snap.Suggestion = Truncate((snap.Suggestion + "\n" + queued).Trim(), 2000);
+                                        }
                                     }
                                     else
                                     {
@@ -202,10 +209,10 @@ namespace DirectoryManager.TermsWatcher.Watch
                     done++;
                 }
 
-                Console.WriteLine($"  {done}/{due.Count} checked ({changed} changed, {flagged} flagged, {unreadable} unreadable, {aiCalls} AI calls)");
+                Console.WriteLine($"  {done}/{due.Count} checked ({changed} changed, {flagged} flagged, {submissions} submission(s), {unreadable} unreadable, {aiCalls} AI calls)");
             }
 
-            return new RunTotals(done, baselines, unchanged, changed, flagged, notReviewed, unreadable, aiCalls);
+            return new RunTotals(done, baselines, unchanged, changed, flagged, notReviewed, unreadable, aiCalls, submissions);
         }
 
         /// <summary>Home page plus up to two same-site terms/FAQ/AML pages; onion-only listings go through Tor.</summary>
@@ -247,6 +254,60 @@ namespace DirectoryManager.TermsWatcher.Watch
                 .Take(TermsSignalText.MaxSentences)
                 .ToList();
             return new SiteReading(true, pages, distinct, distinct.Count == 0 ? "no policy text found (the site may need JavaScript)" : null);
+        }
+
+        /// <summary>
+        /// Queues a pending edit of the listing with the AI's corrected values, for the owner to
+        /// approve or reject on the normal submissions page. Nothing is queued when no usable value
+        /// was proposed or when the listing already has a pending submission.
+        /// </summary>
+        /// <returns>A line for the terms-watch page saying what was queued, or null.</returns>
+        public async Task<string?> QueueSubmissionAsync(DirectoryEntry entry, TermsVerdict verdict, CancellationToken ct)
+        {
+            if (verdict.Fields.Count == 0)
+            {
+                return null;
+            }
+
+            var submission = new Submission();
+            var changes = TermsSubmissionBuilder.Apply(entry, verdict.Fields, submission, out var ignored);
+            if (changes.Count == 0)
+            {
+                return null;
+            }
+
+            if (await this.db.Submissions.AnyAsync(s => s.DirectoryEntryId == entry.DirectoryEntryId && s.SubmissionStatus == SubmissionStatus.Pending, ct))
+            {
+                return "Not queued as a submission: this listing already has a pending submission.";
+            }
+
+            // Tags, additional links and guarantees are not columns on the listing; carry them over
+            // so approving the submission does not blank them.
+            var tags = await this.db.DirectoryEntryTags.AsNoTracking()
+                .Where(t => t.DirectoryEntryId == entry.DirectoryEntryId)
+                .Select(t => new { t.TagId, t.Tag.Name })
+                .ToListAsync(ct);
+            submission.Tags = tags.Count == 0 ? null : string.Join(", ", tags.Select(t => t.Name).Where(n => !string.IsNullOrWhiteSpace(n)).OrderBy(n => n, StringComparer.OrdinalIgnoreCase));
+            submission.SelectedTagIdsCsv = tags.Count == 0 ? null : string.Join(",", tags.Select(t => t.TagId).Distinct());
+            submission.RelatedLinks = (await this.db.AdditionalLinks.AsNoTracking()
+                    .Where(l => l.DirectoryEntryId == entry.DirectoryEntryId)
+                    .OrderBy(l => l.SortOrder).ThenBy(l => l.AdditionalLinkId)
+                    .Select(l => l.Link)
+                    .ToListAsync(ct))
+                .Where(l => !string.IsNullOrWhiteSpace(l))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            submission.Guarantees = await this.db.DirectoryEntryGuarantees.AsNoTracking()
+                .Where(g => g.DirectoryEntryId == entry.DirectoryEntryId)
+                .OrderBy(g => g.SortOrder).ThenBy(g => g.DirectoryEntryGuaranteeId)
+                .Select(g => new GuaranteeItem { Link = g.Link, Amount = g.Amount, Currency = g.Currency })
+                .ToListAsync(ct);
+
+            submission.NoteToAdmin = TermsSubmissionBuilder.NoteToAdmin(verdict.Summary, changes, ignored);
+            submission.SubCategory = null;
+            submission.CreateDate = DateTime.UtcNow;
+            this.db.Submissions.Add(submission);
+            return "Queued as a submission for approval: " + string.Join("; ", changes) + ".";
         }
 
         public string BuildRequest(DirectoryEntry e, IReadOnlyList<string> added, IReadOnlyList<string> removed)

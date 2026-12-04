@@ -44,6 +44,25 @@ namespace DirectoryManager.SubmissionReviewer.Tests
         }
 
         [Fact]
+        public void CompanyStatements_FindTheFooterCompanyAndAddress()
+        {
+            const string footer = "<html><body><h1>NVMe VPS</h1><p>VPS France VPS Germany VPS Canada VPS Hong Kong</p>" +
+                "<footer>&copy; 2026 INFRAWIRE. All rights reserved. 9581-5312 Qu&eacute;bec inc. &middot; NEQ 1182823154 &middot; " +
+                "1700-2001 boul. Robert-Bourassa, Montr&eacute;al (Qu&eacute;bec) H3A 2A6, Canada <a href=\"/legal\">Legal notice</a></footer></body></html>";
+            var found = SiteSignalScan.CompanyStatements(footer);
+            Assert.Contains(found, s => s.Contains("Montréal") && s.Contains("Canada"));
+        }
+
+        [Fact]
+        public void CompanyStatements_FindGoverningLaw_AndIgnorePlainSalesText()
+        {
+            Assert.Contains(
+                SiteSignalScan.CompanyStatements("<p>These terms are governed by the laws of Estonia.</p>"),
+                s => s.Contains("Estonia"));
+            Assert.Empty(SiteSignalScan.CompanyStatements("<p>Fast swaps with servers in Germany and Canada. No account needed.</p>"));
+        }
+
+        [Fact]
         public void KycSentences_FindsNoKycAndHoldClause()
         {
             Assert.Contains(SiteSignalScan.KycSentences(Html), s => s.Contains("no KYC"));

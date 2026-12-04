@@ -8,7 +8,8 @@ using Microsoft.Extensions.DependencyInjection;
 // Monerica terms watcher. Runs once a month (systemd timer): re-reads every live listing's own
 // policy pages and compares the wording with last month's. Free when nothing changed; the AI is
 // asked only about changed wording, within TermsWatcher:MonthlyAiCap. It never edits a listing:
-// findings wait on /admin/terms-watch. The Anthropic key comes from the environment
+// a correction is queued as a pending submission for the owner to approve, and every finding is
+// also listed on /admin/terms-watch. The Anthropic key comes from the environment
 // (Anthropic__ApiKey, root-only EnvironmentFile); without a key it still records changes.
 Console.WriteLine($"TermsWatcher starting {DateTime.UtcNow:u}");
 
@@ -43,5 +44,5 @@ var services = new ServiceCollection()
 using var scope = services.CreateScope();
 using var cts = new CancellationTokenSource(TimeSpan.FromHours(5.5));
 var t = await scope.ServiceProvider.GetRequiredService<TermsWatchRunner>().RunAsync(cts.Token);
-Console.WriteLine($"TermsWatcher finished: {t.Checked} checked, {t.Baselines} first-time, {t.Unchanged} unchanged, {t.Changed} changed ({t.Flagged} flagged, {t.NotReviewed} not reviewed), {t.Unreadable} unreadable, {t.AiCalls} AI call(s).");
+Console.WriteLine($"TermsWatcher finished: {t.Checked} checked, {t.Baselines} first-time, {t.Unchanged} unchanged, {t.Changed} changed ({t.Flagged} flagged, {t.Submissions} submission(s) queued, {t.NotReviewed} not reviewed), {t.Unreadable} unreadable, {t.AiCalls} AI call(s).");
 return 0;

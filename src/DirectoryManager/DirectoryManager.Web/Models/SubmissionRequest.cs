@@ -14,6 +14,9 @@ namespace DirectoryManager.Web.Models
 
         public int? SubmissionId { get; set; }
 
+        /// <summary>The draft's public token. The public form carries this, never the internal number.</summary>
+        public Guid? DraftToken { get; set; }
+
         // URL — validated by UrlHelper in the controller; do NOT Unicode-clean.
         [Required]
         [MaxLength(500)]

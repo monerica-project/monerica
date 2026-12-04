@@ -29,6 +29,9 @@ namespace DirectoryManager.SubmissionReviewer.Review
     {
         public const string SiteCheckerMarker = "(automated submission)";
 
+        /// <summary>NoteToAdmin prefix of the monthly terms watcher's corrections (TermsSubmissionBuilder.NoteMarker).</summary>
+        public const string TermsCheckMarker = "[auto-terms-check]";
+
         // Categories Monerica doesn't sell sponsorships to: never auto-handled, always an admin decision.
         private static readonly (string Category, Regex Pattern)[] BannedCategories =
         {
@@ -50,6 +53,11 @@ namespace DirectoryManager.SubmissionReviewer.Review
             if (submission.NoteToAdmin != null && submission.NoteToAdmin.StartsWith(SiteCheckerMarker, StringComparison.Ordinal))
             {
                 return new (PrefilterOutcome.Skip, "Site-checker status proposal (reviewed by hand as before)");
+            }
+
+            if (submission.NoteToAdmin != null && submission.NoteToAdmin.StartsWith(TermsCheckMarker, StringComparison.Ordinal))
+            {
+                return new (PrefilterOutcome.Skip, "Monthly terms check correction (already AI-checked; approved by hand)");
             }
 
             var spam = SpamReason(submission);

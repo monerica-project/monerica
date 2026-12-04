@@ -21,7 +21,7 @@
 </div>
 
 <form class="u-m-0" asp-action="Confirm" method="post" id="submit-listing">
-    @Html.HiddenFor(x => x.SubmissionId)
+    <input type="hidden" name="token" value="@Model.Token" />
 
     <div asp-validation-summary="All" class="text-danger"></div>
 
@@ -31,7 +31,7 @@
     </div>
 
     <button type="submit" class="btn btn-primary btn-cta">Submit listing</button>
-    <p><a href="~/submit?submissionid=@Model.SubmissionId">Go back and edit it first</a></p>
+    <p><a href="~/submit?draft=@Model.Token">Go back and edit it first</a></p>
 </form>
 <hr />
 <h3>Preview of your listing</h3>
@@ -155,7 +155,7 @@
 
 <div class="alert-warning" role="alert">
     <p class="u-m-0"><b>Still not submitted.</b> Your listing is only sent for review when you press &ldquo;Submit listing&rdquo; at the top of this page.</p>
-    <p class="u-m-0"><a href="#submit-listing"><b>&uarr; Go to the Submit button</b></a> &nbsp;&middot;&nbsp; <a href="~/submit?submissionid=@Model.SubmissionId">Edit submission</a></p>
+    <p class="u-m-0"><a href="#submit-listing"><b>&uarr; Go to the Submit button</b></a> &nbsp;&middot;&nbsp; <a href="~/submit?draft=@Model.Token">Edit submission</a></p>
 </div>
 
 }

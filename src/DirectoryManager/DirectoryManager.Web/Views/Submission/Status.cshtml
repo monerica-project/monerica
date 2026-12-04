@@ -1,0 +1,76 @@
+@model DirectoryManager.Web.Models.Submissions.SubmissionStatusViewModel
+@using DirectoryManager.Web.Constants
+@using DirectoryManager.Web.Helpers
+@{
+    PageMeta.MetaContent = StringConstants.MetaTagNoIndex;
+    PageMeta.IsIndexable = false;
+    PageMeta.Title = "Submission Status";
+    Layout = "_CenteredLayout";
+    var s = Model.Status;
+    bool waiting = s.Tone == SubmissionPublicStatus.ToneWaiting;
+    bool pending = s.Label == "Waiting for review";
+}
+
+@section PageContent {
+    <div class="page-header-bar">
+        <h1 class="page-title">@PageMeta.Title</h1>
+        @await Html.PartialAsync("_SiteLogo")
+    </div>
+    <hr />
+
+    @if (s.Tone == SubmissionPublicStatus.ToneGood)
+    {
+        <div class="alert alert-success">&#10003; <b>@s.Label</b><div class="u-mt-4px">@s.Message</div></div>
+    }
+    else if (s.Tone == SubmissionPublicStatus.ToneBad)
+    {
+        <div class="alert alert-danger"><b>@s.Label</b><div class="u-mt-4px">@s.Message</div></div>
+    }
+    else
+    {
+        <div class="alert-warning"><p class="u-m-0"><b>@s.Label</b></p><p class="u-m-0">@s.Message</p></div>
+    }
+
+    <div class="table-wrapper">
+        <table class="table table-sm">
+            <tbody>
+                <tr><th>Listing</th><td><b>@Model.Name</b></td></tr>
+                <tr><th>Website</th><td class="u-prewrap-break">@Model.Link</td></tr>
+                <tr><th>Status</th><td>@s.Label</td></tr>
+                @if (Model.SubmittedUtc is DateTime sent)
+                {
+                    <tr><th>Sent</th><td>@sent.ToString("MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture) (UTC)</td></tr>
+                }
+                @if (Model.Paid)
+                {
+                    <tr><th>Payment</th><td>Received, thank you</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.ListingPath != null)
+    {
+        <p><a class="btn btn-primary btn-cta" href="~@Model.ListingPath">View the listing</a></p>
+    }
+
+    @if (Model.CanOpenDraft)
+    {
+        <p><a class="btn btn-primary btn-cta" href="~/submission/preview/@Model.Token">Open the draft and submit it</a></p>
+    }
+
+    @if (pending && !Model.Paid)
+    {
+        <p class="u-note-sm">Paying is not required. Paying for our review time moves a submission up in the review queue: <a href="~/submission/pay/@Model.Token">pay to prioritize this review</a>.</p>
+    }
+
+    @if (waiting)
+    {
+        <p><a class="btn btn-sm" href="~/submission/status/@Model.Token">Refresh</a></p>
+    }
+
+    <p class="u-note-sm">This page is private to you. Save its address to come back later:</p>
+    <p class="u-mono-break u-note-sm">@Model.StatusUrl</p>
+
+    @await Html.PartialAsync("_BackToHome")
+}

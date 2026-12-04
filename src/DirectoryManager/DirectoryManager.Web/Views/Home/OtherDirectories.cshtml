@@ -1,0 +1,31 @@
+@inject DirectoryManager.Web.Services.Interfaces.ICacheService cacheHelper
+@{
+    var siteName = await cacheHelper.GetSnippetAsync(DirectoryManager.Data.Enums.SiteConfigSetting.SiteName);
+    var currency = await cacheHelper.GetSnippetAsync(DirectoryManager.Data.Enums.SiteConfigSetting.DirectoryCurrencyName);
+    PageMeta.Title = "Other Crypto Directories";
+    PageMeta.SeoTitle = DirectoryManager.Web.Helpers.SeoTitleBuilder.WithBrand("Other Crypto Directories", siteName);
+    PageMeta.MetaDescription = DirectoryManager.Web.Helpers.SeoDescriptionBuilder.Shorten($"{siteName} lists {currency} businesses. This is the other directory we run for people who also use other coins.");
+    Layout = "_CenteredLayout";
+}
+
+@section PageContent {
+    <div class="page-header-bar">
+        <h1 class="page-title">@PageMeta.Title</h1>
+        @await Html.PartialAsync("_SiteLogo")
+    </div>
+    <hr />
+    @await Html.PartialAsync("_BackToHome")
+    <hr />
+
+    <p>
+        @siteName is a directory of businesses that accept @currency.
+        If you also use other coins, this is the other directory we run.
+    </p>
+
+    <h2>Bitcoin Lando</h2>
+    <p>
+        A Bitcoin-only business directory: places to buy, hold, earn and spend Bitcoin,
+        from exchanges and wallets to mining, cards, shops, VPNs and hosting.
+    </p>
+    <p><a href="https://bitcoinlando.com/">bitcoinlando.com</a></p>
+}

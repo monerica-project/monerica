@@ -226,11 +226,23 @@ namespace DirectoryManager.SubmissionReviewer.Review
         /// so a "No KYC" line or a "we may freeze funds and ask for ID" clause is never cut off by
         /// the body-text budget. Returns dossier lines.
         /// </summary>
-        public async Task<IReadOnlyList<string>> FindKycStatementsAsync(Submission s, FetchResult main, FetchResult? second, CancellationToken ct)
+        public async Task<IReadOnlyList<string>> FindKycStatementsAsync(Submission s, FetchResult main, FetchResult? second, CancellationToken ct, List<string>? companyStatements = null)
         {
             var found = new List<string>();
             void AddFrom(string label, string? html)
             {
+                // The same pages are read for who runs the site and from where (the listing's country).
+                if (companyStatements != null && companyStatements.Count < 8)
+                {
+                    foreach (var piece in SiteSignalScan.CompanyStatements(html))
+                    {
+                        if (companyStatements.Count < 8 && !companyStatements.Any(x => x.EndsWith(piece + "\"", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            companyStatements.Add($"{label}: \"{piece}\"");
+                        }
+                    }
+                }
+
                 foreach (var line in SiteSignalScan.KycSentences(html))
                 {
                     found.Add($"{label}: \"{line}\"");
@@ -308,7 +320,8 @@ namespace DirectoryManager.SubmissionReviewer.Review
             IReadOnlyList<string>? socialLinks = null,
             IReadOnlyList<string>? kycStatements = null,
             IReadOnlyList<string>? apiLinks = null,
-            IReadOnlyList<string>? moneroLogos = null)
+            IReadOnlyList<string>? moneroLogos = null,
+            IReadOnlyList<string>? companyStatements = null)
         {
             var sb = new StringBuilder();
             if (current == null && LinkOnlySubmission.IsLinkOnly(s))
@@ -402,6 +415,20 @@ namespace DirectoryManager.SubmissionReviewer.Review
                 foreach (var line in kycStatements)
                 {
                     sb.AppendLine("- " + Trim(line, 420));
+                }
+            }
+            else
+            {
+                sb.AppendLine("(none found)");
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("## Company, address and governing-law statements on the site's own pages (footer, about, contact, legal pages): the evidence for country_code");
+            if (companyStatements is { Count: > 0 })
+            {
+                foreach (var line in companyStatements)
+                {
+                    sb.AppendLine("- " + Trim(line, 380));
                 }
             }
             else

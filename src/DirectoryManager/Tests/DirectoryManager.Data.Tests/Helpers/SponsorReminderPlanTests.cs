@@ -7,15 +7,15 @@ namespace DirectoryManager.Data.Tests.Helpers
         private static readonly DateTime Now = new (2026, 11, 15, 18, 0, 0, DateTimeKind.Utc);
 
         [Fact]
-        public void MoreThan72HoursLeft_NothingIsDue()
+        public void MoreThan96HoursLeft_NothingIsDue()
         {
-            Assert.Equal(SponsorReminderKind.None, SponsorReminderPlan.Due(Now, Now.AddHours(73), false, null, null));
+            Assert.Equal(SponsorReminderKind.None, SponsorReminderPlan.Due(Now, Now.AddHours(97), false, null, null));
         }
 
         [Fact]
-        public void Within72Hours_FirstReminder_Once()
+        public void Within96Hours_FirstReminder_Once()
         {
-            Assert.Equal(SponsorReminderKind.First, SponsorReminderPlan.Due(Now, Now.AddHours(70), false, null, null));
+            Assert.Equal(SponsorReminderKind.First, SponsorReminderPlan.Due(Now, Now.AddHours(95), false, null, null));
             Assert.Equal(SponsorReminderKind.None, SponsorReminderPlan.Due(Now, Now.AddHours(60), false, Now.AddHours(-10), null));
         }
 

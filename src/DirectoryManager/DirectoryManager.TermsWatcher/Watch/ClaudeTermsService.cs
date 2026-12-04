@@ -62,6 +62,11 @@ needs_update = true only when an added or removed sentence clearly makes one of 
 
 suggestions: one short line per correction, as "Field: new value (why, quoting a few words)". Empty when needs_update is false.
 summary: at most 2 plain sentences for the owner: what changed on the site and what it means for the listing.
+fields: the corrected value for each field that must change, so a correction can be queued for the owner to approve. Use null for every field that should stay as it is, and null for all of them when needs_update is false.
+- kyc_policy: one of the KYC names above.
+- restricted_countries: the COMPLETE corrected list of country names, separated by commas (the listing's current list, plus additions, minus removals). Use "none" when the list should be emptied.
+- vpn_policy and tor_policy: one of the names above.
+- other_restrictions: the full corrected note, at most 200 characters.
 confidence: 0 to 1.
 """;
         }
@@ -70,12 +75,20 @@ confidence: 0 to 1.
         {
             ["type"] = "object",
             ["additionalProperties"] = false,
-            ["required"] = new JsonArray("needs_update", "summary", "suggestions", "confidence"),
+            ["required"] = new JsonArray("needs_update", "summary", "suggestions", "fields", "confidence"),
             ["properties"] = new JsonObject
             {
                 ["needs_update"] = new JsonObject { ["type"] = "boolean" },
                 ["summary"] = new JsonObject { ["type"] = "string" },
                 ["suggestions"] = new JsonObject { ["type"] = "array", ["items"] = new JsonObject { ["type"] = "string" } },
+                ["fields"] = new JsonObject
+                {
+                    ["type"] = "object",
+                    ["additionalProperties"] = false,
+                    ["required"] = new JsonArray(TermsSubmissionBuilder.FieldNames.Select(n => (JsonNode)n).ToArray()),
+                    ["properties"] = new JsonObject(TermsSubmissionBuilder.FieldNames.Select(n =>
+                        new KeyValuePair<string, JsonNode?>(n, new JsonObject { ["type"] = new JsonArray("string", "null") }))),
+                },
                 ["confidence"] = new JsonObject { ["type"] = "number" },
             },
         };

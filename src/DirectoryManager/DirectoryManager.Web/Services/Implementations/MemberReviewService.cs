@@ -159,7 +159,7 @@ namespace DirectoryManager.Web.Services.Implementations
             }
             else if (!DirectoryEntryReviewsController.TryNormalizeOrderProofUrl(input.OrderProof, out proofUrl))
             {
-                result.Error(nameof(input.OrderProof), "Order proof must be a URL (for example https://shop.example.com/orders/123). Leave it blank if you don't have one.");
+                result.Error(nameof(input.OrderProof), "Order proof must be one URL (for example https://shop.example.com/orders/123). Put any other links in your review text, or leave it blank if you don't have one.");
             }
             else if (!string.IsNullOrWhiteSpace(proofUrl))
             {

@@ -4,7 +4,7 @@ namespace DirectoryManager.Data.Helpers
     {
         None = 0,
 
-        /// <summary>The first notice, sent once the sponsorship ends within the first window (72 hours).</summary>
+        /// <summary>The first notice, sent once the sponsorship ends within the first window (96 hours, 4 days).</summary>
         First = 1,
 
         /// <summary>The final, urgent notice, sent once 24 hours or less are left.</summary>
@@ -18,7 +18,7 @@ namespace DirectoryManager.Data.Helpers
     /// </summary>
     public static class SponsorReminderPlan
     {
-        public const int FirstWindowHours = 72;
+        public const int FirstWindowHours = 96;
 
         public const int FinalWindowHours = 24;
 

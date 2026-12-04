@@ -148,7 +148,7 @@
             <dt>Email</dt>
             <dd>@Model.Email</dd>
 
-            <dt>First expiry reminder (72 hours)</dt>
+            <dt>First expiry reminder (4 days)</dt>
             <dd>@(Model.ReminderSentUtc is { } firstAt ? firstAt.ToString("yyyy-MM-dd HH:mm") + " UTC" : (Model.IsReminderSent ? "Sent (time not recorded)" : "Not sent"))</dd>
 
             <dt>Final expiry reminder (24 hours)</dt>

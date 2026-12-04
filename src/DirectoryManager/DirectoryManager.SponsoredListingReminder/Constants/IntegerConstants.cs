@@ -2,6 +2,6 @@
 {
     public class IntegerConstants
     {
-        public const int DefaultHours = 72;
+        public const int DefaultHours = 96;
     }
 }

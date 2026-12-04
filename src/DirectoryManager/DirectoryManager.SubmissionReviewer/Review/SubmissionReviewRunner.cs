@@ -165,7 +165,8 @@ namespace DirectoryManager.SubmissionReviewer.Review
                     var similar = SubmissionDossierBuilder.MostSimilar(s, listings);
                     var referral = await this.dossiers.FindReferralProgramAsync(pages!.Value.Main, ct);
                     var socialLinks = await this.dossiers.FindSocialLinksAsync(pages.Value.Main, ct);
-                    var kycStatements = await this.dossiers.FindKycStatementsAsync(s, pages.Value.Main, pages.Value.Second, ct);
+                    var companyStatements = new List<string>();
+                    var kycStatements = await this.dossiers.FindKycStatementsAsync(s, pages.Value.Main, pages.Value.Second, ct, companyStatements);
                     var apiLinks = SubmissionDossierBuilder.FindApiLinks(pages.Value.Main);
                     var moneroLogos = await this.dossiers.FindMoneroLogosAsync(pages.Value.Main, pages.Value.Second, ct);
                     if (moneroLogos.Count > 0)
@@ -203,7 +204,8 @@ namespace DirectoryManager.SubmissionReviewer.Review
                         socialLinks,
                         kycStatements,
                         apiLinks,
-                        moneroLogos);
+                        moneroLogos,
+                        companyStatements);
                     s.ReviewDossier = dossier;
                     s.ReviewAttempts++;
                     processed++;
@@ -296,6 +298,23 @@ namespace DirectoryManager.SubmissionReviewer.Review
                 .Where(s => s.SubmissionStatus == SubmissionStatus.Pending)
                 .Select(s => new { s.SubmissionId, s.Link, s.DirectoryEntryId })
                 .ToListAsync(ct);
+            // A draft for a site that is already listed, or that a person already decided on
+            // (approved, rejected, spam, removed), is never sent again. Submitters often leave
+            // several drafts of the same site; without this each one came back for review after
+            // the previous one was rejected.
+            var listedLinks = await this.db.DirectoryEntries.AsNoTracking()
+                .Select(d => d.Link)
+                .ToListAsync(ct);
+            var decidedLinks = await this.db.Submissions.AsNoTracking()
+                .Where(s => s.SubmissionStatus != SubmissionStatus.Preview && s.SubmissionStatus != SubmissionStatus.Unknown)
+                .Select(s => s.Link)
+                .ToListAsync(ct);
+            var known = new HashSet<string>(
+                listedLinks.Concat(decidedLinks)
+                    .Where(l => !string.IsNullOrWhiteSpace(l))
+                    .Select(l => UrlNormalizer.Normalize(l!)),
+                StringComparer.Ordinal);
+
             var blocked = (await this.db.SubmissionBlockedDomains.AsNoTracking()
                     .Where(b => b.IsEnabled)
                     .Select(b => b.Domain)
@@ -317,6 +336,11 @@ namespace DirectoryManager.SubmissionReviewer.Review
                 }
 
                 var key = UrlNormalizer.Normalize(s.Link);
+                if (known.Contains(key))
+                {
+                    continue;
+                }
+
                 var dup = waiting.FirstOrDefault(w => w.SubmissionId != s.SubmissionId &&
                     ((s.DirectoryEntryId != null && w.DirectoryEntryId == s.DirectoryEntryId) || UrlNormalizer.Normalize(w.Link) == key));
                 if (dup != null)

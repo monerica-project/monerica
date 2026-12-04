@@ -110,6 +110,7 @@ namespace DirectoryManager.Web.Helpers
         public static readonly IReadOnlyList<string> NonFormProperties = new[]
         {
             nameof(SubmissionRequest.SubmissionId),
+            nameof(SubmissionRequest.DraftToken),
             nameof(SubmissionRequest.DirectoryEntryId),
             nameof(SubmissionRequest.DirectoryStatus),
             nameof(SubmissionRequest.CurrentDirectoryStatus),

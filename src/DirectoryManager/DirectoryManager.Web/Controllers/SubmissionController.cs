@@ -117,13 +117,14 @@ namespace DirectoryManager.Web.Controllers
 
         [AllowAnonymous]
         [HttpGet("submit")]
-        public async Task<IActionResult> CreateAsync(int? submissionId)
+        public async Task<IActionResult> CreateAsync(Guid? draft)
         {
             var model = new SubmissionRequest();
 
-            if (submissionId != null)
+            if (draft != null)
             {
-                var submission = await this.submissionRepository.GetByIdAsync(submissionId.Value);
+                // Drafts are addressed by their unguessable token; the internal number never appears in a URL.
+                var submission = await this.FindByTokenAsync(draft.Value);
 
                 if (submission == null || submission.SubmissionStatus != SubmissionStatus.Preview)
                 {
@@ -157,6 +158,23 @@ namespace DirectoryManager.Web.Controllers
         [HttpPost("submit")]
         public async Task<IActionResult> Create(SubmissionRequest model)
         {
+            // The public form carries the draft's token, never its internal number: a posted number
+            // is ignored, and the draft to update is found by the token alone.
+            model.SubmissionId = null;
+            this.ModelState.Remove(nameof(model.SubmissionId));
+
+            if (model.DraftToken is Guid draftToken)
+            {
+                var draft = await this.FindByTokenAsync(draftToken);
+
+                if (draft == null)
+                {
+                    return this.BadRequest(Constants.StringConstants.SubmissionDoesNotExist);
+                }
+
+                model.SubmissionId = draft.SubmissionId;
+            }
+
             // Captcha is verified later, at the preview/confirm step (ConfirmAsync), so
             // a wrong answer never discards the changes the user entered on this page.
 
@@ -433,10 +451,10 @@ namespace DirectoryManager.Web.Controllers
         }
 
         [AllowAnonymous]
-        [HttpGet("submission/preview/{id}")]
-        public async Task<IActionResult> Preview(int id)
+        [HttpGet("submission/preview/{token:guid}")]
+        public async Task<IActionResult> Preview(Guid token)
         {
-            var submission = await this.submissionRepository.GetByIdAsync(id);
+            var submission = await this.FindByTokenAsync(token);
 
             if (submission == null)
             {
@@ -1148,6 +1166,54 @@ namespace DirectoryManager.Web.Controllers
             return this.View("Success");
         }
 
+        // The submitter's own status page. Reached only by the submission's unguessable token (the
+        // link shown after submitting), so nobody can browse other people's submissions and no
+        // internal number appears anywhere. It shows the outcome, never the private note or the
+        // review notes.
+        [AllowAnonymous]
+        [HttpGet("submission/status/{token:guid}")]
+        public async Task<IActionResult> Status(Guid token)
+        {
+            var submission = await this.FindByTokenAsync(token);
+            if (submission is null)
+            {
+                return this.NotFound();
+            }
+
+            string? listingPath = null;
+            if (submission.SubmissionStatus == SubmissionStatus.Approved && submission.DirectoryEntryId is int entryId)
+            {
+                var entry = await this.directoryEntryRepository.GetByIdAsync(entryId);
+                if (entry != null && entry.DirectoryStatus != DirectoryStatus.Removed)
+                {
+                    listingPath = "/site/" + entry.DirectoryEntryKey;
+                }
+            }
+
+            var view = SubmissionPublicStatus.Describe(
+                submission.SubmissionStatus,
+                askedForRemoval: submission.DirectoryStatus == DirectoryStatus.Removed,
+                listingIsPublic: listingPath != null);
+
+            this.Response.Headers["Cache-Control"] = "no-store";
+
+            return this.View(new SubmissionStatusViewModel
+            {
+                Token = token,
+                Name = string.IsNullOrWhiteSpace(submission.Name) ? "your listing" : submission.Name,
+                Link = submission.Link,
+                SubmittedUtc = submission.SubmittedUtc,
+                Status = view,
+                ListingPath = listingPath,
+                Paid = submission.PaidUtc is not null,
+                CanOpenDraft = submission.SubmissionStatus == SubmissionStatus.Preview && this.OwnsDraft(submission.SubmissionId),
+                StatusUrl = this.Url.Action(nameof(this.Status), "Submission", new { token }, this.Request.Scheme) ?? string.Empty,
+            });
+        }
+
+        private async Task<Submission?> FindByTokenAsync(Guid token) =>
+            token == Guid.Empty ? null : await this.submissionRepository.GetByPaymentTokenAsync(token);
+
         // Optional donation page tied to one submission (unique GUID URL). Shown right after a
         // submission is confirmed — donating is free/optional but helps speed up the review.
         [AllowAnonymous]
@@ -1165,6 +1231,7 @@ namespace DirectoryManager.Web.Controllers
                 Token = token,
                 Name = string.IsNullOrWhiteSpace(submission.Name) ? "your listing" : submission.Name,
                 AlreadyPaid = submission.PaidUtc is not null,
+                StatusUrl = this.Url.Action(nameof(this.Status), "Submission", new { token }, this.Request.Scheme) ?? string.Empty,
             });
         }
 
@@ -1221,7 +1288,7 @@ namespace DirectoryManager.Web.Controllers
                 },
                 Checkout = new BtcPayCheckoutOptions
                 {
-                    RedirectUrl = this.Url.Action(nameof(this.Success), "Submission", null, this.Request.Scheme),
+                    RedirectUrl = this.Url.Action(nameof(this.Status), "Submission", new { token }, this.Request.Scheme),
                     DefaultPaymentMethod = "XMR",
                 },
             };
@@ -1356,9 +1423,9 @@ namespace DirectoryManager.Web.Controllers
 
         [AllowAnonymous]
         [HttpPost("confirm")]
-        public async Task<IActionResult> ConfirmAsync(int submissionId, CancellationToken ct)
+        public async Task<IActionResult> ConfirmAsync(Guid token, CancellationToken ct)
         {
-            var submission = await this.submissionRepository.GetByIdAsync(submissionId);
+            var submission = await this.FindByTokenAsync(token);
 
             if (submission == null)
             {
@@ -2056,6 +2123,7 @@ namespace DirectoryManager.Web.Controllers
 
             return new SubmissionRequest()
             {
+                DraftToken = submission.PaymentToken,
                 SubCategoryId = submission.SubCategoryId == null ? null : submission.SubCategoryId,
                 NoteToAdmin = submission.NoteToAdmin,
                 Email = submission.Email,
@@ -2226,6 +2294,7 @@ namespace DirectoryManager.Web.Controllers
                     FoundedDate = submission.FoundedDate,
                 },
                 SubmissionId = submission.SubmissionId,
+                Token = submission.PaymentToken,
                 NoteToAdmin = submission.NoteToAdmin,
                 SubcategoryName = subcatName,
                 RelatedLinks = submission.RelatedLinks.Take(MaxLinks).ToList(),
@@ -2268,6 +2337,7 @@ namespace DirectoryManager.Web.Controllers
 
             var submissionModel = this.FormatSubmissionRequest(model);
             var submissionId = model.SubmissionId;
+            Guid draftToken;
 
             if (submissionId == null)
             {
@@ -2307,8 +2377,14 @@ namespace DirectoryManager.Web.Controllers
                     }
                 }
 
+                if (submissionModel.PaymentToken == Guid.Empty)
+                {
+                    submissionModel.PaymentToken = Guid.NewGuid();
+                }
+
                 var createdSub = await this.submissionRepository.CreateAsync(submissionModel);
                 submissionId = createdSub.SubmissionId;
+                draftToken = createdSub.PaymentToken;
                 this.RememberDraft(createdSub.SubmissionId);
             }
             else
@@ -2337,6 +2413,7 @@ namespace DirectoryManager.Web.Controllers
                 await this.ProtectListingFieldsAsync(submissionModel);
                 await this.ReadmitRemovedListingAsync(submissionModel);
                 await this.UpdateSubmission(submissionModel, existingSubmission);
+                draftToken = existingSubmission.PaymentToken;
             }
 
             return this.RedirectToAction(
@@ -2344,7 +2421,7 @@ namespace DirectoryManager.Web.Controllers
                 "Submission",
                 new
                 {
-                    id = submissionId
+                    token = draftToken
                 });
         }
 

@@ -78,7 +78,7 @@ var emailService = serviceProvider.GetRequiredService<IEmailService>();
 var db = serviceProvider.GetRequiredService<ApplicationDbContext>();
 
 // Two emails per sponsorship period, each sent at most once:
-//   first  - when the sponsorship ends within ExpirationHours (72)
+//   first  - when the sponsorship ends within ExpirationHours (96)
 //   final  - when FinalReminderHours (24) or less are left and it has still not been renewed
 // "Sent" is recorded on the period's invoice (ReminderSentUtc / FinalReminderSentUtc). A renewal
 // extends the listing and attaches a NEW invoice, so a renewed sponsor drops out of both windows
