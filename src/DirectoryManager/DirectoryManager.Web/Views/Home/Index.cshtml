@@ -249,6 +249,7 @@
                     <strong>Last Update:</strong>
                     @directoryEntryRepository.GetLastRevisionDate().ToString(DirectoryManager.Common.Constants.StringConstants.DateTimeFormat)
                 </p>
+                @await Component.InvokeAsync("ActivityStat")
             </div>
 
             <div class="top-section links-section">

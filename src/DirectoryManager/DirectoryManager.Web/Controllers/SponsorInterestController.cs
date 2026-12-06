@@ -14,7 +14,7 @@ namespace DirectoryManager.Web.Controllers
     public class SponsorInterestController : Controller
     {
         private const int DefaultDays = 90;
-        private const int RecentTake = 150;
+        private const int PageSize = 25;
 
         private readonly ISponsorInterestLogRepository logRepo;
         private readonly IDirectoryEntryRepository entryRepo;
@@ -37,7 +37,7 @@ namespace DirectoryManager.Web.Controllers
         }
 
         [HttpGet("")]
-        public async Task<IActionResult> Index([FromQuery] DateTime? start, [FromQuery] DateTime? end, [FromQuery] string? kind)
+        public async Task<IActionResult> Index([FromQuery] DateTime? start, [FromQuery] DateTime? end, [FromQuery] string? kind, [FromQuery] int page = 1, [FromQuery] int apage = 1)
         {
             bool video = string.Equals(kind, "video", StringComparison.OrdinalIgnoreCase);
             var endDate = (end ?? DateTime.UtcNow).Date;
@@ -128,10 +128,17 @@ namespace DirectoryManager.Web.Controllers
                 })
                 .OrderByDescending(r => r.LastSeen)
                 .ToList();
+            vm.ListingPages = Math.Max(1, (int)Math.Ceiling(vm.Listings.Count / (double)PageSize));
+            vm.ListingPage = Math.Clamp(page, 1, vm.ListingPages);
+            vm.Listings = vm.Listings.Skip((vm.ListingPage - 1) * PageSize).Take(PageSize).ToList();
+
+            vm.ActivityPages = Math.Max(1, (int)Math.Ceiling(logs.Count / (double)PageSize));
+            vm.ActivityPage = Math.Clamp(apage, 1, vm.ActivityPages);
 
             vm.Recent = logs
                 .OrderByDescending(l => l.CreateDate)
-                .Take(RecentTake)
+                .Skip((vm.ActivityPage - 1) * PageSize)
+                .Take(PageSize)
                 .Select(l => new SponsorInterestEvent
                 {
                     When = l.CreateDate,

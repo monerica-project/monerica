@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126175613_AddReviewAutoApprove";
+    public override string LastMigrationId => "20261206043513_AddCloudflareCheck";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -390,6 +390,47 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Categories");
             });
 
+        modelBuilder.Entity("DirectoryManager.Data.Models.CloudflareCheckLog", b =>
+            {
+                var cloudflareCheckLogId = b.Property<long>("CloudflareCheckLogId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(cloudflareCheckLogId);
+
+                b.Property<bool>("Changed")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime>("CheckedUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("DirectoryEntryId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Evidence")
+                    .HasMaxLength(400)
+                    .HasColumnType("character varying(400)");
+
+                b.Property<string>("Host")
+                    .IsRequired()
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)");
+
+                b.Property<int>("Previous")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Result")
+                    .HasColumnType("integer");
+
+                b.HasKey("CloudflareCheckLogId");
+
+                b.HasIndex("CheckedUtc");
+
+                b.HasIndex("DirectoryEntryId", "CheckedUtc");
+
+                b.ToTable("CloudflareCheckLogs");
+            });
+
         modelBuilder.Entity("DirectoryManager.Data.Models.ContentSnippet", b =>
             {
                 var contentSnippetId = b.Property<int>("ContentSnippetId")
@@ -426,6 +467,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("City")
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)");
+
+                b.Property<int>("Cloudflare")
+                    .HasColumnType("integer");
 
                 b.Property<string>("CountryCode")
                     .HasMaxLength(2)
@@ -571,6 +615,12 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("City")
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)");
+
+                b.Property<int>("Cloudflare")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("CloudflareCheckedUtc")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("CountryCode")
                     .HasMaxLength(2)
@@ -1545,6 +1595,73 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("LogEntries");
+            });
+
+        modelBuilder.Entity("DirectoryManager.Data.Models.OperatingCost", b =>
+            {
+                var operatingCostId = b.Property<int>("OperatingCostId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(operatingCostId);
+
+                b.Property<int>("Category")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreateDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedByUserId")
+                    .IsRequired()
+                    .HasMaxLength(36)
+                    .HasColumnType("character varying(36)");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<int>("Frequency")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<DateTime>("PaidDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("PaidWith")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<string>("Reference")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<DateTime?>("UpdateDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedByUserId")
+                    .HasMaxLength(36)
+                    .HasColumnType("character varying(36)");
+
+                b.Property<decimal>("UsdAmount")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("Vendor")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)");
+
+                b.HasKey("OperatingCostId");
+
+                b.HasIndex("PaidDate")
+                    .HasDatabaseName("IX_OperatingCosts_PaidDate");
+
+                b.HasIndex("Category", "PaidDate")
+                    .HasDatabaseName("IX_OperatingCosts_Category_PaidDate");
+
+                b.ToTable("OperatingCosts");
             });
 
         modelBuilder.Entity("DirectoryManager.Data.Models.ProblemReports.ProblemReport", b =>

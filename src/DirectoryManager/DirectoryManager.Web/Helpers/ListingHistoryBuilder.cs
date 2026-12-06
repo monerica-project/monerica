@@ -1,5 +1,6 @@
 using System.Text;
 using DirectoryManager.Common.Helpers;
+using DirectoryManager.Data.Enums;
 using DirectoryManager.Data.Models;
 using DirectoryManager.Utilities.Helpers;
 using DirectoryManager.Web.Models.ListingHistory;
@@ -32,6 +33,8 @@ namespace DirectoryManager.Web.Helpers
             // Ordered, public-safe field set. Label + value selector.
             var fields = BuildFieldDefs(link2Label, link3Label);
 
+            DirectoryManager.Data.Enums.CloudflareUsage? lastCloudflare = null;
+
             for (int i = 0; i < ordered.Count; i++)
             {
                 var curr = ordered[i];
@@ -39,6 +42,8 @@ namespace DirectoryManager.Web.Helpers
 
                 if (i == 0)
                 {
+                    lastCloudflare = curr.Cloudflare.IsShown() ? curr.Cloudflare : null;
+
                     // First snapshot = the listing being added.
                     revisions.Add(new ListingHistoryRevision
                     {
@@ -69,6 +74,23 @@ namespace DirectoryManager.Web.Helpers
                             NewValue = string.IsNullOrEmpty(newVal) ? null : newVal
                         });
                     }
+                }
+
+                // Cloudflare is set by a scheduled check, not by an edit: compare with the last known
+                // answer, so snapshots taken before the first check never read as a change.
+                if (curr.Cloudflare.IsShown())
+                {
+                    if (lastCloudflare is DirectoryManager.Data.Enums.CloudflareUsage before && before != curr.Cloudflare)
+                    {
+                        changes.Add(new ListingFieldChange
+                        {
+                            Field = "Cloudflare",
+                            OldValue = EnumHelper.GetDescription(before),
+                            NewValue = EnumHelper.GetDescription(curr.Cloudflare)
+                        });
+                    }
+
+                    lastCloudflare = curr.Cloudflare;
                 }
 
                 // Skip revisions where nothing we track changed.

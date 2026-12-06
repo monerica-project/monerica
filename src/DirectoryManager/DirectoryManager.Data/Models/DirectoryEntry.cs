@@ -88,6 +88,12 @@ namespace DirectoryManager.Data.Models
         /// <summary>Whether the website needs JavaScript. Unknown = Not Stated.</summary>
         public SiteJavaScript SiteJavaScript { get; set; }
 
+        /// <summary>Whether the main website is served through Cloudflare. Set by the weekly Cloudflare check only.</summary>
+        public CloudflareUsage Cloudflare { get; set; }
+
+        /// <summary>When the Cloudflare check last got an answer for this listing.</summary>
+        public DateTime? CloudflareCheckedUtc { get; set; }
+
         /// <summary>Countries the service does not serve: sorted ISO 3166-1 alpha-2 codes, comma-separated ("CU,IR,KP"). Null = none recorded.</summary>
         [MaxLength(DirectoryManager.Data.Helpers.ListingRestrictions.RestrictedCountriesMaxLength)]
         public string? RestrictedCountries { get; set; }

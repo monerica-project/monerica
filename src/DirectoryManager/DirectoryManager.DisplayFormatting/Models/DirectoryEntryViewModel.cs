@@ -45,6 +45,10 @@ namespace DirectoryManager.DisplayFormatting.Models
         /// <summary>Whether the website needs JavaScript. Unknown = Not Stated.</summary>
         public SiteJavaScript SiteJavaScript { get; set; }
 
+        public CloudflareUsage Cloudflare { get; set; }
+
+        public DateTime? CloudflareCheckedUtc { get; set; }
+
         /// <summary>Countries not served (stored ISO code list, e.g. "CU,IR").</summary>
         public string? RestrictedCountries { get; set; }
 

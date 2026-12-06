@@ -35,6 +35,9 @@ namespace DirectoryManager.DisplayFormatting.Helpers
         private static readonly HtmlSanitizer TextOnlySanitizer = BuildTextOnlySanitizer();
         private static readonly HtmlSanitizer PermissiveSanitizer = BuildPermissiveSanitizer();
 
+        /// <summary>This site's own host, from the canonical domain setting. Null until set at startup.</summary>
+        public static string? OwnDomain { get; private set; }
+
         /// <summary>
         /// PERMISSIVE sanitizer for admin-authored content: keeps rich HTML (headings,
         /// tables, images, lists, links, formatting, inline styles) so admins can paste
@@ -104,13 +107,52 @@ namespace DirectoryManager.DisplayFormatting.Helpers
                 if (e.Node is IElement element &&
                     string.Equals(element.TagName, "A", StringComparison.OrdinalIgnoreCase))
                 {
-                    element.SetAttribute("rel", IsSameSiteRelative(element.GetAttribute("href"))
+                    var href = element.GetAttribute("href");
+                    element.SetAttribute("rel", IsSameSiteRelative(href) || IsOwnDomain(href)
                         ? "noopener"
                         : "noopener noreferrer nofollow");
                 }
             };
 
             return sanitizer;
+        }
+
+        /// <summary>
+        /// True for an absolute https link to this site's own domain or one of its subdomains
+        /// (the blog, the video site). Those are our own pages, so they stay followable.
+        /// </summary>
+        public static bool IsOwnDomain(string? href)
+        {
+            var own = OwnDomain;
+            if (string.IsNullOrWhiteSpace(own) || string.IsNullOrWhiteSpace(href)
+                || !Uri.TryCreate(href, UriKind.Absolute, out var uri)
+                || uri.Scheme != Uri.UriSchemeHttps)
+            {
+                return false;
+            }
+
+            return uri.Host.Equals(own, StringComparison.OrdinalIgnoreCase)
+                || uri.Host.EndsWith("." + own, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Reads the host out of the configured canonical domain ("https://example.com").</summary>
+        public static void SetOwnDomain(string? canonicalDomain)
+        {
+            var value = (canonicalDomain ?? string.Empty).Trim();
+            if (value.Length == 0)
+            {
+                OwnDomain = null;
+                return;
+            }
+
+            if (!value.Contains("://", StringComparison.Ordinal))
+            {
+                value = "https://" + value;
+            }
+
+            OwnDomain = Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Host.Contains('.')
+                ? uri.Host
+                : null;
         }
 
         /// <summary>True for a root-relative path ("/wallets"), not a protocol-relative "//host".</summary>
@@ -167,7 +209,10 @@ namespace DirectoryManager.DisplayFormatting.Helpers
                 if (e.Node is IElement element &&
                     string.Equals(element.TagName, "A", StringComparison.OrdinalIgnoreCase))
                 {
-                    element.SetAttribute("rel", "noopener noreferrer nofollow");
+                    var href = element.GetAttribute("href");
+                    element.SetAttribute("rel", IsSameSiteRelative(href) || IsOwnDomain(href)
+                        ? "noopener"
+                        : "noopener noreferrer nofollow");
                 }
             };
 

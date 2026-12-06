@@ -17,6 +17,9 @@ namespace DirectoryManager.Data.Models.TransferModels
         /// <summary>Website JavaScript needs to match (any of them).</summary>
         public List<SiteJavaScript>? SiteJavaScripts { get; set; }
 
+        /// <summary>Cloudflare answers to match (Yes / No); empty = no filter.</summary>
+        public List<CloudflareUsage>? Cloudflares { get; set; }
+
         public string? Country { get; set; } // ISO2, or null/empty = all
 
         public bool HasVideo { get; set; }

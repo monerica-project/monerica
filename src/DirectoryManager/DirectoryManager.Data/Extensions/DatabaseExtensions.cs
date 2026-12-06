@@ -1,4 +1,4 @@
-using DirectoryManager.Data.DbContextInfo;
+﻿using DirectoryManager.Data.DbContextInfo;
 using DirectoryManager.Data.Repositories.Implementations;
 using DirectoryManager.Data.Repositories.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
@@ -73,6 +73,7 @@ namespace DirectoryManager.Data.Extensions
 
             services.AddScoped<IDirectoryEntryReviewRaffleEntryRepository, DirectoryEntryReviewRaffleEntryRepository>();
             services.AddScoped<IAffiliateCommissionEarnedRepository, AffiliateCommissionEarnedRepository>();
+            services.AddScoped<IOperatingCostRepository, OperatingCostRepository>();
             services.AddScoped<IRevenueRepository, RevenueRepository>();
 
             services.AddScoped<IRaffleRepository, RaffleRepository>();

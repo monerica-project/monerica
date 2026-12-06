@@ -1,9 +1,9 @@
-using DirectoryManager.Data.Enums;
+﻿using DirectoryManager.Data.Enums;
 
 namespace DirectoryManager.Web.Helpers
 {
     /// <summary>
-    /// Maps a KYC policy or liquidity value to the id of the FAQ section that explains it
+    /// Maps a KYC policy, liquidity or rate type value to the id of the FAQ section that explains it
     /// (rendered on /faq from the FAQHtml content snippet), so listing pages can deep-link
     /// each value to its definition, e.g. /faq#kyc-rare or /faq#liquidity-third-party.
     /// Falls back to the umbrella section id if a value has no specific anchor.
@@ -29,6 +29,14 @@ namespace DirectoryManager.Web.Helpers
             Liquidity.ThirdParty => "liquidity-third-party",
             Liquidity.VariesByProvider => "liquidity-varies",
             _ => "liquidity",
+        };
+
+        public static string RateTypeAnchor(RateType rateType) => rateType switch
+        {
+            RateType.Fixed => "rate-fixed",
+            RateType.Float => "rate-float",
+            RateType.FixedAndFloat => "rate-fixed-and-float",
+            _ => "rate-types",
         };
     }
 }

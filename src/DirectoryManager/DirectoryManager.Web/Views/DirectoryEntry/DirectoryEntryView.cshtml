@@ -374,6 +374,20 @@
                         </tr>
                     }
 
+                    @if (Model.Cloudflare.IsShown())
+                    {
+                        <tr>
+                            <th scope="row">Cloudflare</th>
+                            <td>
+                                <a href="~/faq#cloudflare" title="@Model.Cloudflare.Explanation()">@EnumHelper.GetDescription(Model.Cloudflare)</a>
+                                @if (Model.CloudflareCheckedUtc.HasValue)
+                                {
+                                    <span class="u-fs-085em u-op-08">(checked @Model.CloudflareCheckedUtc.Value.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat))</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+
                     @if (Model.FoundedDate.HasValue)
                     {
                         <tr>

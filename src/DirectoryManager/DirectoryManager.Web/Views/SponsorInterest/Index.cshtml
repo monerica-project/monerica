@@ -5,6 +5,9 @@
     Layout = "_CenteredLayout";
     var df = DirectoryManager.Common.Constants.StringConstants.DateFormat;
     Func<DateTime, string> when = d => d.ToString("yyyy-MM-dd HH:mm") + " UTC";
+    var rangeQs = "start=" + Model.StartDate.ToString(df) + "&end=" + Model.EndDate.ToString(df) + kindQs;
+    string PageUrl(int listingPage, int activityPage, string anchor) =>
+        "?" + rangeQs + (listingPage > 1 ? "&page=" + listingPage : "") + (activityPage > 1 ? "&apage=" + activityPage : "") + "#" + anchor;
     var maxWeek = Model.Weeks.Count == 0 ? 1 : Math.Max(1, Model.Weeks.Max(w => w.Looks));
 }
 
@@ -82,7 +85,7 @@
     }
     else
     {
-        <h2>By listing</h2>
+        <h2 id="by-listing">By listing</h2>
         <div class="table-wrapper">
             <table class="table table-striped table-sm">
                 <thead>
@@ -124,6 +127,20 @@
                 </tbody>
             </table>
         </div>
+        @if (Model.ListingPages > 1)
+        {
+            <p>
+                @if (Model.ListingPage > 1)
+                {
+                    <a href="@PageUrl(Model.ListingPage - 1, Model.ActivityPage, "by-listing")">&larr; Newer</a> <text>|</text>
+                }
+                Page <b>@Model.ListingPage</b> of @Model.ListingPages (@Model.ListingCount listings)
+                @if (Model.ListingPage < Model.ListingPages)
+                {
+                    <text>|</text> <a href="@PageUrl(Model.ListingPage + 1, Model.ActivityPage, "by-listing")">Older &rarr;</a>
+                }
+            </p>
+        }
 
         <h2>By week</h2>
         <div class="table-wrapper">
@@ -144,7 +161,7 @@
         </table>
         </div>
 
-        <h2>Latest activity</h2>
+        <h2 id="latest-activity">Latest activity</h2>
         <div class="table-wrapper">
         <table class="table table-striped table-sm">
             <thead><tr><th>When</th><th>Listing</th><th>@(Model.IsVideo ? "Video type" : "Placement")</th><th>Step</th></tr></thead>
@@ -161,5 +178,19 @@
             </tbody>
         </table>
         </div>
+        @if (Model.ActivityPages > 1)
+        {
+            <p>
+                @if (Model.ActivityPage > 1)
+                {
+                    <a href="@PageUrl(Model.ListingPage, Model.ActivityPage - 1, "latest-activity")">&larr; Newer</a> <text>|</text>
+                }
+                Page <b>@Model.ActivityPage</b> of @Model.ActivityPages (@Model.TotalLooks looks)
+                @if (Model.ActivityPage < Model.ActivityPages)
+                {
+                    <text>|</text> <a href="@PageUrl(Model.ListingPage, Model.ActivityPage + 1, "latest-activity")">Older &rarr;</a>
+                }
+            </p>
+        }
     }
 }

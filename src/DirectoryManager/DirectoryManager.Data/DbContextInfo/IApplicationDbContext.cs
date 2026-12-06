@@ -47,6 +47,8 @@ namespace DirectoryManager.Data.DbContextInfo
 
         public DbSet<SponsorInterestLog> SponsorInterestLogs { get; set; }
 
+        public DbSet<CloudflareCheckLog> CloudflareCheckLogs { get; set; }
+
         public DbSet<ListingPageView> ListingPageViews { get; set; }
         public DbSet<ReviewerKey> ReviewerKeys { get; set; }
         public DbSet<DirectoryEntryReview> DirectoryEntryReviews { get; set; }
@@ -63,6 +65,7 @@ namespace DirectoryManager.Data.DbContextInfo
         DbSet<ListingTermsSnapshot> ListingTermsSnapshots { get; }
         DbSet<DirectoryManager.Data.Models.Reviews.ReviewNotification> ReviewNotifications { get; }
         public DbSet<AffiliateCommissionEarned> AffiliateCommissionsEarned { get; set; }
+        public DbSet<OperatingCost> OperatingCosts { get; set; }
         public DbSet<SearchBlacklistTerm> SearchBlacklistTerms { get; set; }
         public DbSet<DirectoryManager.Data.Models.Emails.MarketingEmailContact> MarketingEmailContacts { get; set; }
         public DbSet<AdditionalLink> AdditionalLinks { get; set; }

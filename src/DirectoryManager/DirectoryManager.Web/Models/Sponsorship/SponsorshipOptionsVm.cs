@@ -19,6 +19,9 @@ namespace DirectoryManager.Web.Models.Sponsorship
 
         // Meets the video sponsorship rules (Verified + minimum days, strict).
         public bool CanSponsorVideo { get; set; }
+
+        // Why not, when CanSponsorVideo is false (shown beside the disabled button).
+        public List<string> VideoIneligibilityReasons { get; set; } = new ();
         public List<string> IneligibilityReasons { get; set; } = new ();
         public bool ShowSubscribedBanner { get; set; }
 

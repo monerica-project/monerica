@@ -1368,6 +1368,16 @@ namespace DirectoryManager.Data.Repositories.Implementations
                 baseQ = baseQ.Where(e => jsValues.Contains(e.SiteJavaScript));
             }
 
+            // Cloudflare filter (tick Yes and/or No; listings not checked yet match neither).
+            if (q.Cloudflares is { Count: > 0 })
+            {
+                var cfValues = q.Cloudflares.Where(v => v.IsShown()).Distinct().ToList();
+                if (cfValues.Count > 0)
+                {
+                    baseQ = baseQ.Where(e => cfValues.Contains(e.Cloudflare));
+                }
+            }
+
             // Liquidity filter (checkbox list — any of the selected liquidity sources).
             if (q.Liquidities is { Count: > 0 })
             {
@@ -2001,6 +2011,7 @@ namespace DirectoryManager.Data.Repositories.Implementations
                 Liquidity = entry.Liquidity,
                 RateType = entry.RateType,
                 SiteJavaScript = entry.SiteJavaScript,
+                Cloudflare = entry.Cloudflare,
                 RestrictedCountries = entry.RestrictedCountries,
                 VpnPolicy = entry.VpnPolicy,
                 TorPolicy = entry.TorPolicy,

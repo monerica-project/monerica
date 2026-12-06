@@ -88,6 +88,51 @@ namespace DirectoryManager.Web.Tests.Validation
         }
 
         [Fact]
+        public void Sanitize_KeepsOwnDomainLinksFollowable_OnceTheDomainIsSet()
+        {
+            try
+            {
+                ContentSanitizer.SetOwnDomain("https://example.org");
+
+                var output = ContentSanitizer.Sanitize(
+                    "See <a href=\"https://blog.example.org/a\">blog</a> " +
+                    "<a href=\"https://example.org/b\">home</a> " +
+                    "<a href=\"https://notexample.org/c\">other</a> " +
+                    "<a href=\"https://example.org.evil.com/d\">fake</a>");
+                var anchors = output.Split("<a ", StringSplitOptions.RemoveEmptyEntries).Skip(1).ToArray();
+
+                Assert.Equal(4, anchors.Length);
+                Assert.DoesNotContain("nofollow", anchors[0]);
+                Assert.DoesNotContain("nofollow", anchors[1]);
+                Assert.Contains("nofollow", anchors[2]);
+                Assert.Contains("nofollow", anchors[3]);
+                Assert.False(ContentSanitizer.IsOwnDomain("http://blog.example.org/e"));
+            }
+            finally
+            {
+                ContentSanitizer.SetOwnDomain(null);
+            }
+        }
+
+        [Theory]
+        [InlineData("https://example.org", "example.org")]
+        [InlineData("example.org/", "example.org")]
+        [InlineData("", null)]
+        [InlineData("localhost", null)]
+        public void SetOwnDomain_ReadsTheHost(string input, string? expected)
+        {
+            try
+            {
+                ContentSanitizer.SetOwnDomain(input);
+                Assert.Equal(expected, ContentSanitizer.OwnDomain);
+            }
+            finally
+            {
+                ContentSanitizer.SetOwnDomain(null);
+            }
+        }
+
+        [Fact]
         public void Sanitize_HardensBlankTargetLinks_AgainstTabnabbing()
         {
             var output = ContentSanitizer.Sanitize(

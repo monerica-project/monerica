@@ -119,6 +119,25 @@ builder.WebHost.ConfigureKestrel(options =>
 
 var app = builder.Build();
 
+// Links to this site's own domain and subdomains (the blog) inside descriptions and notes stay
+// followable. The domain comes from the canonical domain setting; best-effort, never fatal.
+using (var domainScope = app.Services.CreateScope())
+{
+    try
+    {
+        var domainDb = domainScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var canonicalDomain = domainDb.ContentSnippets
+            .Where(s => s.SnippetType == DirectoryManager.Data.Enums.SiteConfigSetting.CanonicalDomain)
+            .Select(s => s.Content)
+            .FirstOrDefault();
+        DirectoryManager.DisplayFormatting.Helpers.ContentSanitizer.SetOwnDomain(canonicalDomain);
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex, "Could not read the canonical domain for link handling.");
+    }
+}
+
 // One-time cleanup: strip emojis out of any existing review replies/comments (now disallowed).
 // Runs on startup and is idempotent — after the first pass nothing needs changing. Best-effort:
 // a failure here must never stop the app from starting.

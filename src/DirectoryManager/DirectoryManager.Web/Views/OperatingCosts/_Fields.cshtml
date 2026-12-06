@@ -1,0 +1,70 @@
+@using DirectoryManager.Data.Enums
+@using DirectoryManager.Web.Models.OperatingCosts
+@model OperatingCostFormModel
+
+<fieldset>
+    <p>
+        <label asp-for="PaidDate"></label><br />
+        <input asp-for="PaidDate" type="date" class="form-control" value="@Model.PaidDate.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="PaidDate" class="text-danger"></span>
+    </p>
+    <p>
+        <label asp-for="Category"></label><br />
+        <select asp-for="Category" class="form-control">
+            @foreach (var c in Enum.GetValues<OperatingCostCategory>())
+            {
+                <option value="@c" selected="@(Model.Category == c)">@OperatingCostMath.Label(c)</option>
+            }
+        </select>
+    </p>
+    <p>
+        <label asp-for="Vendor"></label><br />
+        <input asp-for="Vendor" class="form-control u-w-30em" maxlength="150" list="known-vendors" autocomplete="off" />
+        <datalist id="known-vendors">
+            @foreach (var v in Model.KnownVendors)
+            {
+                <option value="@v"></option>
+            }
+        </datalist>
+        <span asp-validation-for="Vendor" class="text-danger"></span>
+    </p>
+    <p>
+        <label asp-for="Description"></label><br />
+        <input asp-for="Description" class="form-control u-w-30em" maxlength="300" />
+    </p>
+    <p>
+        <label asp-for="UsdAmount"></label><br />
+        <input asp-for="UsdAmount" type="number" step="0.01" min="0.01" class="form-control" value="@(Model.UsdAmount > 0 ? Model.UsdAmount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "")" />
+        <span asp-validation-for="UsdAmount" class="text-danger"></span><br />
+        <small class="text-muted">The dollar value on the day you paid, whatever you paid with.</small>
+    </p>
+    <p>
+        <label asp-for="PaidWith"></label><br />
+        <input asp-for="PaidWith" class="form-control" maxlength="40" list="paid-with" autocomplete="off" />
+        <datalist id="paid-with">
+            <option value="XMR"></option>
+            <option value="BTC"></option>
+            <option value="Card"></option>
+            <option value="Bank transfer"></option>
+            <option value="PayPal"></option>
+        </datalist>
+    </p>
+    <p>
+        <label asp-for="Frequency"></label><br />
+        <select asp-for="Frequency" class="form-control">
+            @foreach (var f in Enum.GetValues<OperatingCostFrequency>())
+            {
+                <option value="@f" selected="@(Model.Frequency == f)">@OperatingCostMath.Label(f)</option>
+            }
+        </select><br />
+        <small class="text-muted">A label only. Each payment is entered when it is paid; use “Enter again” on the list for the next one.</small>
+    </p>
+    <p>
+        <label asp-for="Reference"></label><br />
+        <input asp-for="Reference" class="form-control u-w-30em" maxlength="300" />
+    </p>
+    <p>
+        <label asp-for="Note"></label><br />
+        <textarea asp-for="Note" rows="3" cols="60" maxlength="1000"></textarea>
+    </p>
+</fieldset>

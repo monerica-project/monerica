@@ -1,0 +1,33 @@
+@using DirectoryManager.Web.Models.OperatingCosts
+@model DirectoryManager.Data.Models.OperatingCost
+@{
+    PageMeta.Title = "Delete cost";
+    Layout = "_CenteredLayout";
+}
+
+@section PageContent {
+    <h1>Delete cost</h1>
+    @await Html.PartialAsync("_AdminMenu")
+
+    <p class="text-danger"><strong>Delete this cost? This cannot be undone.</strong></p>
+    <dl>
+        <dt>Date paid</dt>
+        <dd>@Model.PaidDate.ToString("yyyy-MM-dd")</dd>
+        <dt>Category</dt>
+        <dd>@OperatingCostMath.Label(Model.Category)</dd>
+        <dt>Paid to</dt>
+        <dd>@Model.Vendor</dd>
+        <dt>Amount</dt>
+        <dd>@Model.UsdAmount.ToString("C")</dd>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <dt>What for</dt>
+            <dd>@Model.Description</dd>
+        }
+    </dl>
+
+    <form asp-action="DeleteConfirmed" asp-route-id="@Model.OperatingCostId" method="post">
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+}

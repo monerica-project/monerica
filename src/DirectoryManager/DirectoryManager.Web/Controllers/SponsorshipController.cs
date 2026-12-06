@@ -1162,6 +1162,8 @@ namespace DirectoryManager.Web.Controllers
                 });
             }
 
+            var videoCheck = VideoSponsorEligibility.Check(entry, DateTime.UtcNow);
+
             return new SponsorshipOptionsVm
             {
                 AdditionalSubcategories = additional,
@@ -1180,7 +1182,8 @@ namespace DirectoryManager.Web.Controllers
                 SubcategoryName = subName ?? string.Empty,
 
                 CanAdvertise = canAdvertise,
-                CanSponsorVideo = VideoSponsorEligibility.Check(entry, DateTime.UtcNow).CanSponsor,
+                CanSponsorVideo = videoCheck.CanSponsor,
+                VideoIneligibilityReasons = videoCheck.Reasons,
                 IneligibilityReasons = reasons,
                 ShowSubscribedBanner = subscribed == 1,
 

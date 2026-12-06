@@ -15,6 +15,7 @@
     Layout = "_CenteredLayout";
     PageMeta.Title = $"{await cacheHelper.GetSnippetAsync(SiteConfigSetting.SiteName)}: Sitemap";
     PageMeta.SeoTitle = SeoTitleBuilder.WithBrand("Sitemap: All Categories", await cacheHelper.GetSnippetAsync(SiteConfigSetting.SiteName));
+    PageMeta.MetaDescription = $"Every category and subcategory on {await cacheHelper.GetSnippetAsync(SiteConfigSetting.SiteName)} in one place, so you can jump straight to the kind of business or service you need.";
 
     var sitemapDomain = await cacheHelper.GetSnippetAsync(SiteConfigSetting.CanonicalDomain);
     PageMeta.StructuredData.Add(JsonLdBuilder.BreadcrumbList(new List<BreadcrumbItem>

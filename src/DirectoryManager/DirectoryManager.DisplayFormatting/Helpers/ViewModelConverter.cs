@@ -46,6 +46,8 @@ namespace DirectoryManager.DisplayFormatting.Helpers
                 Liquidity = entry.Liquidity,
                 RateType = entry.RateType,
                 SiteJavaScript = entry.SiteJavaScript,
+                Cloudflare = entry.Cloudflare,
+                CloudflareCheckedUtc = entry.CloudflareCheckedUtc,
                 RestrictedCountries = entry.RestrictedCountries,
                 VpnPolicy = entry.VpnPolicy,
                 TorPolicy = entry.TorPolicy,

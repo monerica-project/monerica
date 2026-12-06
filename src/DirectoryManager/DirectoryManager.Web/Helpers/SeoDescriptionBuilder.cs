@@ -27,6 +27,34 @@ namespace DirectoryManager.Web.Helpers
         public static string ForListing(ListingDescriptionFacts facts)
         {
             ArgumentNullException.ThrowIfNull(facts);
+            return PadShortListing(ForListingCore(facts), Clean(facts.SubcategoryName));
+        }
+
+        /// <summary>
+        /// A listing with a one-line description would get a very short meta description, which
+        /// search engines flag. Short ones get a closing sentence saying what the page holds.
+        /// </summary>
+        public static string PadShortListing(string description, string subcategoryName)
+        {
+            const int shortBelow = 110;
+            if (description.Length >= shortBelow)
+            {
+                return description;
+            }
+
+            var lead = description.EndsWith('.') ? description : description + ".";
+            var withSub = $"{lead} Listed under {subcategoryName}: website, contact details and reviews.";
+            if (subcategoryName.Length > 0 && withSub.Length <= MaxLength)
+            {
+                return withSub;
+            }
+
+            var plain = $"{lead} See its website, contact details and reviews.";
+            return plain.Length <= MaxLength ? plain : description;
+        }
+
+        private static string ForListingCore(ListingDescriptionFacts facts)
+        {
 
             var name = Clean(facts.Name);
             var sub = Clean(facts.SubcategoryName);

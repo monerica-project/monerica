@@ -86,7 +86,7 @@
                 {
                     <div class="glance-item">
                         <dt>Rates</dt>
-                        <dd title="Fixed = the rate is locked when you start the swap. Float = it follows the market until your deposit arrives.">@EnumHelper.GetDescription(Model.RateType)</dd>
+                        <dd><a href="~/faq#@(FaqAnchorHelper.RateTypeAnchor(Model.RateType))" title="Fixed = the rate is locked when you start the swap. Float = it follows the market until your deposit arrives. Select for the full explanation.">@EnumHelper.GetDescription(Model.RateType)</a></dd>
                     </div>
                 }
                 @if (hasGuarantees)

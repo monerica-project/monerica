@@ -1,0 +1,167 @@
+@using System.Globalization
+@using DirectoryManager.Data.Enums
+@using DirectoryManager.Web.Models.OperatingCosts
+@model OperatingCostListModel
+@{
+    PageMeta.Title = "Operating costs";
+    Layout = "_CenteredLayout";
+    var s = Model.Summary;
+    var period = Model.Year.HasValue ? Model.Year.Value.ToString() : "all time";
+    var usedCategories = s.ByCategory.Select(c => c.Category).ToList();
+    string Pct(decimal part) => s.Total > 0 ? (part / s.Total).ToString("P0") : "";
+}
+
+@section PageContent {
+    <h1>Operating costs</h1>
+    @await Html.PartialAsync("_AdminMenu")
+    @if (TempData["Message"] != null)
+    {
+        <p class="text-success"><strong>@TempData["Message"]</strong></p>
+    }
+
+    <p>
+        <a asp-action="Create" class="btn btn-primary">+ Add a cost</a>
+        <a href="~/admin/revenue" class="btn btn-secondary">Revenue</a>
+    </p>
+
+    <form method="get" asp-action="Index">
+        <fieldset>
+            <legend>Show</legend>
+            <label>Year:</label>
+            <select name="year" class="form-control">
+                <option value="all" selected="@(!Model.Year.HasValue)">All time</option>
+                @foreach (var y in Model.Years)
+                {
+                    <option value="@y" selected="@(Model.Year == y)">@y</option>
+                }
+            </select>
+            <label>Category:</label>
+            <select name="category" class="form-control">
+                <option value="">All categories</option>
+                @foreach (var c in Enum.GetValues<OperatingCostCategory>())
+                {
+                    <option value="@c" selected="@(Model.Category == c)">@OperatingCostMath.Label(c)</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">Apply</button>
+        </fieldset>
+    </form>
+
+    <p>
+        <strong>Total (@period):</strong> @s.Total.ToString("C")
+        &nbsp;|&nbsp; <strong>Payments:</strong> @s.Count
+        &nbsp;|&nbsp; <strong>Average per month:</strong> @s.AveragePerMonth.ToString("C")
+        &nbsp;|&nbsp; <strong>Recurring bills:</strong> about @s.RecurringPerMonth.ToString("C") a month
+    </p>
+
+    @if (s.Count > 0)
+    {
+        <h2>By category</h2>
+        <div class="table-wrapper">
+            <table class="table">
+                <thead><tr><th>Category</th><th class="u-text-right">Total</th><th class="u-text-right">Share</th><th class="u-text-right">Payments</th></tr></thead>
+                <tbody>
+                    @foreach (var c in s.ByCategory)
+                    {
+                        <tr>
+                            <td><a asp-action="Index" asp-route-year="@(Model.Year?.ToString() ?? "all")" asp-route-category="@c.Category">@OperatingCostMath.Label(c.Category)</a></td>
+                            <td class="u-text-right">@c.Total.ToString("C")</td>
+                            <td class="u-text-right">@Pct(c.Total)</td>
+                            <td class="u-text-right">@c.Count</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <h2>By month</h2>
+        <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        @foreach (var c in usedCategories)
+                        {
+                            <th class="u-text-right">@OperatingCostMath.Label(c)</th>
+                        }
+                        <th class="u-text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in s.ByMonth)
+                    {
+                        <tr>
+                            <td>@(new DateTime(m.Year, m.Month, 1).ToString("MMM yyyy", CultureInfo.InvariantCulture))</td>
+                            @foreach (var c in usedCategories)
+                            {
+                                <td class="u-text-right">@(m.ByCategory.TryGetValue(c, out var v) ? v.ToString("C") : "")</td>
+                            }
+                            <td class="u-text-right"><strong>@m.Total.ToString("C")</strong></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <h2>By who was paid</h2>
+        <div class="table-wrapper">
+            <table class="table">
+                <thead><tr><th>Paid to</th><th class="u-text-right">Total</th><th class="u-text-right">Share</th><th class="u-text-right">Payments</th></tr></thead>
+                <tbody>
+                    @foreach (var v in s.ByVendor.Take(25))
+                    {
+                        <tr>
+                            <td>@v.Vendor</td>
+                            <td class="u-text-right">@v.Total.ToString("C")</td>
+                            <td class="u-text-right">@Pct(v.Total)</td>
+                            <td class="u-text-right">@v.Count</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <h2>Payments</h2>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date paid</th>
+                    <th>Category</th>
+                    <th>Paid to</th>
+                    <th>What for</th>
+                    <th class="u-text-right">USD</th>
+                    <th>Paid with</th>
+                    <th>How often</th>
+                    <th>Reference / note</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Costs.Count == 0)
+                {
+                    <tr><td colspan="9"><em>No costs entered for this period.</em></td></tr>
+                }
+                @foreach (var c in Model.Costs)
+                {
+                    <tr>
+                        <td>@c.PaidDate.ToString("yyyy-MM-dd")</td>
+                        <td>@OperatingCostMath.Label(c.Category)</td>
+                        <td>@c.Vendor</td>
+                        <td>@c.Description</td>
+                        <td class="u-text-right">@c.UsdAmount.ToString("C")</td>
+                        <td>@c.PaidWith</td>
+                        <td>@(c.Frequency == OperatingCostFrequency.OneTime ? "" : OperatingCostMath.Label(c.Frequency))</td>
+                        <td>@c.Reference @(string.IsNullOrWhiteSpace(c.Note) ? "" : (string.IsNullOrWhiteSpace(c.Reference) ? c.Note : " · " + c.Note))</td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@c.OperatingCostId">Edit</a> |
+                            <a asp-action="Create" asp-route-copy="@c.OperatingCostId">Enter again</a> |
+                            <a asp-action="Delete" asp-route-id="@c.OperatingCostId">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

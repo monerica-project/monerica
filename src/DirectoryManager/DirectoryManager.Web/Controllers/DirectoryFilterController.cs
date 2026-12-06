@@ -555,6 +555,7 @@ public class DirectoryFilterController : Controller
             Liquidity = e.Liquidity,
             RateType = e.RateType,
             SiteJavaScript = e.SiteJavaScript,
+            Cloudflare = e.Cloudflare,
 
             CountryCode = e.CountryCode,
             StreetAddress = e.StreetAddress,
@@ -655,6 +656,7 @@ public class DirectoryFilterController : Controller
                 || (q.Liquidities is { Count: > 0 })
                 || (q.RateTypes is { Count: > 0 })
                 || (q.SiteJavaScripts is { Count: > 0 })
+                || (q.Cloudflares is { Count: > 0 })
                 || q.VerifiedOrders;
 
             if (!any)

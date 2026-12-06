@@ -54,6 +54,8 @@ namespace DirectoryManager.Data.DbContextInfo
 
         public DbSet<SponsorInterestLog> SponsorInterestLogs { get; set; }
 
+        public DbSet<CloudflareCheckLog> CloudflareCheckLogs { get; set; }
+
         public DbSet<ListingPageView> ListingPageViews { get; set; }
         public DbSet<ReviewerKey> ReviewerKeys { get; set; }
         public DbSet<BlockedReviewerKey> BlockedReviewerKeys { get; set; } = null!;
@@ -83,6 +85,7 @@ namespace DirectoryManager.Data.DbContextInfo
         public DbSet<DirectoryEntryReviewRaffleEntry> DirectoryEntryReviewRaffleEntries { get; set; }
         public DbSet<Processor> Processors { get; set; }
         public DbSet<AffiliateCommissionEarned> AffiliateCommissionsEarned { get; set; }
+        public DbSet<OperatingCost> OperatingCosts { get; set; }
         public DbSet<Raffle> Raffles { get; set; }
 
         public DbSet<DirectoryManager.Data.Models.StaticPublishing.StaticPublishQueueItem> StaticPublishQueueItems { get; set; } = null!;
@@ -855,6 +858,12 @@ namespace DirectoryManager.Data.DbContextInfo
                    .WithMany()
                    .HasForeignKey(x => x.DirectoryEntryReviewId)
                    .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<OperatingCost>(oc =>
+            {
+                oc.HasIndex(x => x.PaidDate).HasDatabaseName("IX_OperatingCosts_PaidDate");
+                oc.HasIndex(x => new { x.Category, x.PaidDate }).HasDatabaseName("IX_OperatingCosts_Category_PaidDate");
+            });
 
             builder.Entity<AffiliateCommissionEarned>(ace =>
             {

@@ -1,0 +1,86 @@
+@using DirectoryManager.Data.Enums
+@using DirectoryManager.Utilities.Helpers
+@model DirectoryManager.Web.Models.CloudflareChecksViewModel
+@{
+    PageMeta.Title = "Cloudflare Checks";
+    Layout = "_CenteredLayout";
+    Func<DateTime, string> when = d => d.ToString("yyyy-MM-dd HH:mm") + " UTC";
+    string Label(CloudflareUsage v) => v == CloudflareUsage.Unknown ? "—" : EnumHelper.GetDescription(v);
+    string Url(string show, int page) => "?show=" + show + (page > 1 ? "&page=" + page : "");
+}
+
+@section PageContent {
+    <h1>@PageMeta.Title</h1>
+    @await Html.PartialAsync("_AdminMenu")
+
+    <p>
+        Every listing with a normal web address is looked up once a week. A site counts as using Cloudflare
+        when its address points to Cloudflare's network. Nothing is requested from the site itself.
+    </p>
+
+    <ul>
+        <li><b>@Model.UsesCloudflare</b> listings use Cloudflare (<a href="~/filter?Cloudflares=Yes">view</a>)</li>
+        <li><b>@Model.NoCloudflare</b> do not (<a href="~/filter?Cloudflares=No">view</a>)</li>
+        <li><b>@Model.NotChecked</b> not checked (onion-only or I2P-only listings, or added since the last run)</li>
+        <li>Last run: @(Model.LastRunUtc.HasValue ? when(Model.LastRunUtc.Value) : "never")</li>
+    </ul>
+
+    <p>
+        Show:
+        @if (Model.Show == "changes") { <b>Switches</b> } else { <a href="@Url("changes", 1)">Switches</a> }
+        |
+        @if (Model.Show == "failed") { <b>Failed lookups</b> } else { <a href="@Url("failed", 1)">Failed lookups</a> }
+        |
+        @if (Model.Show == "all") { <b>Every check</b> } else { <a href="@Url("all", 1)">Every check</a> }
+    </p>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <p><i>@(Model.Show == "changes" ? "No listing has switched Cloudflare on or off yet." : "Nothing to show.")</i></p>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table class="table table-striped table-sm">
+                <thead><tr><th>When</th><th>Listing</th><th>Host</th><th>Before</th><th>Found</th><th>Detail</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Rows)
+                    {
+                        <tr>
+                            <td>@when(r.CheckedUtc)</td>
+                            <td>
+                                @if (r.ProfilePath != null)
+                                {
+                                    <a href="@r.ProfilePath">@r.Name</a>
+                                }
+                                else
+                                {
+                                    @r.Name
+                                }
+                            </td>
+                            <td>@r.Host</td>
+                            <td>@Label(r.Previous)</td>
+                            <td>@(r.Result == CloudflareUsage.Unknown ? "lookup failed" : Label(r.Result))@(r.Changed && r.Previous != CloudflareUsage.Unknown ? " (switched)" : "")</td>
+                            <td>@r.Evidence</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Pages > 1)
+        {
+            <p>
+                @if (Model.Page > 1)
+                {
+                    <a href="@Url(Model.Show, Model.Page - 1)">&larr; Newer</a> <text>|</text>
+                }
+                Page <b>@Model.Page</b> of @Model.Pages (@Model.Total rows)
+                @if (Model.Page < Model.Pages)
+                {
+                    <text>|</text> <a href="@Url(Model.Show, Model.Page + 1)">Older &rarr;</a>
+                }
+            </p>
+        }
+    }
+}

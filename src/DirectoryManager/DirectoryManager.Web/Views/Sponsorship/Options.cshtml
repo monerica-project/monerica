@@ -74,7 +74,7 @@
 
     <hr />
     @await Html.PartialAsync("_BackToHome")
-    @if (Model.CanSponsorVideo && videoSponsorshipOn)
+    @if (videoSponsorshipOn)
     {
         <p class="u-note-sm"><a href="#video-sponsorship">&#9654; Also available: video sponsorship &darr;</a></p>
     }
@@ -467,7 +467,7 @@
 
     </div>
 
-    @if (Model.CanSponsorVideo && videoSponsorshipOn)
+    @if (videoSponsorshipOn)
     {
         <hr class="u-m-18px-0" />
         <h2 id="video-sponsorship">Or sponsor a video</h2>
@@ -477,10 +477,32 @@
                 as a 1-minute segment in an upcoming video or a dedicated video. Paid in Monero.
             </p>
             @await Html.PartialAsync("_VideoSponsorIncludes")
-            <p>
-                <a class="btn btn-primary btn-cta" href="@Url.Action("Type", "VideoSponsorship", new { directoryEntryId = Model.DirectoryEntryId })">Sponsor a video for this listing &rarr;</a>
-                <a class="u-ml-8px u-ws-nowrap" href="@Url.Action("Examples", "VideoSponsorship")">See examples &rarr;</a>
-            </p>
+            @if (Model.CanSponsorVideo)
+            {
+                <p>
+                    <a class="btn btn-primary btn-cta" href="@Url.Action("Type", "VideoSponsorship", new { directoryEntryId = Model.DirectoryEntryId })">Sponsor a video for this listing &rarr;</a>
+                    <a class="u-ml-8px u-ws-nowrap" href="@Url.Action("Examples", "VideoSponsorship")">See examples &rarr;</a>
+                </p>
+            }
+            else
+            {
+                <p>
+                    <button type="button" class="btn btn-primary btn-cta" disabled="disabled" aria-describedby="video-sponsorship-why">Sponsor a video for this listing &rarr;</button>
+                    <a class="u-ml-8px u-ws-nowrap" href="@Url.Action("Examples", "VideoSponsorship")">See examples &rarr;</a>
+                </p>
+                <div class="alert alert-warning u-mt-14px-rounded-10px" id="video-sponsorship-why">
+                    <div class="u-mb-6px"><strong>Video sponsorship is not open to this listing yet.</strong></div>
+                    @if (Model.VideoIneligibilityReasons.Any())
+                    {
+                        <ul class="u-m-0-pl-18px">
+                            @foreach (var reason in Model.VideoIneligibilityReasons)
+                            {
+                                <li>@reason</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            }
         </div>
     }
 

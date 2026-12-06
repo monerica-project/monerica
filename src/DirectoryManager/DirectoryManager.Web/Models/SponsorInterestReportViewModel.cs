@@ -22,5 +22,15 @@ namespace DirectoryManager.Web.Models
         public List<SponsorInterestListingRow> Listings { get; set; } = new ();
 
         public List<SponsorInterestEvent> Recent { get; set; } = new ();
+
+        /// <summary>Paging of the "By listing" table (1-based).</summary>
+        public int ListingPage { get; set; } = 1;
+
+        public int ListingPages { get; set; } = 1;
+
+        /// <summary>Paging of the "Latest activity" table (1-based).</summary>
+        public int ActivityPage { get; set; } = 1;
+
+        public int ActivityPages { get; set; } = 1;
     }
 }

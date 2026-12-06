@@ -416,6 +416,13 @@
             </ul>
         </div>
         <div class="rev-box">
+            <h4>Money out</h4>
+            <ul>
+                <li><a href="~/admin/operating-costs">Operating costs</a> (hosting, advertising, domains ...)</li>
+                <li><a href="~/admin/operating-costs/new">Add a cost</a></li>
+            </ul>
+        </div>
+        <div class="rev-box">
             <h4>Follow up now</h4>
             <ul>
                 <li><a href="~/admin/revenue-opportunities/abandoned">Abandoned checkouts</a> @Html.Raw(rev != null ? "(" + Count(rev.AbandonedLast30Days) + " in 30 days)" : "")</li>
@@ -428,6 +435,7 @@
             <ul>
                 <li><a href="~/admin/sponsor-interest">Sponsor interest</a> @Html.Raw(rev != null ? "(" + Count(rev.InterestLast7Days) + " listings this week)" : "")</li>
                 <li><a href="~/sponsorship/waitlist">Waitlists</a></li>
+                <li><a href="~/admin/cloudflare-checks">Cloudflare checks</a></li>
                 <li><a href="~/sponsorship/pricing">Sponsor pricing</a></li>
             </ul>
         </div>

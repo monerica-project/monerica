@@ -36,6 +36,9 @@
     var selectedJs = Model.Query.SiteJavaScripts is { Count: > 0 }
         ? new HashSet<SiteJavaScript>(Model.Query.SiteJavaScripts.Select(v => v.Normalize()))
         : new HashSet<SiteJavaScript>(SiteJavaScriptExtensions.Filterable);
+    var selectedCloudflare = Model.Query.Cloudflares is { Count: > 0 }
+        ? new HashSet<CloudflareUsage>(Model.Query.Cloudflares)
+        : new HashSet<CloudflareUsage>();
     var selectedRates = Model.Query.RateTypes is { Count: > 0 }
         ? new HashSet<RateType>(Model.Query.RateTypes)
         : new HashSet<RateType>();
@@ -166,7 +169,8 @@
 
             if (string.Equals(kv.Key, "Liquidities", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(kv.Key, "RateTypes", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(kv.Key, "SiteJavaScripts", StringComparison.OrdinalIgnoreCase))
+                || string.Equals(kv.Key, "SiteJavaScripts", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(kv.Key, "Cloudflares", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -219,6 +223,14 @@
                 foreach (var js in Model.Query.SiteJavaScripts)
                 {
                     built = QueryHelpers.AddQueryString(built, "SiteJavaScripts", js.ToString());
+                }
+            }
+
+            if (Model.Query.Cloudflares != null && Model.Query.Cloudflares.Count > 0)
+            {
+                foreach (var cf in Model.Query.Cloudflares)
+                {
+                    built = QueryHelpers.AddQueryString(built, "Cloudflares", cf.ToString());
                 }
             }
 
@@ -421,6 +433,21 @@
                             <label class="ui-check has-tip" title="@DirectoryManager.Web.Helpers.FilterOptionTooltips.For(js)">
                                 <input type="checkbox" name="SiteJavaScripts" value="@js" checked="@(selectedJs.Contains(js) ? "checked" : null)" />
                                 <span>@EnumHelper.GetDescription(js)</span>
+                            </label>
+                        }
+                    </div>
+                </details>
+
+                <!-- Cloudflare (checked automatically every week; applies to every listing with a normal web address) -->
+                <details class="filter-more" open="@(selectedCloudflare.Count > 0 ? "open" : null)">
+                    <summary class="ui-legend filter-more-summary">Cloudflare</summary>
+                    <div class="u-fs-085em u-op-08">Tick to show only these. <a href="~/faq#cloudflare">What is this?</a></div>
+                    <div class="ui-checks ui-checks-stack">
+                        @foreach (var cf in CloudflareUsageExtensions.Filterable)
+                        {
+                            <label class="ui-check has-tip" title="@cf.Explanation()">
+                                <input type="checkbox" name="Cloudflares" value="@cf" checked="@(selectedCloudflare.Contains(cf) ? "checked" : null)" />
+                                <span>@(cf == CloudflareUsage.Yes ? "Uses Cloudflare" : "Does not use Cloudflare")</span>
                             </label>
                         }
                     </div>
