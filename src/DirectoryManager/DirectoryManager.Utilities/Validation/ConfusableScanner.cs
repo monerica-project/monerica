@@ -131,7 +131,7 @@ namespace DirectoryManager.Utilities.Validation
 
         // Focused confusable -> ASCII map (Cyrillic & Greek look-alikes of Latin letters,
         // plus a few common digit/symbol confusables). Keyed by code point.
-        private static readonly Dictionary<int, string> ConfusableMap = new ()
+        private static readonly Dictionary<int, string> ConfusableMap = new()
         {
             // Cyrillic lowercase that look like Latin
             { 0x0430, "a" }, // а

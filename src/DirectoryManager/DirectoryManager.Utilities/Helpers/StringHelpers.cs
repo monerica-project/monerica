@@ -104,7 +104,7 @@ namespace DirectoryManager.Utilities.Helpers
 
         // name(.name)*.tld — labels of letters/digits/hyphens, a 2–24 letter TLD, not part of an
         // email address (no '@' / word char right before it) and not followed by more word chars.
-        private static readonly Regex BareDomainRegex = new (
+        private static readonly Regex BareDomainRegex = new(
             @"(?<![\w@.-])[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z][a-z0-9]{1,23}(?![\w-])",
             RegexOptions.Compiled | RegexOptions.CultureInvariant,
             TimeSpan.FromSeconds(2)); // generous: on a busy machine the first match alone can take over 250 ms
@@ -112,24 +112,24 @@ namespace DirectoryManager.Utilities.Helpers
         // =========================
         // Regexes
         // =========================
-        private static readonly Regex UrlRegex = new (
+        private static readonly Regex UrlRegex = new(
             @"(?:(?:https?://)|(?:www\.))[\w\-\.]+(?:\.[a-z]{2,})(?:[^\s<>]*)?",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(100));
 
-        private static readonly Regex EmailRegex = new (
+        private static readonly Regex EmailRegex = new(
             @"(?<![\w.%+-])([A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,})(?![\w.+-])",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(100));
 
         // Combined URL or standard email matcher.
-        private static readonly Regex UrlOrEmailRegex = new (
+        private static readonly Regex UrlOrEmailRegex = new(
             @"(?<url>(?:(?:https?://)|(?:www\.))[\w\-\.]+(?:\.[a-z]{2,})(?:[^\s<>]*)?)|(?<email>(?<![\w.%+-])([A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,})(?![\w.+-]))",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(100));
 
         // Matches obfuscated emails: user [at] domain.com / user(at)domain.com / user AT domain.com
-        private static readonly Regex ObfuscatedEmailRegex = new (
+        private static readonly Regex ObfuscatedEmailRegex = new(
             @"(?<![\w.%+-])([A-Z0-9._%+\-]+)\s*(?:\[at\]|\(at\)|(?<!\w)at(?!\w))\s*([A-Z0-9.\-]+\.[A-Z]{2,})(?![\w.+-])",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(100));
@@ -453,7 +453,7 @@ namespace DirectoryManager.Utilities.Helpers
 
         // Platform keyword → profile-URL template ({0} = handle without a leading @).
         // Only platforms whose bare handle maps cleanly to a public profile URL.
-        private static readonly Dictionary<string, (string Template, string Name)> HandlePlatforms = new (StringComparer.OrdinalIgnoreCase)
+        private static readonly Dictionary<string, (string Template, string Name)> HandlePlatforms = new(StringComparer.OrdinalIgnoreCase)
         {
             ["x"] = ("https://x.com/{0}", "X"),
             ["twitter"] = ("https://x.com/{0}", "X"),
@@ -473,7 +473,7 @@ namespace DirectoryManager.Utilities.Helpers
         // Platforms we recognise by name but whose bare handle can't be turned into a URL
         // (they need a full invite/link). Their presence blocks the default-platform guess
         // so we never mislink, e.g., "@user on Session" must NOT become an X link.
-        private static readonly HashSet<string> NonLinkablePlatforms = new (StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> NonLinkablePlatforms = new(StringComparer.OrdinalIgnoreCase)
         {
             "signal", "session", "simplex", "matrix", "nostr", "mastodon", "discord",
             "xmpp", "jabber", "threema", "briar", "wire", "wickr", "element",
@@ -481,7 +481,7 @@ namespace DirectoryManager.Utilities.Helpers
 
         // Master matcher for a contact line: scheme URL | email | scheme-less URL | npub |
         // mastodon (@user@instance) | bare @handle. Order matters (mastodon before handle).
-        private static readonly Regex ContactTokenRegex = new (
+        private static readonly Regex ContactTokenRegex = new(
             @"(?<url>(?:https?://|www\.)[^\s<>]+)" +
             @"|(?<email>(?<![\w.+-])[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}(?![\w.+-]))" +
             @"|(?<bareurl>(?<![\w@/])[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+/[^\s<>]+)" +
@@ -493,12 +493,12 @@ namespace DirectoryManager.Utilities.Helpers
 
         // An explicitly-named platform: "… on <word>" or a leading "<word>: @handle" /
         // "<word> - @handle". A lone bare word (e.g. "CoinrunnerHQ") is NOT a platform name.
-        private static readonly Regex OnPlatformRegex = new (
+        private static readonly Regex OnPlatformRegex = new(
             @"\bon\s+([A-Za-z][A-Za-z0-9]{1,20})\b",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(100));
 
-        private static readonly Regex LeadingPlatformRegex = new (
+        private static readonly Regex LeadingPlatformRegex = new(
             @"^\s*([A-Za-z][A-Za-z0-9]{1,20})\s*[:\-]\s*@",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(100));

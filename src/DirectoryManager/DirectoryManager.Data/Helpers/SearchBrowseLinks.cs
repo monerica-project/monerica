@@ -18,9 +18,9 @@ namespace DirectoryManager.Data.Helpers
         /// </summary>
         private static readonly Dictionary<string, BrowseTarget> Shortcuts = BuildShortcuts();
 
-        private static readonly Regex Parenthetical = new (@"\([^)]*\)", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex Parenthetical = new(@"\([^)]*\)", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-        private static readonly Regex WordSplit = new (@"[^\p{L}\p{N}]+", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex WordSplit = new(@"[^\p{L}\p{N}]+", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         public enum TargetKind
         {

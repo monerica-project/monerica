@@ -43,8 +43,26 @@ namespace DirectoryManager.Web.Controllers
             VerificationRequestStatus status = VerificationRequestStatus.Pending,
             int page = 1,
             int pageSize = 50,
+            int? directoryEntryId = null,
             CancellationToken ct = default)
         {
+            if (directoryEntryId is int entryId)
+            {
+                // One listing, every status: linked from the admin listing edit page.
+                var forListing = await this.requests.ListByDirectoryEntryAsync(entryId, ct);
+                var listing = await this.entryRepo.GetByIdAsync(entryId);
+                return this.View(new VerificationRequestQueueViewModel
+                {
+                    Status = status,
+                    Items = forListing,
+                    Total = forListing.Count,
+                    Page = 1,
+                    PageSize = Math.Max(1, forListing.Count),
+                    DirectoryEntryId = entryId,
+                    ListingName = listing?.Name,
+                });
+            }
+
             var items = await this.requests.ListByStatusAsync(status, page, pageSize, ct);
             var total = await this.requests.CountByStatusAsync(status, ct);
 

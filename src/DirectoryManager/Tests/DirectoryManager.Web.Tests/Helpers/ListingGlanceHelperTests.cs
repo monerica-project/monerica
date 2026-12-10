@@ -20,10 +20,10 @@ namespace DirectoryManager.Web.Tests.Helpers
         public void OperatingSince_ShowsStartAndAge()
         {
             var now = new DateTime(2026, 11, 2, 0, 0, 0, DateTimeKind.Utc);
-            Assert.Equal("Aug 2025 (1 yr)", ListingGlanceHelper.OperatingSince(new DateOnly(2025, 8, 21), now));
-            Assert.Equal("Sep 2022 (4 yrs)", ListingGlanceHelper.OperatingSince(new DateOnly(2022, 9, 1), now));
-            Assert.Equal("Mar 2026 (7 mo)", ListingGlanceHelper.OperatingSince(new DateOnly(2026, 3, 10), now));
-            Assert.Equal("Oct 2026 (new)", ListingGlanceHelper.OperatingSince(new DateOnly(2026, 10, 20), now));
+            Assert.Equal("2025-08 (1 yr)", ListingGlanceHelper.OperatingSince(new DateOnly(2025, 8, 21), now));
+            Assert.Equal("2022-09 (4 yrs)", ListingGlanceHelper.OperatingSince(new DateOnly(2022, 9, 1), now));
+            Assert.Equal("2026-03 (7 mo)", ListingGlanceHelper.OperatingSince(new DateOnly(2026, 3, 10), now));
+            Assert.Equal("2026-10 (new)", ListingGlanceHelper.OperatingSince(new DateOnly(2026, 10, 20), now));
             Assert.Null(ListingGlanceHelper.OperatingSince(null, now));
             Assert.Null(ListingGlanceHelper.OperatingSince(new DateOnly(2027, 1, 1), now));
         }

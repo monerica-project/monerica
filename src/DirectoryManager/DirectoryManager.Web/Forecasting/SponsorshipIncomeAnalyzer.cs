@@ -56,17 +56,17 @@ namespace DirectoryManager.Web.Forecasting
             // Forward recurring run-rate (current live sponsorships only)
             public decimal ActiveMonthlyRunRate { get; set; }
             public int ActiveSponsorshipCount { get; set; }
-            public List<ActiveSponsorItem> ActiveSponsors { get; set; } = new ();
+            public List<ActiveSponsorItem> ActiveSponsors { get; set; } = new();
 
             // Cut-short (one-off, excluded from the trend)
             public int CutShortCount { get; set; }
             public decimal CutShortCollectedTotal { get; set; }
             public decimal CutShortUnearnedTotal { get; set; }
-            public List<CutShortItem> CutShortItems { get; set; } = new ();
+            public List<CutShortItem> CutShortItems { get; set; } = new();
 
             // Unearned cut-short amount, keyed by the month the invoice was booked (first-of-month, UTC),
             // so the caller can subtract it from that month's gross before fitting the trend.
-            public Dictionary<DateTime, decimal> UnearnedByMonth { get; set; } = new ();
+            public Dictionary<DateTime, decimal> UnearnedByMonth { get; set; } = new();
 
             // Pricing drift
             public decimal AvgPriceRecent { get; set; }

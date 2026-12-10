@@ -763,7 +763,7 @@ namespace DirectoryManager.Web.Controllers
                 .Take(50)
                 .ToList();
 
-        private static VideoSponsorOfferRow ToOfferRow(VideoSponsorOffer offer, decimal discountPercent) => new ()
+        private static VideoSponsorOfferRow ToOfferRow(VideoSponsorOffer offer, decimal discountPercent) => new()
         {
             VideoSponsorOfferId = offer.VideoSponsorOfferId,
             Name = offer.Name,

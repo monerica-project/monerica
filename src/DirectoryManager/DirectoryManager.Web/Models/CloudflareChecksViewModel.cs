@@ -21,6 +21,6 @@ namespace DirectoryManager.Web.Models
 
         public int Total { get; set; }
 
-        public List<CloudflareCheckRow> Rows { get; set; } = new ();
+        public List<CloudflareCheckRow> Rows { get; set; } = new();
     }
 }

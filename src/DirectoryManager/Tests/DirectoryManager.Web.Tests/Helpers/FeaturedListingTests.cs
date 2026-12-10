@@ -101,7 +101,7 @@ namespace DirectoryManager.Web.Tests.Helpers
             Assert.DoesNotContain($"href=\"{Affiliate}\"", html);
         }
 
-        private static DirectoryEntryViewModel Model(string? linkA, string? link2) => new ()
+        private static DirectoryEntryViewModel Model(string? linkA, string? link2) => new()
         {
             DirectoryEntryId = 1,
             DirectoryEntryKey = "example",

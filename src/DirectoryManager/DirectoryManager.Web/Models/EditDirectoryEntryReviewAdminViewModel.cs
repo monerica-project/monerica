@@ -73,9 +73,9 @@ namespace DirectoryManager.Web.Models
         [Display(Name = "Rejection Reason")]
         public string? RejectionReason { get; set; }
 
-        public List<int> SelectedTagIds { get; set; } = new ();
+        public List<int> SelectedTagIds { get; set; } = new();
 
-        public List<TagOption> AllTags { get; set; } = new ();
+        public List<TagOption> AllTags { get; set; } = new();
 
         public class TagOption
         {

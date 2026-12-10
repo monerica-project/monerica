@@ -69,9 +69,8 @@ namespace DirectoryManager.Web.Helpers
                 return (DirectoryStatus.Removed, reason);
             }
 
-            return currentNote.Contains(reason, StringComparison.OrdinalIgnoreCase)
-                ? (DirectoryStatus.Removed, currentNote)
-                : (DirectoryStatus.Removed, $"{currentNote} | {reason}");
+            // Stays within the note's character limit (the reason is kept whole).
+            return (DirectoryStatus.Removed, DirectoryManager.Data.Helpers.ListingText.AppendToNote(currentNote, reason));
         }
 
         /// <summary>Sorts a submission into what the SiteChecker found, from its notes alone.</summary>

@@ -171,7 +171,7 @@ namespace DirectoryManager.Data.Tests.Helpers
         [Fact]
         public void Equals_CoversEveryRestrictionField()
         {
-            DirectoryEntry Make() => new () { DirectoryEntryId = 1, Name = "A", DirectoryEntryKey = "a", Link = "https://a.com" };
+            DirectoryEntry Make() => new() { DirectoryEntryId = 1, Name = "A", DirectoryEntryKey = "a", Link = "https://a.com" };
 
             Assert.True(Make().Equals(Make()));
 

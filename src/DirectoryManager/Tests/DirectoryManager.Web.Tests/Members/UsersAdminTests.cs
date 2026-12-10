@@ -24,9 +24,9 @@ namespace DirectoryManager.Web.Tests.Members
     /// </summary>
     public class UsersAdminTests
     {
-        private static readonly Lazy<MemberPgpTestKeys.TestKey> KeyA = new (() => MemberPgpTestKeys.Generate("A <a@example.com>"));
-        private static readonly Lazy<MemberPgpTestKeys.TestKey> KeyB = new (() => MemberPgpTestKeys.Generate("B <b@example.com>"));
-        private static readonly Lazy<MemberPgpTestKeys.TestKey> ModKey = new (() => MemberPgpTestKeys.Generate("Mod <mod@example.com>"));
+        private static readonly Lazy<MemberPgpTestKeys.TestKey> KeyA = new(() => MemberPgpTestKeys.Generate("A <a@example.com>"));
+        private static readonly Lazy<MemberPgpTestKeys.TestKey> KeyB = new(() => MemberPgpTestKeys.Generate("B <b@example.com>"));
+        private static readonly Lazy<MemberPgpTestKeys.TestKey> ModKey = new(() => MemberPgpTestKeys.Generate("Mod <mod@example.com>"));
 
         private static int nextFp = 1;
 
@@ -651,12 +651,12 @@ namespace DirectoryManager.Web.Tests.Members
         // ------------------------------------------------------------------ helpers
 
         private static UsersAdminService Service(IdentityHarness h, string? moderatorKey = null) =>
-            new (h.Db, new MemberPgpTestKeys.SiteConfig(moderatorKey), h.Services.GetRequiredService<IMemoryCache>());
+            new(h.Db, new MemberPgpTestKeys.SiteConfig(moderatorKey), h.Services.GetRequiredService<IMemoryCache>());
 
         private static MemberPgpKeyService KeyService(IdentityHarness h) =>
-            new (h.Db, h.Members, new PgpService(), new MemberPgpTestKeys.SiteConfig(null), h.Services.GetRequiredService<IMemoryCache>());
+            new(h.Db, h.Members, new PgpService(), new MemberPgpTestKeys.SiteConfig(null), h.Services.GetRequiredService<IMemoryCache>());
 
-        private static MemberReviewInputModel Input() => new ()
+        private static MemberReviewInputModel Input() => new()
         {
             Rating = 4,
             Body = ReviewTestData.GoodBody + " " + Guid.NewGuid().ToString("N"),
@@ -679,7 +679,7 @@ namespace DirectoryManager.Web.Tests.Members
             return u;
         }
 
-        private static DirectoryEntryReview PgpReview(DirectoryEntry entry, string fp, ReviewModerationStatus status, DateTime created) => new ()
+        private static DirectoryEntryReview PgpReview(DirectoryEntry entry, string fp, ReviewModerationStatus status, DateTime created) => new()
         {
             DirectoryEntryId = entry.DirectoryEntryId,
             AuthorFingerprint = fp,
@@ -689,7 +689,7 @@ namespace DirectoryManager.Web.Tests.Members
             CreateDate = created,
         };
 
-        private static DirectoryEntryReviewComment PgpReply(DirectoryEntryReview review, string fp, ReviewModerationStatus status, DateTime created) => new ()
+        private static DirectoryEntryReviewComment PgpReply(DirectoryEntryReview review, string fp, ReviewModerationStatus status, DateTime created) => new()
         {
             DirectoryEntryReviewId = review.DirectoryEntryReviewId,
             AuthorFingerprint = fp,

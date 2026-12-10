@@ -15,7 +15,7 @@ namespace DirectoryManager.Web.Helpers
     {
         private const int MaxKeyLength = 300;
         private const int MaxImageBytes = 2_000_000;
-        private static readonly MemoryCache Cache = new (new MemoryCacheOptions { SizeLimit = 400 });
+        private static readonly MemoryCache Cache = new(new MemoryCacheOptions { SizeLimit = 400 });
 
         /// <summary>How long one drawn image is reused.</summary>
         public int Seconds { get; set; } = 300;

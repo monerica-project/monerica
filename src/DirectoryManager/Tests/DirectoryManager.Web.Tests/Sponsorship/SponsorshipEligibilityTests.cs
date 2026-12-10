@@ -10,7 +10,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
     /// </summary>
     public class SponsorshipEligibilityTests
     {
-        private static readonly DateTime Now = new (2026, 10, 2, 0, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime Now = new(2026, 10, 2, 0, 0, 0, DateTimeKind.Utc);
         private const int MinDays = 180;
 
         [Fact] // HAPPY: verified + old enough → eligible, no reasons.

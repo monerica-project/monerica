@@ -77,7 +77,7 @@ namespace DirectoryManager.Web.Tests.Helpers
         private static List<DirectoryEntry> Entries(params int[] ids) =>
             ids.Select(id => new DirectoryEntry { DirectoryEntryId = id, Name = $"L{id}", DirectoryEntryKey = $"l{id}", SubCategoryId = 10 }).ToList();
 
-        private static SponsoredListing Sponsor(int entryId, SponsorshipType type, int? subCategoryId = null) => new ()
+        private static SponsoredListing Sponsor(int entryId, SponsorshipType type, int? subCategoryId = null) => new()
         {
             DirectoryEntryId = entryId,
             SponsorshipType = type,

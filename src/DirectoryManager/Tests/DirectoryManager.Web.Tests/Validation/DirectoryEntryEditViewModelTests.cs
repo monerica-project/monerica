@@ -15,7 +15,7 @@ namespace DirectoryManager.Web.Tests.Validation
         private static List<ValidationResult> Validate(DirectoryEntryEditViewModel m) =>
             m.Validate(new ValidationContext(m)).ToList();
 
-        private static DirectoryEntryEditViewModel Clean() => new ()
+        private static DirectoryEntryEditViewModel Clean() => new()
         {
             DirectoryEntryId = 1,
             DirectoryStatus = DirectoryStatus.Verified,

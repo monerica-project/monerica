@@ -268,9 +268,9 @@ namespace DirectoryManager.Web.Tests.Security
                 this.entries = new DirectoryEntryRepository(this.db, new DirectoryEntriesAuditRepository(this.db));
             }
 
-            public MemoryCache Cache { get; } = new (new MemoryCacheOptions());
+            public MemoryCache Cache { get; } = new(new MemoryCacheOptions());
 
-            public FakeCaptcha Captcha { get; } = new ();
+            public FakeCaptcha Captcha { get; } = new();
 
             public IDataProtectionProvider DataProtection { get; } = new EphemeralDataProtectionProvider();
 
@@ -320,7 +320,7 @@ namespace DirectoryManager.Web.Tests.Security
 
         private sealed class TestSession : ISession
         {
-            private readonly Dictionary<string, byte[]> store = new ();
+            private readonly Dictionary<string, byte[]> store = new();
 
             public bool IsAvailable => true;
 

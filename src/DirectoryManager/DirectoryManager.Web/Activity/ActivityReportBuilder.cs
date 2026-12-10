@@ -21,7 +21,7 @@ namespace DirectoryManager.Web.Activity
         };
 
         // Distinct, bright colors that read well on the dark chart background.
-        private static readonly Dictionary<SiteActivityType, string> Colors = new ()
+        private static readonly Dictionary<SiteActivityType, string> Colors = new()
         {
             [SiteActivityType.NewListing] = "#39ff7a",          // green
             [SiteActivityType.ListingEdit] = "#22d3ff",         // cyan

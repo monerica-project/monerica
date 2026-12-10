@@ -67,8 +67,8 @@ namespace DirectoryManager.Web.Charting
                 var start = buckets[i].Start;
                 var top = granularity == ActivityGranularity.Week
                     ? start.ToString(StringConstants.MonthDayFormat, CultureInfo.InvariantCulture)
-                    : start.ToString(StringConstants.MonthAbbrFormat, CultureInfo.InvariantCulture);
-                ticks.Add(new Tick(i, top + "\n" + start.ToString(StringConstants.YearFormat, CultureInfo.InvariantCulture)));
+                    : start.ToString(StringConstants.MonthYearFormat, CultureInfo.InvariantCulture);
+                ticks.Add(new Tick(i, granularity == ActivityGranularity.Week ? top + "\n" + start.ToString(StringConstants.YearFormat, CultureInfo.InvariantCulture) : top));
             }
 
             plt.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks.ToArray());

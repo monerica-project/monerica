@@ -85,7 +85,7 @@ namespace DirectoryManager.Data.Helpers
 
                 if (match && rest > 0)
                 {
-                    int mask = 0xFF << (8 - rest) & 0xFF;
+                    int mask = (0xFF << (8 - rest)) & 0xFF;
                     match = (prefix[whole] & mask) == (bytes[whole] & mask);
                 }
 

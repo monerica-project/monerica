@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206043513_AddCloudflareCheck";
+    public override string LastMigrationId => "20261207004520_AddWalletTransactionPrices";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3924,6 +3924,81 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("VideoSponsorOrderId");
 
                 b.ToTable("VideoSponsorOrderItems");
+            });
+
+        modelBuilder.Entity("DirectoryManager.Data.Models.WalletTransaction", b =>
+            {
+                var walletTransactionId = b.Property<int>("WalletTransactionId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(walletTransactionId);
+
+                b.Property<decimal?>("AmountUsd")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal>("AmountXmr")
+                    .HasColumnType("decimal(24,12)");
+
+                b.Property<long>("BlockHeight")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<int>("Direction")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("ExcludedFromRevenue")
+                    .HasColumnType("boolean");
+
+                b.Property<decimal?>("FeeXmr")
+                    .HasColumnType("decimal(24,12)");
+
+                b.Property<string>("ImportFileName")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTime>("ImportedUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Label")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<DateTime>("OccurredUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("PaymentId")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("PriceSource")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<int>("SubaddrAccount")
+                    .HasColumnType("integer");
+
+                b.Property<string>("TxId")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<decimal?>("XmrUsdPrice")
+                    .HasColumnType("decimal(18,4)");
+
+                b.HasKey("WalletTransactionId");
+
+                b.HasIndex("OccurredUtc")
+                    .HasDatabaseName("IX_WalletTransactions_OccurredUtc");
+
+                b.HasIndex("TxId", "Direction", "SubaddrAccount")
+                    .IsUnique()
+                    .HasDatabaseName("IX_WalletTransactions_TxId_Direction_Account");
+
+                b.ToTable("WalletTransactions");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>

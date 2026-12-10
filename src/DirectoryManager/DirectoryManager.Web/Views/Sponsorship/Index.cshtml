@@ -270,7 +270,7 @@
                     @foreach (var item in Model.RecentPaid.Items)
                     {
                         var isMain = item.SponsorshipTypeEnum == SponsorshipType.MainSponsor;
-                        <tr class="@(isMain ? "sponsor-row-main" : "")">
+                        <tr class="@(isMain ? "backer-row-main" : "")">
                             <td>@item.PaidUtc.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat)</td>
                             <td>
                                 @if (!string.IsNullOrWhiteSpace(item.ListingUrl))

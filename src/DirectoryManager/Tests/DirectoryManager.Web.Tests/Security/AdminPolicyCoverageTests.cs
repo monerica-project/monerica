@@ -21,7 +21,7 @@ namespace DirectoryManager.Web.Tests.Security
     {
         // The ONLY actions a member account may reach. Adding to this list is a security decision:
         // it must never contain admin, moderation or listing-owner actions.
-        private static readonly HashSet<string> MemberAllowList = new (StringComparer.Ordinal)
+        private static readonly HashSet<string> MemberAllowList = new(StringComparer.Ordinal)
         {
             "MemberAccount.SignOutPost",
             "MemberAccount.Account",

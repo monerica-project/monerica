@@ -67,10 +67,10 @@ namespace DirectoryManager.DisplayFormatting.Models
                 this.OtherRestrictions,
                 DirectoryManager.Data.Helpers.ListingRestrictions.HasOnionLink(this.Link, this.Link2, this.Link3));
 
-        public List<DirectoryManager.Data.Models.GuaranteeItem> Guarantees { get; set; } = new ();
+        public List<DirectoryManager.Data.Models.GuaranteeItem> Guarantees { get; set; } = new();
 
         /// <summary>The listing's contact methods, in display order.</summary>
-        public List<DirectoryManager.Data.Models.ContactItem> Contacts { get; set; } = new ();
+        public List<DirectoryManager.Data.Models.ContactItem> Contacts { get; set; } = new();
 
         public DirectoryBadge DirectoryBadge { get; set; } = DirectoryBadge.Unknown;
 
@@ -191,6 +191,6 @@ namespace DirectoryManager.DisplayFormatting.Models
         /// <summary>Approved reviews tagged "Valid Order" (order checked by hand). 0 = none.</summary>
         public int VerifiedOrderCount { get; set; }
 
-        public List<string> AdditionalLinks { get; set; } = new ();
+        public List<string> AdditionalLinks { get; set; } = new();
     }
 }

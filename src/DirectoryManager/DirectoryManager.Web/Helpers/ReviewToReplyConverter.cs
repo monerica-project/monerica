@@ -53,7 +53,7 @@ namespace DirectoryManager.Web.Helpers
             return body.Length == 0 || body.StartsWith(title, StringComparison.OrdinalIgnoreCase) ? (body.Length == 0 ? title : body) : $"{title}\n\n{body}";
         }
 
-        public static DirectoryEntryReviewComment Build(DirectoryEntryReview source, int targetReviewId, string adminUserId) => new ()
+        public static DirectoryEntryReviewComment Build(DirectoryEntryReview source, int targetReviewId, string adminUserId) => new()
         {
             DirectoryEntryReviewId = targetReviewId,
             ParentCommentId = null,

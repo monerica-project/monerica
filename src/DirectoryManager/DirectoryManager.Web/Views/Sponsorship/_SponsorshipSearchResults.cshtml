@@ -23,7 +23,7 @@
         if (!string.IsNullOrWhiteSpace(r.Subcategory)) { meta += $" » {r.Subcategory}"; }
         meta += $" · listed {r.AgeDays} days";
 
-        <div class="result-row sponsor-search-row u-flex-flexwrap-wrap-items-center-gap-8px-16px-p-12px-0">
+        <div class="result-row backer-search-row u-flex-flexwrap-wrap-items-center-gap-8px-16px-p-12px-0">
             <div class="u-flex-1-1-240px-minw-0">
                 <div class="u-fs-105em-fw-600">
                     @* Name links to the listing's profile on this directory, not its own website. *@
@@ -53,7 +53,7 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="directoryEntryId" value="@r.DirectoryEntryId" />
                 @* Orange action button that names the listing, so it's clearly clickable and clearly for this row. *@
-                <button type="submit" class="btn @(r.CanAdvertise ? "btn-primary btn-cta" : "btn-secondary") sponsor-search-spots-btn">
+                <button type="submit" class="btn @(r.CanAdvertise ? "btn-primary btn-cta" : "btn-secondary") backer-search-spots-btn">
                     See spots for @r.Name &rarr;
                 </button>
             </form>

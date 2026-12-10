@@ -8,7 +8,7 @@ namespace DirectoryManager.Web.Models
 
         public string? ProfilePath { get; set; }
 
-        public List<string> Placements { get; set; } = new ();
+        public List<string> Placements { get; set; } = new();
 
         public string FurthestStep { get; set; } = string.Empty;
 

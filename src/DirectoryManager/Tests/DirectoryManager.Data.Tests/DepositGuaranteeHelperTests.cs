@@ -26,7 +26,7 @@ namespace DirectoryManager.Data.Tests
         }
 
         private static DirectoryManager.Data.Models.GuaranteeItem G(decimal amount, DirectoryManager.Data.Enums.Currency cur) =>
-            new () { Amount = amount, Currency = cur, Link = "https://example.com" };
+            new() { Amount = amount, Currency = cur, Link = "https://example.com" };
 
         [Fact]
         public void SummaryLine_MixedCurrencies_ListsEachWithPlus_NoTotal()

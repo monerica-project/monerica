@@ -46,7 +46,7 @@ namespace DirectoryManager.Data.Models.TransferModels
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 24;
 
-        public List<int>? TagIds { get; set; } = new ();
+        public List<int>? TagIds { get; set; } = new();
 
         // Populated by the controller (NOT from querystring): the set of active
         // sponsor DirectoryEntryIds. Used by the TopRated sort to pin sponsors

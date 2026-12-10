@@ -25,6 +25,6 @@ namespace DirectoryManager.Web.Models.Members
 
         public string? RejectionReason { get; set; }
 
-        public MemberReviewInputModel Input { get; set; } = new ();
+        public MemberReviewInputModel Input { get; set; } = new();
     }
 }

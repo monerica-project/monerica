@@ -5,7 +5,7 @@ namespace DirectoryManager.Web.Helpers
     public class UrlHelper
     {
         // %XX escapes for ASCII characters that carry URL meaning (or are % / \\ themselves).
-        private static readonly Regex EscapedStructureRegex = new (
+        private static readonly Regex EscapedStructureRegex = new(
             @"%(?:2[0-9A-Fa-f]|3[A-Fa-f]|40|5[BbCcDd]|7[CcEe])",
             RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(250));
@@ -305,7 +305,7 @@ namespace DirectoryManager.Web.Helpers
             // File types a listing link must never point at: programs, scripts, installers, disk
         // images and archives. A business links to its website, not to a file to download.
         // Plain web pages (.html/.php/...) stay allowed: plenty of real sites use them.
-        private static readonly HashSet<string> BlockedFileExtensions = new (StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> BlockedFileExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
             "exe", "msi", "msix", "msixbundle", "appx", "appxbundle", "scr", "pif", "cpl", "dll", "sys",
             "bat", "cmd", "ps1", "psm1", "vbs", "vbe", "js", "jse", "mjs", "wsf", "wsh", "hta", "lnk", "reg", "inf",

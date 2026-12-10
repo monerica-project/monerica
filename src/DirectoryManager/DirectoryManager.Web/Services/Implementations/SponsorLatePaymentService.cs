@@ -19,7 +19,7 @@ namespace DirectoryManager.Web.Services.Implementations
     public class SponsorLatePaymentService : ISponsorLatePaymentService
     {
         // One acceptance at a time: the webhook and the sweeper can look at the same invoice together.
-        private static readonly SemaphoreSlim Gate = new (1, 1);
+        private static readonly SemaphoreSlim Gate = new(1, 1);
 
         // A paid invoice still blocked by someone else's hold after this long is reported to the
         // owner (the sweeper stops re-checking an invoice once it is SponsorLatePaymentSweeper.Window old).

@@ -15,6 +15,7 @@ namespace DirectoryManager.Web.Revenue
             RevenueSource.SubmissionReviews,
             RevenueSource.VerificationReviews,
             RevenueSource.ProblemReportReviews,
+            RevenueSource.WalletDonations,
         };
 
         public static string Label(RevenueSource s) => s switch
@@ -25,6 +26,7 @@ namespace DirectoryManager.Web.Revenue
             RevenueSource.SubmissionReviews => "Submission review payments",
             RevenueSource.VerificationReviews => "Verification payments",
             RevenueSource.ProblemReportReviews => "Problem report payments",
+            RevenueSource.WalletDonations => "Wallet donations",
             _ => s.ToString(),
         };
 

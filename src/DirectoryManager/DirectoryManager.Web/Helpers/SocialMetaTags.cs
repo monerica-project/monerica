@@ -30,17 +30,17 @@ namespace DirectoryManager.Web.Helpers
 
         private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(200);
 
-        private static readonly Regex MetaTagRegex = new (
+        private static readonly Regex MetaTagRegex = new(
             "<meta\\b[^>]*>",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
             RegexTimeout);
 
-        private static readonly Regex KeyRegex = new (
+        private static readonly Regex KeyRegex = new(
             "\\b(?:name|property)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
             RegexTimeout);
 
-        private static readonly Regex ContentRegex = new (
+        private static readonly Regex ContentRegex = new(
             "\\bcontent\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
             RegexTimeout);

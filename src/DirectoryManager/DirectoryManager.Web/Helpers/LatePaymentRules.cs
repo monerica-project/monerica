@@ -22,8 +22,6 @@ namespace DirectoryManager.Web.Helpers
         TooLate = 4,
     }
 
-    public sealed record LatePaymentCheck(LatePaymentState State, decimal SettledXmr, DateTime? LastReceivedUtc, double MinutesLate);
-
     /// <summary>
     /// Decides whether a payment that reached BTCPay AFTER the invoice timer ran out can be
     /// accepted automatically. BTCPay never settles such an invoice on its own (it stays

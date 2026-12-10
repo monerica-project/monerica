@@ -102,9 +102,9 @@ namespace DirectoryManager.Data.Helpers
 
             public string CreatedByUserId { get; set; } = string.Empty;
 
-            public List<int> TagIds { get; set; } = new ();
+            public List<int> TagIds { get; set; } = new();
 
-            public List<ReplyCopy> Replies { get; set; } = new ();
+            public List<ReplyCopy> Replies { get; set; } = new();
 
             /// <summary>
             /// True when the author deleted it: their text and proof were NOT kept (only the facts
@@ -350,7 +350,7 @@ namespace DirectoryManager.Data.Helpers
             return review.DirectoryEntryReviewId;
         }
 
-        private static ReplyCopy Copy(DirectoryEntryReviewComment c) => new ()
+        private static ReplyCopy Copy(DirectoryEntryReviewComment c) => new()
         {
             Id = c.DirectoryEntryReviewCommentId,
             ParentCommentId = c.ParentCommentId,

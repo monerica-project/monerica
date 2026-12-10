@@ -28,7 +28,7 @@ namespace DirectoryManager.Web.Models
         public string? OgType { get; set; }
 
         /// <summary>JSON-LD documents (already serialized) the layout emits in the head.</summary>
-        public List<string> StructuredData { get; } = new ();
+        public List<string> StructuredData { get; } = new();
 
         /// <summary>The meta description (also used for og:description and twitter:description).</summary>
         public string? MetaDescription { get; set; }

@@ -7,13 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DirectoryManager.GuaranteeSync
 {
-    /// <summary>One service in OrangeFren's guarantee feed.</summary>
-    public sealed record FeedService(string Name, decimal Btc);
-
-    public sealed record SyncChange(string Listing, string Kind, decimal? OldBtc, decimal? NewBtc);
-
-    public sealed record SyncResult(IReadOnlyList<SyncChange> Changes, IReadOnlyList<string> Unmatched, IReadOnlyList<string> NotInFeed, string? Problem);
-
     /// <summary>
     /// Keeps the "deposit guarantee held by OrangeFren" row on Monerica listings in step with
     /// OrangeFren's feed: updates the BTC amount when it changed and adds the row when a listed

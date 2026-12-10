@@ -43,7 +43,7 @@
         <div class="search-results">
             @foreach (var r in Model.Results)
             {
-                <div class="result-row sponsor-search-row u-flex-flexwrap-wrap-items-center-gap-8px-16px-p-12px-0">
+                <div class="result-row backer-search-row u-flex-flexwrap-wrap-items-center-gap-8px-16px-p-12px-0">
                     <div class="u-flex-1-1-240px-minw-0">
                         <div class="u-fs-105em-fw-600">
                             @* Name links to the listing's profile on this directory. *@
@@ -71,7 +71,7 @@
                         @if (r.CanSponsor)
                         {
                             @* Orange action button that names the listing, like the site-sponsor search. *@
-                            <a class="btn btn-primary btn-cta sponsor-search-spots-btn" href="@Url.Action("Type", "VideoSponsorship", new { directoryEntryId = r.DirectoryEntryId })">Sponsor a video as @r.Name &rarr;</a>
+                            <a class="btn btn-primary btn-cta backer-search-spots-btn" href="@Url.Action("Type", "VideoSponsorship", new { directoryEntryId = r.DirectoryEntryId })">Sponsor a video as @r.Name &rarr;</a>
                         }
                         else
                         {

@@ -13,14 +13,6 @@ namespace DirectoryManager.SubmissionReviewer.Review
         Skip,
     }
 
-    public sealed record PrefilterDecision(PrefilterOutcome Outcome, string Reason)
-    {
-        public override string ToString() => $"{this.Outcome}: {this.Reason}";
-    }
-
-    /// <summary>An existing listing, reduced to what duplicate checks need.</summary>
-    public sealed record ExistingListing(int Id, string Name, string Link, string? Link2, string? Link3, bool IsRemoved);
-
     /// <summary>
     /// Cheap code-only checks that run before any AI call and can short-circuit it.
     /// Auto-reject only MARKS the submission; an admin confirms every reject.
@@ -52,18 +44,18 @@ namespace DirectoryManager.SubmissionReviewer.Review
         {
             if (submission.NoteToAdmin != null && submission.NoteToAdmin.StartsWith(SiteCheckerMarker, StringComparison.Ordinal))
             {
-                return new (PrefilterOutcome.Skip, "Site-checker status proposal (reviewed by hand as before)");
+                return new(PrefilterOutcome.Skip, "Site-checker status proposal (reviewed by hand as before)");
             }
 
             if (submission.NoteToAdmin != null && submission.NoteToAdmin.StartsWith(TermsCheckMarker, StringComparison.Ordinal))
             {
-                return new (PrefilterOutcome.Skip, "Monthly terms check correction (already AI-checked; approved by hand)");
+                return new(PrefilterOutcome.Skip, "Monthly terms check correction (already AI-checked; approved by hand)");
             }
 
             var spam = SpamReason(submission);
             if (spam != null)
             {
-                return new (PrefilterOutcome.AutoReject, "Spam: " + spam);
+                return new(PrefilterOutcome.AutoReject, "Spam: " + spam);
             }
 
             var key = UrlNormalizer.Normalize(submission.Link);
@@ -75,29 +67,29 @@ namespace DirectoryManager.SubmissionReviewer.Review
             if (dup != null)
             {
                 return dup.IsRemoved
-                    ? new (PrefilterOutcome.Flag, $"Same URL as removed listing \"{dup.Name}\" (#{dup.Id}): re-listing request?")
-                    : new (PrefilterOutcome.AutoReject, $"Already listed as \"{dup.Name}\" (#{dup.Id})");
+                    ? new(PrefilterOutcome.Flag, $"Same URL as removed listing \"{dup.Name}\" (#{dup.Id}): re-listing request?")
+                    : new(PrefilterOutcome.AutoReject, $"Already listed as \"{dup.Name}\" (#{dup.Id})");
             }
 
             var dupSub = otherSubmissionLinks.FirstOrDefault(s =>
                 s.SubmissionId != submission.SubmissionId && UrlNormalizer.Normalize(s.Link) == key);
             if (dupSub.SubmissionId != 0)
             {
-                return new (PrefilterOutcome.AutoReject, $"Same URL already submitted (submission #{dupSub.SubmissionId})");
+                return new(PrefilterOutcome.AutoReject, $"Same URL already submitted (submission #{dupSub.SubmissionId})");
             }
 
             if (fetch != null && !fetch.Reachable)
             {
-                return new (PrefilterOutcome.AutoReject, $"URL unreachable after one retry ({fetch.Error ?? "no response"})");
+                return new(PrefilterOutcome.AutoReject, $"URL unreachable after one retry ({fetch.Error ?? "no response"})");
             }
 
             var banned = BannedCategory(submission);
             if (banned != null)
             {
-                return new (PrefilterOutcome.Flag, $"Possible banned sponsorship category: {banned}");
+                return new(PrefilterOutcome.Flag, $"Possible banned sponsorship category: {banned}");
             }
 
-            return new (PrefilterOutcome.PassToAi, fetch?.Blocked == true
+            return new(PrefilterOutcome.PassToAi, fetch?.Blocked == true
                 ? $"Passed (site blocks bots: HTTP {fetch.StatusCode})"
                 : "Passed");
         }

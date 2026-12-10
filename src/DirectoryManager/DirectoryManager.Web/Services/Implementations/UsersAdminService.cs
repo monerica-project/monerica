@@ -860,9 +860,9 @@ namespace DirectoryManager.Web.Services.Implementations
 
         private sealed class OwnerKeys
         {
-            public OwnedListing Listing { get; set; } = new ();
+            public OwnedListing Listing { get; set; } = new();
 
-            public HashSet<string> Fingerprints { get; set; } = new ();
+            public HashSet<string> Fingerprints { get; set; } = new();
         }
     }
 }

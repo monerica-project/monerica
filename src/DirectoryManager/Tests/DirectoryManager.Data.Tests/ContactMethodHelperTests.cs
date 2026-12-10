@@ -70,11 +70,11 @@ namespace DirectoryManager.Data.Tests
         {
             var rows = new List<ContactItem>
             {
-                new () { Type = ContactType.Telegram, Value = "@shop", Label = " Support " },
-                new () { Type = ContactType.Email, Value = "  " },
-                new () { Type = ContactType.Telegram, Value = "https://t.me/shop" },
-                new () { Type = ContactType.Email, Value = "nope" },
-                new () { Type = ContactType.Discord, Value = "https://shop.example/help" },
+                new() { Type = ContactType.Telegram, Value = "@shop", Label = " Support " },
+                new() { Type = ContactType.Email, Value = "  " },
+                new() { Type = ContactType.Telegram, Value = "https://t.me/shop" },
+                new() { Type = ContactType.Email, Value = "nope" },
+                new() { Type = ContactType.Discord, Value = "https://shop.example/help" },
             };
             var cleaned = ContactMethodHelper.Clean(rows, out var problems);
 
@@ -107,8 +107,8 @@ namespace DirectoryManager.Data.Tests
         {
             var rows = new List<ContactItem>
             {
-                new () { Type = ContactType.Telegram, Value = "https://t.me/xmr_cards" },
-                new () { Type = ContactType.SupportPage, Value = "https://xmr.cards/support" },
+                new() { Type = ContactType.Telegram, Value = "https://t.me/xmr_cards" },
+                new() { Type = ContactType.SupportPage, Value = "https://xmr.cards/support" },
             };
             var shown = ContactMethodHelper.Merge(rows, "https://t.me/xmr_cards/ https://smp8.simplex.im/a#PXXkfyKUThgESK8BWN97sRpuk4j9N10s6rbIuUjD1ag", "@xmrcards, https://www.instagram.com/xmrcards/");
 
@@ -133,10 +133,10 @@ namespace DirectoryManager.Data.Tests
         {
             var rows = new List<ContactItem>
             {
-                new () { Type = ContactType.Email, Value = "support@shop.example" },
-                new () { Type = ContactType.Telegram, Value = "https://t.me/shop" },
-                new () { Type = ContactType.SimpleX, Value = "https://smp8.simplex.im/a#PXXkfyKUThgESK8BWN97sRpuk4j9N10s6rbIuUjD1ag" },
-                new () { Type = ContactType.X, Value = "https://x.com/shop" },
+                new() { Type = ContactType.Email, Value = "support@shop.example" },
+                new() { Type = ContactType.Telegram, Value = "https://t.me/shop" },
+                new() { Type = ContactType.SimpleX, Value = "https://smp8.simplex.im/a#PXXkfyKUThgESK8BWN97sRpuk4j9N10s6rbIuUjD1ag" },
+                new() { Type = ContactType.X, Value = "https://x.com/shop" },
             };
             var (email, messenger, social) = ContactMethodHelper.Mirror(rows);
             Assert.Equal("support@shop.example", email);

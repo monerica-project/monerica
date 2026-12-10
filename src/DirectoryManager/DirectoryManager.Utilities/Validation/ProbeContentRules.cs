@@ -24,31 +24,31 @@ namespace DirectoryManager.Utilities.Validation
         private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
 
         // Words security testers use for what they are doing. None belongs in a listing or a review.
-        private static readonly Regex TesterWords = new (
+        private static readonly Regex TesterWords = new(
             @"(?<![a-z0-9])(probe|probes|probing|ssrf|idor|xss|sqli|csrf|pentest|pen\s*test|penetration\s+test|sql\s+injection|captcha\s+bypass|bypass\s+test|hijack\s+proof|proof\s+of\s+concept|padding\s+text|lorem\s+ipsum|canary|security\s+(?:test|tests|testing|assessment|scan)|authori[sz]ed\s+(?:security\s+)?(?:test|testing|assessment|scan)|test\s+service|validation\s+purposes)(?![a-z0-9])",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
             RegexTimeout);
 
         // "test listing", "qa review", "audit submission" ... ("test order" is left out on purpose:
         // real reviewers do write about a small test order.)
-        private static readonly Regex TestOfThing = new (
+        private static readonly Regex TestOfThing = new(
             @"(?<![a-z0-9])(test|testing|qa|audit|dummy|fake|sample)[\s_-]+(listing|review|submission|entry|edit|reply|comment)(?![a-z0-9])",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
             RegexTimeout);
 
         // Run tags such as "QA994", "audit-472", "test_17".
-        private static readonly Regex RunTag = new (
+        private static readonly Regex RunTag = new(
             @"(?<![a-z0-9])(qa|audit|probe|idor|ssrf|test)[\s_-]?\d{2,}(?![a-z0-9])",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
             RegexTimeout);
 
         // Template-injection test strings: {{7*7}}, ${7*7}, #{7*7}, <%= 7*7 %>, or a bare 7*7.
-        private static readonly Regex TemplateInjection = new (
+        private static readonly Regex TemplateInjection = new(
             @"\{\{.*?\}\}|[$#]\{[^}]*\}|<%|%>|(?<!\d)\d{1,3}\s*\*\s*\d{1,3}(?!\d)",
             RegexOptions.CultureInvariant | RegexOptions.Singleline,
             RegexTimeout);
 
-        private static readonly Regex PlaceholderName = new (
+        private static readonly Regex PlaceholderName = new(
             @"^\s*(test|testing|tester|probe|asdf+|qwerty|foo|bar|zz+.*|x{3,}|\W*)\s*$",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
             RegexTimeout);
@@ -136,13 +136,13 @@ namespace DirectoryManager.Utilities.Validation
             "httpbin.org", "httpbingo.org", "postman-echo.com", "mockbin.org", "mocky.io", "smee.io", "hookdeck.com",
         ];
 
-        private static readonly Regex IpInHost = new (
+        private static readonly Regex IpInHost = new(
             @"(^|[.\-])(\d{1,3})[.\-](\d{1,3})[.\-](\d{1,3})[.\-](\d{1,3})([.\-]|$)",
             RegexOptions.CultureInvariant,
             RegexTimeout);
 
         // An explicit port in the address, even the default one or an empty one ("host:80", "host:").
-        private static readonly Regex ExplicitPort = new (
+        private static readonly Regex ExplicitPort = new(
             @"^[a-z]+://[^/?#]*:\d*([/?#]|$)",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
             RegexTimeout);

@@ -103,7 +103,7 @@
     var checkWarnings = Model.Submissions.Where(x => Model.SiteChecks.TryGetValue(x.SubmissionId, out var c) && c.Finding == DirectoryManager.Web.Helpers.SiteCheckFinding.Warning).ToList();
 
     string Streak(int n) => n <= 1 ? "this week's check" : $"{n} weekly checks in a row";
-    string Checked(DateTime? d) => d is DateTime v ? v.ToString("MMM d") : "date not recorded";
+    string Checked(DateTime? d) => d is DateTime v ? v.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : "date not recorded";
 
     var readyCount = Model.Submissions.Count(s => s.ReviewState == SubmissionReviewState.AiApproveCandidate);
     var autoRejectedCount = Model.Submissions.Count(s => s.ReviewState == SubmissionReviewState.AutoRejected);

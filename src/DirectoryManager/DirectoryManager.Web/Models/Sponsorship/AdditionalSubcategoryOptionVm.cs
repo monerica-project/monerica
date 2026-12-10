@@ -7,6 +7,6 @@ namespace DirectoryManager.Web.Models.Sponsorship
         // The name the listing appears under in that subcategory.
         public string ShownAsName { get; set; } = "";
 
-        public SponsorshipTypeOptionVm Option { get; set; } = new ();
+        public SponsorshipTypeOptionVm Option { get; set; } = new();
     }
 }

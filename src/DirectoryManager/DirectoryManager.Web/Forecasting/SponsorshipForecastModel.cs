@@ -129,7 +129,7 @@ namespace DirectoryManager.Web.Forecasting
             public decimal SponsorHigh { get; init; }
 
             /// <summary>Each other income stream on its own (expected and range).</summary>
-            public List<SourceForecast> Sources { get; init; } = new ();
+            public List<SourceForecast> Sources { get; init; } = new();
 
             // Money expected to arrive (renewal and new-sponsor payments are paid up front).
             public decimal CashExpected { get; init; }
@@ -212,7 +212,7 @@ namespace DirectoryManager.Web.Forecasting
         {
             public DateTime AsOfUtc { get; init; }
 
-            public List<BacktestMonth> Months { get; init; } = new ();
+            public List<BacktestMonth> Months { get; init; } = new();
 
             // Mean absolute percentage error of the expected value.
             public decimal MeanAbsPctError { get; init; }
@@ -238,26 +238,26 @@ namespace DirectoryManager.Web.Forecasting
 
             public double Confidence { get; init; }
 
-            public List<Month> Months { get; init; } = new ();
+            public List<Month> Months { get; init; } = new();
 
-            public List<Tier> Tiers { get; init; } = new ();
+            public List<Tier> Tiers { get; init; } = new();
 
             public decimal OtherMonthlyAverage { get; init; }
 
             /// <summary>History and trust level of each non-sponsor stream.</summary>
-            public Dictionary<RevenueSource, SourceStatus> SourceStatuses { get; init; } = new ();
+            public Dictionary<RevenueSource, SourceStatus> SourceStatuses { get; init; } = new();
 
             /// <summary>Monthly average of each other income stream (months since it started, last 12).</summary>
-            public Dictionary<RevenueSource, decimal> SourceMonthlyAverage { get; init; } = new ();
+            public Dictionary<RevenueSource, decimal> SourceMonthlyAverage { get; init; } = new();
 
             public decimal ContractedRemaining { get; init; }
 
             public decimal ExpectedTotal => this.Months.Sum(m => m.Expected);
 
-            public List<Backtest> Backtests { get; init; } = new ();
+            public List<Backtest> Backtests { get; init; } = new();
 
             /// <summary>How each stream's forecast did when replayed from each of the last 12 month starts.</summary>
-            public List<StreamScore> Scorecard { get; init; } = new ();
+            public List<StreamScore> Scorecard { get; init; } = new();
         }
 
         /// <summary>
@@ -597,7 +597,7 @@ namespace DirectoryManager.Web.Forecasting
             {
                 if (!samples.TryGetValue((source, far), out var list))
                 {
-                    samples[(source, far)] = list = new ();
+                    samples[(source, far)] = list = new();
                 }
 
                 list.Add((pred, low, high, act));
@@ -693,7 +693,7 @@ namespace DirectoryManager.Web.Forecasting
                 return null;
             }
 
-            Options Replay(bool actualPrices) => new ()
+            Options Replay(bool actualPrices) => new()
             {
                 AsOfUtc = asOf,
                 HorizonMonths = horizon,
@@ -1197,7 +1197,7 @@ namespace DirectoryManager.Web.Forecasting
         {
             public SponsorshipType Tier { get; init; }
 
-            public List<SponsoredListingInvoice> Invoices { get; init; } = new ();
+            public List<SponsoredListingInvoice> Invoices { get; init; } = new();
 
             // When the slot's paid (and served) time runs out.
             public DateTime End { get; init; }
@@ -1248,15 +1248,15 @@ namespace DirectoryManager.Web.Forecasting
             // Share of the last 90 days every slot in the tier was taken.
             public double FullPctLast90 { get; init; }
 
-            public List<int> NewDurations { get; init; } = new ();
+            public List<int> NewDurations { get; init; } = new();
 
             public double RecentDailyRate { get; init; }
 
-            public List<SponsoredListingInvoice> RecentInvoices { get; init; } = new ();
+            public List<SponsoredListingInvoice> RecentInvoices { get; init; } = new();
 
             // Newest first. Normally the same as RecentInvoices' source; for "actual price"
             // backtests it also holds invoices sold after the forecast date.
-            public List<SponsoredListingInvoice> PriceHistory { get; init; } = new ();
+            public List<SponsoredListingInvoice> PriceHistory { get; init; } = new();
 
             public DateTime AsOf { get; init; }
 

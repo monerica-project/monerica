@@ -9,13 +9,13 @@ namespace DirectoryManager.Web.Models.Reports
 
         public int ConfidencePercent { get; init; }
 
-        public SponsorshipForecastModel.Result Result { get; init; } = new ();
+        public SponsorshipForecastModel.Result Result { get; init; } = new();
 
-        public List<RevenueMonth> History { get; init; } = new ();
+        public List<RevenueMonth> History { get; init; } = new();
 
         public decimal PriceGrowthPercent { get; init; }
 
-        public List<ForecastAdvice> Advice { get; init; } = new ();
+        public List<ForecastAdvice> Advice { get; init; } = new();
 
         /// <summary>The stream shown (null = all revenue).</summary>
         public DirectoryManager.Data.Enums.RevenueSource? Stream { get; init; }

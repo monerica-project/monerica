@@ -51,10 +51,10 @@ namespace DirectoryManager.Web.Helpers
         {
             if (dict == null)
             {
-                return new ();
+                return new();
             }
 
-            return dict.TryGetValue(reviewId, out var list) ? list : new ();
+            return dict.TryGetValue(reviewId, out var list) ? list : new();
         }
 
         public static IHtmlContent RenderReviewTags(DirectoryEntryReview r)

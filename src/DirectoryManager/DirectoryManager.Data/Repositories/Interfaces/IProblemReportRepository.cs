@@ -32,6 +32,14 @@ namespace DirectoryManager.Data.Repositories.Interfaces
 
         Task<int> CountByStatusAsync(ProblemReportStatus status, CancellationToken ct = default);
 
+        /// <summary>Every ProblemReport for one listing, any status, newest first (with the listing loaded).</summary>
+        /// <returns>The list.</returns>
+        Task<List<ProblemReport>> ListByDirectoryEntryAsync(int directoryEntryId, CancellationToken ct = default);
+
+        /// <summary>Counts one listing's ProblemReport rows by status.</summary>
+        /// <returns>Count per status (statuses with none are missing).</returns>
+        Task<Dictionary<ProblemReportStatus, int>> CountByDirectoryEntryAsync(int directoryEntryId, CancellationToken ct = default);
+
         Task<DateTime?> GetLastSubmissionUtcAsync(CancellationToken ct = default);
 
         /// <summary>Create time of the newest item still Pending (not yet handled), or null.</summary>

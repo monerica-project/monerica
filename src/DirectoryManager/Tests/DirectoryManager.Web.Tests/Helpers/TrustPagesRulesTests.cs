@@ -13,7 +13,7 @@ namespace DirectoryManager.Web.Tests.Helpers
     /// <summary>Rules behind /reviews, /incidents and the "New" listing label.</summary>
     public class TrustPagesRulesTests
     {
-        private static readonly DateTime Now = new (2026, 11, 11, 15, 30, 0, DateTimeKind.Utc);
+        private static readonly DateTime Now = new(2026, 11, 11, 15, 30, 0, DateTimeKind.Utc);
 
         // ---------------- "New" label (90 days) ----------------
         [Fact]
@@ -303,7 +303,7 @@ namespace DirectoryManager.Web.Tests.Helpers
             Assert.False(ProblemTagRule.IsProblemTag(null));
         }
 
-        private static AuditStatusRow A(int id, int entryId, DirectoryStatus status, int daysAgo, string? note = null) => new ()
+        private static AuditStatusRow A(int id, int entryId, DirectoryStatus status, int daysAgo, string? note = null) => new()
         {
             AuditId = id,
             DirectoryEntryId = entryId,
@@ -312,7 +312,7 @@ namespace DirectoryManager.Web.Tests.Helpers
             Note = note,
         };
 
-        private static IncidentListingRow L(int id, DirectoryStatus status, string? note, DateTime? updated = null) => new ()
+        private static IncidentListingRow L(int id, DirectoryStatus status, string? note, DateTime? updated = null) => new()
         {
             CreateDate = Now.AddDays(-400),
             UpdateDate = updated,
@@ -323,7 +323,7 @@ namespace DirectoryManager.Web.Tests.Helpers
             Note = note,
         };
 
-        private static DirectoryEntryViewModel Row(DateTime createDate) => new ()
+        private static DirectoryEntryViewModel Row(DateTime createDate) => new()
         {
             DirectoryEntryId = 1,
             Name = "Fresh Shop",
@@ -334,8 +334,8 @@ namespace DirectoryManager.Web.Tests.Helpers
             ItemPath = "/site/fresh-shop",
         };
 
-        private static Dictionary<string, int> Cats() => new () { ["exchanges"] = 1, ["shops"] = 2 };
+        private static Dictionary<string, int> Cats() => new() { ["exchanges"] = 1, ["shops"] = 2 };
 
-        private static Dictionary<string, int> Tags() => new () { ["funds-held"] = 15, ["valid-order"] = 1 };
+        private static Dictionary<string, int> Tags() => new() { ["funds-held"] = 15, ["valid-order"] = 1 };
     }
 }

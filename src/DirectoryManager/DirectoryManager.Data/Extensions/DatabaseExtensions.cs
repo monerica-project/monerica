@@ -74,6 +74,7 @@ namespace DirectoryManager.Data.Extensions
             services.AddScoped<IDirectoryEntryReviewRaffleEntryRepository, DirectoryEntryReviewRaffleEntryRepository>();
             services.AddScoped<IAffiliateCommissionEarnedRepository, AffiliateCommissionEarnedRepository>();
             services.AddScoped<IOperatingCostRepository, OperatingCostRepository>();
+            services.AddScoped<IWalletTransactionRepository, WalletTransactionRepository>();
             services.AddScoped<IRevenueRepository, RevenueRepository>();
 
             services.AddScoped<IRaffleRepository, RaffleRepository>();

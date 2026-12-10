@@ -365,7 +365,7 @@ namespace DirectoryManager.Web.Tests.Emails
         }
 
         private static EmailSendLogController NewController(ApplicationDbContext db) =>
-            new (new EmailSendLogRepository(db), new StaticOptions(new EmailSendLogOptions()));
+            new(new EmailSendLogRepository(db), new StaticOptions(new EmailSendLogOptions()));
 
         private sealed class StaticOptions : IOptionsMonitor<EmailSendLogOptions>
         {
@@ -423,9 +423,9 @@ namespace DirectoryManager.Web.Tests.Emails
                 this.provider = services.BuildServiceProvider();
             }
 
-            public FakeSendGridHandler Handler { get; } = new ();
+            public FakeSendGridHandler Handler { get; } = new();
 
-            public EmailService NewEmailService(bool withUnsubscribe = false) => new (
+            public EmailService NewEmailService(bool withUnsubscribe = false) => new(
                 new SendGridConfig { ApiKey = Secret, SenderEmail = "noreply@example.test", SenderName = "Test Sender" },
                 withUnsubscribe
                     ? new EmailSettings { UnsubscribeEmail = "unsubscribe@example.test", UnsubscribeUrlFormat = "https://app.example.test/unsubscribe?email={0}" }
@@ -434,7 +434,7 @@ namespace DirectoryManager.Web.Tests.Emails
                 "Web",
                 new HttpClient(this.Handler));
 
-            public ApplicationDbContext NewDb() => new (
+            public ApplicationDbContext NewDb() => new(
                 new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase(this.dbName).Options);
 
             public void Dispose() => this.provider.Dispose();

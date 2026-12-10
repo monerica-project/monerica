@@ -94,6 +94,6 @@ namespace DirectoryManager.Data.Models.VideoSponsorships
         [MaxLength(2000)]
         public string? AdminNote { get; set; }
 
-        public List<VideoSponsorOrderItem> Items { get; set; } = new ();
+        public List<VideoSponsorOrderItem> Items { get; set; } = new();
     }
 }

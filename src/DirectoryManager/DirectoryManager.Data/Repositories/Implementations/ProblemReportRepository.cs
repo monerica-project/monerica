@@ -84,6 +84,21 @@ namespace DirectoryManager.Data.Repositories.Implementations
         public Task<int> CountByStatusAsync(ProblemReportStatus status, CancellationToken ct = default) =>
             this.Set.AsNoTracking().Where(x => x.Status == status).CountAsync(ct);
 
+        public Task<List<ProblemReport>> ListByDirectoryEntryAsync(int directoryEntryId, CancellationToken ct = default) =>
+            this.Set.AsNoTracking()
+                .Where(x => x.DirectoryEntryId == directoryEntryId)
+                .Include(x => x.DirectoryEntry)
+                .OrderByDescending(x => x.CreateDate)
+                .ThenByDescending(x => x.ProblemReportId)
+                .ToListAsync(ct);
+
+        public Task<Dictionary<ProblemReportStatus, int>> CountByDirectoryEntryAsync(int directoryEntryId, CancellationToken ct = default) =>
+            this.Set.AsNoTracking()
+                .Where(x => x.DirectoryEntryId == directoryEntryId)
+                .GroupBy(x => x.Status)
+                .Select(g => new { Status = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.Status, x => x.Count, ct);
+
         public Task<DateTime?> GetNewestPendingUtcAsync(CancellationToken ct = default) =>
             this.Set.AsNoTracking()
                 .Where(x => x.Status == ProblemReportStatus.Pending)

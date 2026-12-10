@@ -12,7 +12,7 @@ namespace DirectoryManager.Web.Tests.Security
     public class AuthorizationCoverageTests
     {
         // Controller => actions that are public by design ("*" = the whole controller).
-        private static readonly Dictionary<string, string[]> PublicByDesign = new ()
+        private static readonly Dictionary<string, string[]> PublicByDesign = new()
         {
             ["Account"] = new[] { "Login" },
             ["Advertisers"] = new[] { "*" },

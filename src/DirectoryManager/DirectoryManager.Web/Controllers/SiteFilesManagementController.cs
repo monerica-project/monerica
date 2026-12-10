@@ -22,7 +22,7 @@ namespace DirectoryManager.Web.Controllers
         // app enforces script-src 'none', so .svg is low-risk here, but drop it from the list
         // if you never serve admin-uploaded SVGs.
         private static readonly HashSet<string> AllowedUploadExtensions =
-            new (StringComparer.OrdinalIgnoreCase)
+            new(StringComparer.OrdinalIgnoreCase)
             {
                 // NOTE: .svg and .xml are intentionally NOT allowed — served from this
                 // origin they can carry <script>/markup and execute (stored XSS).

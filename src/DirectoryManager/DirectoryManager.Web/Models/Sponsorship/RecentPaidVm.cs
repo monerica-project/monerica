@@ -2,6 +2,6 @@
 {
     public class RecentPaidVm
     {
-        public List<RecentPaidItemVm> Items { get; set; } = new ();
+        public List<RecentPaidItemVm> Items { get; set; } = new();
     }
 }

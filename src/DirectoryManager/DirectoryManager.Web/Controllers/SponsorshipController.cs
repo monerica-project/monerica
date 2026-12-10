@@ -264,10 +264,10 @@ namespace DirectoryManager.Web.Controllers
             var subGroup = new SelectListGroup { Name = "One subcategory page" };
             var options = new List<SelectListItem>
             {
-                new () { Value = string.Empty, Text = "All placements (compare)" },
-                new () { Value = "main", Text = "Main sponsor (sitewide)" },
-                new () { Value = "category", Text = "Every category page" },
-                new () { Value = "subcategory", Text = "Every subcategory page" },
+                new() { Value = string.Empty, Text = "All placements (compare)" },
+                new() { Value = "main", Text = "Main sponsor (sitewide)" },
+                new() { Value = "category", Text = "Every category page" },
+                new() { Value = "subcategory", Text = "Every subcategory page" },
             };
             options.AddRange(categoryOptions.Select(o => new SelectListItem { Value = o.Value, Text = o.Text, Group = catGroup }));
             options.AddRange(subOptions.Select(o => new SelectListItem { Value = o.Value, Text = o.Text, Group = subGroup }));
@@ -1887,7 +1887,7 @@ namespace DirectoryManager.Web.Controllers
         // the canonical clearnet URL off-Tor, and a relative path on Tor/local so the
         // onion still works. Falls back to the external link only if the key is missing.
         // Same eligibility code as the admin notification list (WaitlistEligibilityService).
-        private Dictionary<int, (bool Eligible, string? Reason)> waitlistEligibility = new ();
+        private Dictionary<int, (bool Eligible, string? Reason)> waitlistEligibility = new();
 
         private async Task LoadWaitlistEligibilityAsync(IEnumerable<(int Id, SponsorshipType Type, int? TypeId, int? DirectoryEntryId)> rows)
         {

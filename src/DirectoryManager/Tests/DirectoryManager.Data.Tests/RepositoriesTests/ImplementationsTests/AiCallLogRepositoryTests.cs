@@ -55,7 +55,7 @@ namespace DirectoryManager.Data.Tests.RepositoriesTests.ImplementationsTests
             Assert.Equal(1, days[1].Calls);
         }
 
-        private static AiCallLog Log(int id, DateTime when, int submissionId, int inTok = 1, int outTok = 1, string? error = null) => new ()
+        private static AiCallLog Log(int id, DateTime when, int submissionId, int inTok = 1, int outTok = 1, string? error = null) => new()
         {
             Id = id,
             CreatedUtc = when,

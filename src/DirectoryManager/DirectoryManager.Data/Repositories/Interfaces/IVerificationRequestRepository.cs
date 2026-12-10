@@ -32,6 +32,14 @@ namespace DirectoryManager.Data.Repositories.Interfaces
 
         Task<int> CountByStatusAsync(VerificationRequestStatus status, CancellationToken ct = default);
 
+        /// <summary>Every VerificationRequest for one listing, any status, newest first (with the listing loaded).</summary>
+        /// <returns>The list.</returns>
+        Task<List<VerificationRequest>> ListByDirectoryEntryAsync(int directoryEntryId, CancellationToken ct = default);
+
+        /// <summary>Counts one listing's VerificationRequest rows by status.</summary>
+        /// <returns>Count per status (statuses with none are missing).</returns>
+        Task<Dictionary<VerificationRequestStatus, int>> CountByDirectoryEntryAsync(int directoryEntryId, CancellationToken ct = default);
+
         Task<DateTime?> GetLastSubmissionUtcAsync(CancellationToken ct = default);
 
         /// <summary>Create time of the newest item still Pending (not yet handled), or null.</summary>

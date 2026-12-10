@@ -40,20 +40,34 @@
             <div class="alert alert-success">@TempData["SuccessMessage"]</div>
         }
 
-        <ul class="nav nav-pills mb-3">
-            @foreach (var t in tabs)
-            {
-                <li class="nav-item">
-                    <a class="nav-link @(Model.Status == t ? "active" : "")"
-                       href="/admin/problem-reports?status=@t">@t</a>
-                </li>
-            }
-        </ul>
+        @if (Model.DirectoryEntryId is int forEntryId)
+        {
+            <p>
+                All @Model.Total report@(Model.Total == 1 ? "" : "s") for
+                <strong>@(Model.ListingName ?? "#" + forEntryId)</strong>, every status, newest first.
+            </p>
+            <p>
+                <a href="/directoryentry/edit/@forEntryId">&larr; Back to editing the listing</a>
+                &middot; <a href="/admin/problem-reports">Whole queue</a>
+            </p>
+        }
+        else
+        {
+            <ul class="nav nav-pills mb-3">
+                @foreach (var t in tabs)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link @(Model.Status == t ? "active" : "")"
+                           href="/admin/problem-reports?status=@t">@t</a>
+                    </li>
+                }
+            </ul>
 
-        <p class="text-muted">
-            @Model.Total @Model.Status report@(Model.Total == 1 ? "" : "s")
-            across @groups.Count listing@(groups.Count == 1 ? "" : "s").
-        </p>
+            <p class="text-muted">
+                @Model.Total @Model.Status report@(Model.Total == 1 ? "" : "s")
+                across @groups.Count listing@(groups.Count == 1 ? "" : "s").
+            </p>
+        }
 
         @if (groups.Count == 0)
         {

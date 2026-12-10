@@ -6,8 +6,8 @@ namespace DirectoryManager.Web.Models.ListingReports
 
         public int ActiveAtEnd { get; set; }
 
-        public List<ListingReportEntryRow> Added { get; set; } = new ();
+        public List<ListingReportEntryRow> Added { get; set; } = new();
 
-        public List<ListingReportEntryRow> Removed { get; set; } = new ();
+        public List<ListingReportEntryRow> Removed { get; set; } = new();
     }
 }

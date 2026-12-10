@@ -35,9 +35,9 @@ namespace DirectoryManager.ReviewModerator.Abstractions
         public string? Note { get; init; }
 
         public static PriceLookupResult Found(decimal usd) =>
-            new () { Available = true, UsdValue = usd };
+            new() { Available = true, UsdValue = usd };
 
         public static PriceLookupResult Unavailable(string note) =>
-            new () { Available = false, Note = note };
+            new() { Available = false, Note = note };
     }
 }

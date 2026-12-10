@@ -7,7 +7,7 @@ namespace DirectoryManager.Web.Tests.Helpers
     // Admin activity report: everything people submit, grouped per week (Monday start) and month.
     public class ActivityReportBuilderTests
     {
-        private static DateTime Utc(int y, int m, int d, int h = 0) => new (y, m, d, h, 0, 0, DateTimeKind.Utc);
+        private static DateTime Utc(int y, int m, int d, int h = 0) => new(y, m, d, h, 0, 0, DateTimeKind.Utc);
 
         [Theory]
         [InlineData(2026, 10, 26, 2026, 10, 26)] // Monday stays

@@ -9,14 +9,14 @@ namespace DirectoryManager.Web.Tests.Helpers
     {
         // 1 Valid Order (admin-only), 6 Suspicious Review (admin-only), 14 Misleading fees, 15 Funds held,
         // 10 $1K-5K and 2 Under $50 (money bands), 99 disabled tag is simply absent from "enabled".
-        private static readonly List<ReviewTag> Tags = new ()
+        private static readonly List<ReviewTag> Tags = new()
         {
-            new () { ReviewTagId = 1, Name = "Valid Order", ReviewerSelectable = false },
-            new () { ReviewTagId = 6, Name = "Suspicious Review", ReviewerSelectable = false },
-            new () { ReviewTagId = 14, Name = "Misleading fees" },
-            new () { ReviewTagId = 15, Name = "Funds held" },
-            new () { ReviewTagId = 10, Name = "$1K-5K", MinUsd = 1000m, MaxUsd = 5000m },
-            new () { ReviewTagId = 2, Name = "Under $50", MaxUsd = 50m },
+            new() { ReviewTagId = 1, Name = "Valid Order", ReviewerSelectable = false },
+            new() { ReviewTagId = 6, Name = "Suspicious Review", ReviewerSelectable = false },
+            new() { ReviewTagId = 14, Name = "Misleading fees" },
+            new() { ReviewTagId = 15, Name = "Funds held" },
+            new() { ReviewTagId = 10, Name = "$1K-5K", MinUsd = 1000m, MaxUsd = 5000m },
+            new() { ReviewTagId = 2, Name = "Under $50", MaxUsd = 50m },
         };
 
         [Theory] // rating: only 1–5 and only when different

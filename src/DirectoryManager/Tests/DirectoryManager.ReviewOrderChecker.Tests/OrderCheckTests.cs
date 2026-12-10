@@ -7,9 +7,9 @@ namespace DirectoryManager.ReviewOrderChecker.Tests
 {
     public class OrderCheckTests
     {
-        private static readonly LinkFacts OwnSite = new (true, "pegasusswap.com", null, false);
+        private static readonly LinkFacts OwnSite = new(true, "pegasusswap.com", null, false);
 
-        private static readonly List<ReviewTag> Tags = new ()
+        private static readonly List<ReviewTag> Tags = new()
         {
             new ReviewTag { ReviewTagId = 1, Name = "Valid Order", Slug = "valid-order" },
             new ReviewTag { ReviewTagId = 2, Name = "Under $50", Slug = "under-50", MaxUsd = 50 },
@@ -17,7 +17,7 @@ namespace DirectoryManager.ReviewOrderChecker.Tests
             new ReviewTag { ReviewTagId = 15, Name = "Funds held", Slug = "funds-held" },
         };
 
-        private static OrderVerdict Good() => new ()
+        private static OrderVerdict Good() => new()
         {
             Result = OrderVerdict.ChecksOut,
             OrderStatus = OrderProofStatus.Completed,
@@ -197,12 +197,12 @@ namespace DirectoryManager.ReviewOrderChecker.Tests
             Assert.Throws<System.Text.Json.JsonException>(() => OrderPageReader.Parse("Traceback: no json here", null));
         }
     
-        private static DirectoryManager.Data.Models.DirectoryEntry Listing(DirectoryStatus status = DirectoryStatus.Verified, bool requireDetails = false) => new ()
+        private static DirectoryManager.Data.Models.DirectoryEntry Listing(DirectoryStatus status = DirectoryStatus.Verified, bool requireDetails = false) => new()
         {
             DirectoryEntryId = 5, Name = "PegasusSwap", DirectoryEntryKey = "pegasusswap", Link = "https://pegasusswap.com", DirectoryStatus = status, RequireReviewVerificationDetails = requireDetails,
         };
 
-        private static DirectoryEntryReview RealReview() => new () { Rating = 5, Body = "Swapped BTC to XMR, arrived in 20 minutes.", OrderUrl = "https://pegasusswap.com/order/x4eFLoWZDL" };
+        private static DirectoryEntryReview RealReview() => new() { Rating = 5, Body = "Swapped BTC to XMR, arrived in 20 minutes.", OrderUrl = "https://pegasusswap.com/order/x4eFLoWZDL" };
 
         [Fact]
         public void AutoApprove_OnlyWhenEverythingIsCertain()

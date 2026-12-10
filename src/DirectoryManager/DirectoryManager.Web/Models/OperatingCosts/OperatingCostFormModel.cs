@@ -47,6 +47,6 @@ namespace DirectoryManager.Web.Models.OperatingCosts
         public string? Note { get; set; }
 
         /// <summary>Vendors used before, offered as suggestions.</summary>
-        public List<string> KnownVendors { get; set; } = new ();
+        public List<string> KnownVendors { get; set; } = new();
     }
 }

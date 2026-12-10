@@ -11,7 +11,7 @@ namespace DirectoryManager.SubmissionReviewer.Tests
         private const string Shell = "<html><head><title>React App</title></head><body><div id=\"root\"></div><script src=\"/main.js\"></script></body></html>";
 
         private static FetchResult Page(string? html, int? status = 200) =>
-            new ("https://example.com/", true, status, html, null, new Uri("https://example.com/"));
+            new("https://example.com/", true, status, html, null, new Uri("https://example.com/"));
 
         [Fact] // The IceSwap case: an empty JavaScript shell needs the browser
         public void NeedsRender_ForAnEmptyJavaScriptShell() => Assert.True(PageRenderer.NeedsRender(Page(Shell)));

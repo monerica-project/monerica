@@ -60,11 +60,11 @@ namespace DirectoryManager.Web.Tests.Seo
             Assert.Equal("Repo Tool", Assert.Single(result.Items).Name);
         }
 
-        private static ApplicationDbContext NewDb() => new (new DbContextOptionsBuilder<ApplicationDbContext>()
+        private static ApplicationDbContext NewDb() => new(new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase($"retired-tag-{Guid.NewGuid()}")
             .Options);
 
-        private static DirectoryEntry Entry(int id, string name, string? source) => new ()
+        private static DirectoryEntry Entry(int id, string name, string? source) => new()
         {
             DirectoryEntryId = id,
             Name = name,
@@ -75,7 +75,7 @@ namespace DirectoryManager.Web.Tests.Seo
             SubCategoryId = 1,
         };
 
-        private static TagController NewTagController(ApplicationDbContext db) => new (
+        private static TagController NewTagController(ApplicationDbContext db) => new(
             new TagRepository(db),
             new DirectoryEntryTagRepository(db),
             NullProxy<ICacheService>.Create(),

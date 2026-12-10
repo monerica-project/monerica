@@ -91,7 +91,7 @@
                     @foreach (var m in s.ByMonth)
                     {
                         <tr>
-                            <td>@(new DateTime(m.Year, m.Month, 1).ToString("MMM yyyy", CultureInfo.InvariantCulture))</td>
+                            <td>@(new DateTime(m.Year, m.Month, 1).ToString("yyyy-MM", CultureInfo.InvariantCulture))</td>
                             @foreach (var c in usedCategories)
                             {
                                 <td class="u-text-right">@(m.ByCategory.TryGetValue(c, out var v) ? v.ToString("C") : "")</td>

@@ -7,7 +7,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
 {
     public class VideoSponsorshipTests
     {
-        private static readonly DateTime Now = new (2026, 10, 11, 12, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime Now = new(2026, 10, 11, 12, 0, 0, DateTimeKind.Utc);
 
         // ---- Pricing ----
         [Theory]
@@ -188,7 +188,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
             Assert.Equal(expected, VideoSponsorOrderProcessor.MapProcessorInvoiceStatus(status, additional));
         }
 
-        private static DirectoryEntry Entry(DirectoryStatus status, int daysListed) => new ()
+        private static DirectoryEntry Entry(DirectoryStatus status, int daysListed) => new()
         {
             Name = "Example",
             DirectoryEntryKey = "example",

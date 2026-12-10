@@ -9,9 +9,9 @@ namespace DirectoryManager.Web.Tests.Helpers
     // even though its campaign starts later.
     public class PricingTrendPurchasesTests
     {
-        private static readonly DateTime Today = new (2026, 10, 28, 0, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime Today = new(2026, 10, 28, 0, 0, 0, DateTimeKind.Utc);
 
-        private static SponsoredListingInvoice Inv(SponsorshipType type, decimal usd, DateTime bought, DateTime start, int days) => new ()
+        private static SponsoredListingInvoice Inv(SponsorshipType type, decimal usd, DateTime bought, DateTime start, int days) => new()
         {
             SponsorshipType = type,
             Amount = usd,

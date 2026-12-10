@@ -17,10 +17,10 @@ namespace DirectoryManager.Web.Services.Implementations
         public const string BusyMessage =
             "A lot of submissions are coming in right now. Your form is kept below: type the captcha code shown above the button and press it again.";
 
-        private readonly Queue<DateTimeOffset> recentWithCaptcha = new ();
+        private readonly Queue<DateTimeOffset> recentWithCaptcha = new();
 
-        private readonly object sync = new ();
-        private readonly Queue<DateTimeOffset> recent = new ();
+        private readonly object sync = new();
+        private readonly Queue<DateTimeOffset> recent = new();
         private readonly TimeProvider clock;
 
         public SubmissionDraftThrottle(TimeProvider? clock = null)

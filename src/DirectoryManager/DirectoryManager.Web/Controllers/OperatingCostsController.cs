@@ -168,7 +168,7 @@ namespace DirectoryManager.Web.Controllers
             cost.Note = Clean(form.Note);
         }
 
-        private static OperatingCostFormModel ToForm(OperatingCost cost) => new ()
+        private static OperatingCostFormModel ToForm(OperatingCost cost) => new()
         {
             OperatingCostId = cost.OperatingCostId,
             PaidDate = cost.PaidDate,

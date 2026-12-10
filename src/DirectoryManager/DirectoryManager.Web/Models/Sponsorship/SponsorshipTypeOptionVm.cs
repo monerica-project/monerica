@@ -18,10 +18,10 @@ namespace DirectoryManager.Web.Models.Sponsorship
         public bool BlockedByMainSubcategoryCap { get; set; }
         public DateTime? NextOpeningForMainSubcategoryCapUtc { get; set; }
 
-        public List<SponsorshipOfferVm> Offers { get; set; } = new ();
-        public WaitlistPanelVm Waitlist { get; set; } = new ();
+        public List<SponsorshipOfferVm> Offers { get; set; } = new();
+        public WaitlistPanelVm Waitlist { get; set; } = new();
 
-        public List<ActiveSponsorSlotVm> ActiveSlots { get; set; } = new ();
+        public List<ActiveSponsorSlotVm> ActiveSlots { get; set; } = new();
         public DateTime? YourActiveUntilUtc { get; set; }
 
         /// <summary>Cross-tier existing-sponsor perk percent that applies to buying this placement (0 = none).</summary>

@@ -13,6 +13,6 @@ namespace DirectoryManager.Web.Models.OperatingCosts
 
         public decimal Total { get; set; }
 
-        public Dictionary<OperatingCostCategory, decimal> ByCategory { get; set; } = new ();
+        public Dictionary<OperatingCostCategory, decimal> ByCategory { get; set; } = new();
     }
 }

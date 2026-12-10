@@ -28,7 +28,7 @@ namespace DirectoryManager.Web.Helpers
             nameof(SubmissionRequest.Description),
         };
 
-        public static readonly FormGroup MoreLinks = new (
+        public static readonly FormGroup MoreLinks = new(
             "more-links",
             new[]
             {
@@ -38,12 +38,12 @@ namespace DirectoryManager.Web.Helpers
             },
             m => Any(m.Link2, m.Link3, m.ProofLink, m.VideoLink, m.SourceCodeLink, m.RelatedLink1, m.RelatedLink2, m.RelatedLink3));
 
-        public static readonly FormGroup Contact = new (
+        public static readonly FormGroup Contact = new(
             "contact",
             new[] { nameof(SubmissionRequest.Contacts), nameof(SubmissionRequest.Email), nameof(SubmissionRequest.Messenger), nameof(SubmissionRequest.Social), nameof(SubmissionRequest.PgpKey) },
             m => Any(m.Email, m.Messenger, m.Social, m.PgpKey) || (m.Contacts?.Any(c => !string.IsNullOrWhiteSpace(c?.Value)) ?? false));
 
-        public static readonly FormGroup Location = new (
+        public static readonly FormGroup Location = new(
             "location",
             new[]
             {
@@ -52,7 +52,7 @@ namespace DirectoryManager.Web.Helpers
             },
             m => Any(m.CountryCode) || PostalAddress.HasAny(m.StreetAddress, m.City, m.StateRegion, m.PostalCode));
 
-        public static readonly FormGroup Business = new (
+        public static readonly FormGroup Business = new(
             "business",
             new[]
             {
@@ -61,7 +61,7 @@ namespace DirectoryManager.Web.Helpers
             },
             m => Any(m.Processor, m.FoundedYear, m.FoundedMonth, m.FoundedDay, m.Note));
 
-        public static readonly FormGroup KycAndJavaScript = new (
+        public static readonly FormGroup KycAndJavaScript = new(
             "kyc-javascript",
             new[] { nameof(SubmissionRequest.KycPolicy), nameof(SubmissionRequest.SiteJavaScript) },
             m => (m.KycPolicy != null && m.KycPolicy != KycPolicy.Unknown && m.KycPolicy != KycPolicy.NotStated)
@@ -71,7 +71,7 @@ namespace DirectoryManager.Web.Helpers
         /// Rendered by the shared Views/Shared/_RestrictionFields.cshtml partial, which works out its
         /// own open state with the same rule (it is also used by admin forms with other models).
         /// </summary>
-        public static readonly FormGroup Restrictions = new (
+        public static readonly FormGroup Restrictions = new(
             "restrictions",
             new[]
             {
@@ -80,19 +80,19 @@ namespace DirectoryManager.Web.Helpers
             },
             m => Any(m.RestrictedCountries, m.OtherRestrictions) || m.VpnPolicy != VpnPolicy.Unknown || m.TorPolicy != TorPolicy.Unknown);
 
-        public static readonly FormGroup Exchanges = new (
+        public static readonly FormGroup Exchanges = new(
             "exchanges",
             new[] { nameof(SubmissionRequest.Liquidity), nameof(SubmissionRequest.RateType), nameof(SubmissionRequest.Guarantees) },
             m => m.Liquidity.IsPubliclyShown()
                 || m.RateType.IsShown()
                 || (m.Guarantees?.Any(g => !string.IsNullOrWhiteSpace(g?.Link) || (g?.Amount ?? 0) > 0) ?? false));
 
-        public static readonly FormGroup CategoriesAndTags = new (
+        public static readonly FormGroup CategoriesAndTags = new(
             "categories-tags",
             new[] { nameof(SubmissionRequest.SelectedTagIds), nameof(SubmissionRequest.Tags), nameof(SubmissionRequest.SuggestedSubCategory) },
             m => (m.SelectedTagIds?.Any(id => id > 0) ?? false) || Any(m.Tags, m.SuggestedSubCategory));
 
-        public static readonly FormGroup NoteToReviewer = new (
+        public static readonly FormGroup NoteToReviewer = new(
             "note-to-reviewer",
             new[] { nameof(SubmissionRequest.NoteToAdmin) },
             m => Any(m.NoteToAdmin));

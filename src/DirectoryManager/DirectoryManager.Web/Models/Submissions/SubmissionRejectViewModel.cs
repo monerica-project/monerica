@@ -5,7 +5,7 @@ namespace DirectoryManager.Web.Models.Submissions
     /// <summary>The "Reject submission" page: pick a reason (or type one), then confirm.</summary>
     public class SubmissionRejectViewModel
     {
-        public Submission Submission { get; set; } = new ();
+        public Submission Submission { get; set; } = new();
 
         public string? From { get; set; }
 

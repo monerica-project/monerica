@@ -71,7 +71,7 @@ namespace DirectoryManager.Web.Charting
                     Size = BAR,
                     Orientation = Orientation.Vertical,
                     FillColor = grew ? Colors.Green : Colors.Red,
-                    LineStyle = new () { Color = Colors.Transparent }
+                    LineStyle = new() { Color = Colors.Transparent }
                 });
             }
 

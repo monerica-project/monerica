@@ -54,7 +54,7 @@ namespace DirectoryManager.Web.Charting
                     Value = curr,
                     Size = BAR_SIZE,
                     FillColor = grew ? Colors.Black : Colors.Black,
-                    LineStyle = new () { Color = Colors.Transparent } // no border
+                    LineStyle = new() { Color = Colors.Transparent } // no border
                 });
             }
 

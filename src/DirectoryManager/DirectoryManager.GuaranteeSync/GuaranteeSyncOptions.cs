@@ -13,6 +13,6 @@ namespace DirectoryManager.GuaranteeSync
         public int MinServices { get; set; } = 5;
 
         // OrangeFren service_name -> Monerica listing key, for names that do not match by themselves.
-        public Dictionary<string, string> Aliases { get; set; } = new (StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, string> Aliases { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
 }

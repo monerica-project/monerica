@@ -9,8 +9,8 @@ namespace DirectoryManager.Web.Helpers
         private const int MaxPageSizeForSiteMap = 50000;
 
         // Keep insertion order stable while enforcing uniqueness
-        private readonly List<SiteMapItem> items = new ();
-        private readonly Dictionary<string, int> urlIndexByKey = new (StringComparer.OrdinalIgnoreCase);
+        private readonly List<SiteMapItem> items = new();
+        private readonly Dictionary<string, int> urlIndexByKey = new(StringComparer.OrdinalIgnoreCase);
 
         public IReadOnlyList<SiteMapItem> SiteMapItems => this.items;
 

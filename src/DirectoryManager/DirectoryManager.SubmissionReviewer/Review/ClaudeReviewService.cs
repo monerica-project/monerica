@@ -8,32 +8,6 @@ using DirectoryManager.Data.Helpers;
 
 namespace DirectoryManager.SubmissionReviewer.Review
 {
-    public sealed record ClaudeResult(string? Json, string Model, int InputTokens, int OutputTokens, string? Error, bool Transient)
-    {
-        /// <summary>HTTP attempts made for this call (retries included).</summary>
-        public int Attempts { get; init; }
-
-        /// <summary>Last HTTP status received; null when no response arrived.</summary>
-        public int? HttpStatus { get; init; }
-
-        /// <summary>Wall-clock time for the whole call, retries included.</summary>
-        public int DurationMs { get; init; }
-
-        public string? StopReason { get; init; }
-
-        /// <summary>The user message that was sent.</summary>
-        public string? RequestText { get; init; }
-
-        public int SystemPromptChars { get; init; }
-    }
-
-    /// <summary>Directory data the instructions need: valid subcategories, tag names, and style examples.</summary>
-    public sealed record ReviewContext(IReadOnlyList<string> SubcategoryNames, IReadOnlyList<string> TagNames, IReadOnlyList<string> StyleExamples)
-    {
-        /// <summary>Payment processor names the directory knows.</summary>
-        public IReadOnlyList<string> ProcessorNames { get; init; } = Array.Empty<string>();
-    }
-
     public interface IClaudeReviewService
     {
         Task<ClaudeResult> ReviewAsync(string dossier, ReviewContext context, CancellationToken ct);
@@ -152,7 +126,7 @@ Browser text: when a page's text in the dossier came from opening it in a browse
 
             JsonNode Enum(params string[] names) => new JsonObject { ["type"] = "string", ["enum"] = new JsonArray(names.Select(n => (JsonNode)n).ToArray()) };
             JsonNode StrArray() => new JsonObject { ["type"] = "array", ["items"] = Str() };
-            JsonObject Obj(JsonObject props) => new ()
+            JsonObject Obj(JsonObject props) => new()
             {
                 ["type"] = "object",
                 ["additionalProperties"] = false,

@@ -14,7 +14,7 @@ namespace DirectoryManager.Data.Tests.RepositoriesTests.ImplementationsTests
     /// </summary>
     public class TrustPagesRepositoryTests
     {
-        private static readonly DateTime Now = new (2026, 11, 11, 12, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime Now = new(2026, 11, 11, 12, 0, 0, DateTimeKind.Utc);
 
         [Fact]
         public async Task ListPublic_ShowsOnlyApprovedReviews_OnListingsThatAreNotRemoved()
@@ -148,7 +148,7 @@ namespace DirectoryManager.Data.Tests.RepositoriesTests.ImplementationsTests
             Assert.Equal(Now.AddDays(-400), listings[0].CreateDate);
         }
 
-        private static DirectoryEntriesAudit Audit(int id, int entryId, DirectoryStatus status, DateTime when, string? note = null) => new ()
+        private static DirectoryEntriesAudit Audit(int id, int entryId, DirectoryStatus status, DateTime when, string? note = null) => new()
         {
             DirectoryEntriesAuditId = id,
             DirectoryEntryId = entryId,
@@ -197,7 +197,7 @@ namespace DirectoryManager.Data.Tests.RepositoriesTests.ImplementationsTests
             context.SaveChanges();
         }
 
-        private static DirectoryEntry Entry(int id, string key, DirectoryStatus status, int subId) => new ()
+        private static DirectoryEntry Entry(int id, string key, DirectoryStatus status, int subId) => new()
         {
             DirectoryEntryId = id,
             DirectoryEntryKey = key,
@@ -208,7 +208,7 @@ namespace DirectoryManager.Data.Tests.RepositoriesTests.ImplementationsTests
             CreateDate = Now.AddDays(-400),
         };
 
-        private static DirectoryEntryReview Review(int id, int entryId, ReviewModerationStatus status, byte? rating, DateTime when) => new ()
+        private static DirectoryEntryReview Review(int id, int entryId, ReviewModerationStatus status, byte? rating, DateTime when) => new()
         {
             DirectoryEntryReviewId = id,
             DirectoryEntryId = entryId,

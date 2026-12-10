@@ -22,6 +22,6 @@ namespace DirectoryManager.Web.Models
         public HashSet<int> SponsoredDirectoryEntryIds { get; set; }
 
         // (listing id, subcategory id) pairs with an active subcategory sponsorship.
-        public HashSet<(int DirectoryEntryId, int SubCategoryId)> SponsoredSubcategoryRows { get; set; } = new ();
+        public HashSet<(int DirectoryEntryId, int SubCategoryId)> SponsoredSubcategoryRows { get; set; } = new();
     }
 }

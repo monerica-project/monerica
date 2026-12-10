@@ -17,7 +17,7 @@ namespace DirectoryManager.SiteChecker.Helpers
 
         // check-host limits how fast a single client may submit checks, so we
         // serialize second-opinion calls.
-        private static readonly SemaphoreSlim Throttle = new (1, 1);
+        private static readonly SemaphoreSlim Throttle = new(1, 1);
 
         private readonly HttpClient http;
         private readonly DiagnosticLogger log;

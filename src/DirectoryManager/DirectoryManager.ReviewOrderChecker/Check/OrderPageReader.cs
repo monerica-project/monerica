@@ -3,9 +3,6 @@ using System.Text.Json;
 
 namespace DirectoryManager.ReviewOrderChecker.Check
 {
-    public sealed record RenderedPage(
-        bool Ok, string? FinalUrl, int? Status, string? Title, string Text, IReadOnlyList<string> Inputs, string? FillResult, string? Error, byte[]? Screenshot);
-
     public interface IOrderPageReader
     {
         /// <summary>Opens the page like a visitor; with <paramref name="fill"/>, types that one value into the page's lookup box first.</summary>
@@ -158,7 +155,7 @@ namespace DirectoryManager.ReviewOrderChecker.Check
         private static string? Truncate(string? s, int max) => s == null || s.Length <= max ? s : s[..max];
 
         private static RenderedPage Failed(string error) =>
-            new (false, null, null, null, string.Empty, Array.Empty<string>(), null, error, null);
+            new(false, null, null, null, string.Empty, Array.Empty<string>(), null, error, null);
 
         private static string Last(string s, int max) => s.Length <= max ? s : s[^max..];
     }

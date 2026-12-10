@@ -33,7 +33,7 @@ namespace DirectoryManager.Web.Controllers
 
         // Prevents double-POST without cookies or JS.
         // Only one POST per flowId runs at a time; duplicates wait for its outcome.
-        private static readonly FlowSubmitGuard SubmittedFlows = new ();
+        private static readonly FlowSubmitGuard SubmittedFlows = new();
 
         private readonly IMemoryCache cache;
         private readonly ICaptchaService captcha;

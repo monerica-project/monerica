@@ -2,6 +2,8 @@
 @using DirectoryManager.Data.Models
 @inject DirectoryManager.Web.Services.Interfaces.ICacheService cacheHelper
 @inject DirectoryManager.Data.Repositories.Interfaces.ISponsoredListingInvoiceRepository sponsorInvoiceRepository
+@inject DirectoryManager.Data.Repositories.Interfaces.IVerificationRequestRepository verificationRequestRepository
+@inject DirectoryManager.Data.Repositories.Interfaces.IProblemReportRepository problemReportRepository
 @model DirectoryEntryEditViewModel
 @using DirectoryManager.Data.Models.TransferModels
 @using DirectoryManager.Utilities.Helpers
@@ -56,6 +58,34 @@
         <text> | </text>
         <a href="@Url.Action("Advertiser", "SponsoredListingInvoice", new { directoryEntryId = Model.DirectoryEntryId })">Sponsor Invoices (@paidSponsorInvoices)</a>
     }
+    @{
+        // Verification requests and problem reports for this listing: each links to a page with all of them.
+        var verificationCounts = await verificationRequestRepository.CountByDirectoryEntryAsync(Model.DirectoryEntryId);
+        var problemCounts = await problemReportRepository.CountByDirectoryEntryAsync(Model.DirectoryEntryId);
+        var verificationTotal = verificationCounts.Values.Sum();
+        var verificationPending = verificationCounts.GetValueOrDefault(VerificationRequestStatus.Pending);
+        var problemTotal = problemCounts.Values.Sum();
+        var problemPending = problemCounts.GetValueOrDefault(ProblemReportStatus.Pending);
+    }
+    <p class="mb-1">
+        @if (verificationTotal > 0)
+        {
+            <a href="/admin/verification-requests?directoryEntryId=@Model.DirectoryEntryId">Verification Requests (@verificationTotal@(verificationPending > 0 ? $", {verificationPending} pending" : ""))</a>
+        }
+        else
+        {
+            <span class="text-muted">No verification requests</span>
+        }
+        |
+        @if (problemTotal > 0)
+        {
+            <a href="/admin/problem-reports?directoryEntryId=@Model.DirectoryEntryId">Problem Reports (@problemTotal@(problemPending > 0 ? $", {problemPending} pending" : ""))</a>
+        }
+        else
+        {
+            <span class="text-muted">No problem reports</span>
+        }
+    </p>
 
 <div class="mt-2">
     <strong>Review email notifications:</strong>

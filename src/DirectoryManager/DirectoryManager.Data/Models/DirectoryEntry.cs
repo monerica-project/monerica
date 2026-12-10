@@ -191,7 +191,7 @@ namespace DirectoryManager.Data.Models
         /// app name that's only in an additional link still finds the listing.
         /// </summary>
         [NotMapped]
-        public List<string> SearchAdditionalLinks { get; set; } = new ();
+        public List<string> SearchAdditionalLinks { get; set; } = new();
 
         /// <summary>A display-only copy (same references for collections and navigations).</summary>
         public DirectoryEntry ShallowCopy() => (DirectoryEntry)this.MemberwiseClone();

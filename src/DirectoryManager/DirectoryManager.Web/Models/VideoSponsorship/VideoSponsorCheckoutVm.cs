@@ -15,15 +15,15 @@ public class VideoSponsorCheckoutVm
     public string DirectoryEntryKey { get; set; } = string.Empty;
 
     // Type step: every enabled offer. Later steps: just the chosen one in SelectedOffer.
-    public List<VideoSponsorOfferRow> Offers { get; set; } = new ();
+    public List<VideoSponsorOfferRow> Offers { get; set; } = new();
 
     public VideoSponsorOfferRow? SelectedOffer { get; set; }
 
     // Videos step: what can be picked right now.
-    public List<VideoIdea> AvailableVideos { get; set; } = new ();
+    public List<VideoIdea> AvailableVideos { get; set; } = new();
 
     // Chosen videos (ids as a comma list for links/hidden fields).
-    public List<VideoIdea> SelectedVideos { get; set; } = new ();
+    public List<VideoIdea> SelectedVideos { get; set; } = new();
 
     public string SelectedVideoIds { get; set; } = string.Empty;
 

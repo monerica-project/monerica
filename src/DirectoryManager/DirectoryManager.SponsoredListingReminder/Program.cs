@@ -158,7 +158,7 @@ foreach (var listing in expiringListings)
                 .Replace(Tokens.SponsorshipTypePlaceholder, listing.SponsorshipType.ToString());
             var listingName = listing.DirectoryEntry?.Name ?? Tokens.DefaultListingName;
             var hoursLeft = SponsorReminderPlan.HoursLeft(now, listing.CampaignEndDate).ToString();
-            var expiresAt = listing.CampaignEndDate.ToString("d MMMM yyyy 'at' HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+            var expiresAt = listing.CampaignEndDate.ToString("yyyy-MM-dd HH:mm 'UTC'", System.Globalization.CultureInfo.InvariantCulture);
 
             // "main sponsor", "category sponsor (Exchanges)", "subcategory sponsor (VPNs)"
             string placement = "main sponsor";

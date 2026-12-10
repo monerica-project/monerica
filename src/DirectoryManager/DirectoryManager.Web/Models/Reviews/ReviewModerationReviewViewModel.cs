@@ -14,12 +14,12 @@ namespace DirectoryManager.Web.Models.Reviews
         // Read-only context captured at submission (e.g. receiving wallet address).
         public string? OrderProofContext { get; set; }
 
-        public List<int> SelectedTagIds { get; set; } = new ();
+        public List<int> SelectedTagIds { get; set; } = new();
 
-        public List<TagOption> AllTags { get; set; } = new ();
+        public List<TagOption> AllTags { get; set; } = new();
 
         /// <summary>Gets or sets the listing's other reviews (newest first) this review can be moved under as a reply.</summary>
-        public List<MoveTarget> MoveTargets { get; set; } = new ();
+        public List<MoveTarget> MoveTargets { get; set; } = new();
 
         public class MoveTarget
         {

@@ -263,7 +263,7 @@ namespace DirectoryManager.Web.Tests.Emails
 
         private sealed class Harness : IDisposable
         {
-            private readonly MemoryCache memoryCache = new (new MemoryCacheOptions());
+            private readonly MemoryCache memoryCache = new(new MemoryCacheOptions());
             private readonly IDataProtectionProvider dataProtection = new EphemeralDataProtectionProvider();
 
             public Harness()
@@ -290,9 +290,9 @@ namespace DirectoryManager.Web.Tests.Emails
 
             public ApplicationDbContext Db { get; }
 
-            public FakeEmailService Mail { get; } = new ();
+            public FakeEmailService Mail { get; } = new();
 
-            public UnsubscribeTokenSigner Signer { get; } = new (Secret);
+            public UnsubscribeTokenSigner Signer { get; } = new(Secret);
 
             public EmailSubscriptionController Controller { get; }
 
@@ -300,7 +300,7 @@ namespace DirectoryManager.Web.Tests.Emails
             {
                 this.NewRequest();
                 CaptchaTools.Store(this.Controller.HttpContext, "newsletter", solveCaptcha ? "ABCDE" : "ZZZZZ");
-                this.SetForm(new () { ["Captcha"] = "ABCDE", ["Email"] = email });
+                this.SetForm(new() { ["Captcha"] = "ABCDE", ["Email"] = email });
                 return await this.Controller.Subscribe(new EmailSubscribeModel { Email = email, Captcha = "ABCDE" });
             }
 
@@ -315,7 +315,7 @@ namespace DirectoryManager.Web.Tests.Emails
             {
                 this.NewRequest();
                 this.Db.ChangeTracker.Clear();
-                this.SetForm(new () { ["List-Unsubscribe"] = "One-Click" });
+                this.SetForm(new() { ["List-Unsubscribe"] = "One-Click" });
                 return this.Controller.OneClickUnsubscribePost(email, token);
             }
 
@@ -369,7 +369,7 @@ namespace DirectoryManager.Web.Tests.Emails
 
         private sealed class FakeEmailService : IEmailService
         {
-            public List<(string Subject, string Text, string Html, List<string> Recipients)> Sent { get; } = new ();
+            public List<(string Subject, string Text, string Html, List<string> Recipients)> Sent { get; } = new();
 
             public Task SendEmailAsync(string subject, string plainTextContent, string htmlContent, List<string> recipients)
             {
@@ -395,7 +395,7 @@ namespace DirectoryManager.Web.Tests.Emails
 
         private sealed class TestSession : ISession
         {
-            private readonly Dictionary<string, byte[]> store = new ();
+            private readonly Dictionary<string, byte[]> store = new();
 
             public bool IsAvailable => true;
 

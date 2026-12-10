@@ -2,7 +2,7 @@ namespace DirectoryManager.Web.Models.VideoSponsorship;
 
 public class VideoSponsorExamplesVm
 {
-    public List<VideoSponsorPublicRow> Rows { get; set; } = new ();
+    public List<VideoSponsorPublicRow> Rows { get; set; } = new();
 
     public int Page { get; set; }
 

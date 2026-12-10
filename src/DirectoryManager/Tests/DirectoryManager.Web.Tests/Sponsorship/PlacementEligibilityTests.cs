@@ -6,7 +6,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
     // Waitlist "Eligible now": the same rules checkout uses, for one exact placement.
     public class PlacementEligibilityTests
     {
-        private static readonly DateTime Now = new (2026, 10, 26, 0, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime Now = new(2026, 10, 26, 0, 0, 0, DateTimeKind.Utc);
         private static readonly DateTime Old = Now.AddDays(-400);
         private const int Min = 90;
         private const int Hosting = 22;

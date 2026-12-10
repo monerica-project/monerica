@@ -118,5 +118,4 @@ namespace DirectoryManager.Web.Services.Implementations
         }
     }
 
-    public sealed record SponsorableScopes(IReadOnlySet<int> Categories, IReadOnlySet<int> Subcategories);
 }

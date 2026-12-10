@@ -12,5 +12,5 @@ public class VideoSponsorListingRow
 
     public bool CanSponsor { get; set; }
 
-    public List<string> Reasons { get; set; } = new ();
+    public List<string> Reasons { get; set; } = new();
 }

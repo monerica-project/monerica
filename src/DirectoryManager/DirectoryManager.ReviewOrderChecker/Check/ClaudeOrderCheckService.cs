@@ -6,21 +6,6 @@ using DirectoryManager.Data.Enums;
 
 namespace DirectoryManager.ReviewOrderChecker.Check
 {
-    public sealed record ClaudeResult(string? Json, string Model, int InputTokens, int OutputTokens, string? Error, bool Transient)
-    {
-        public int Attempts { get; init; }
-
-        public int? HttpStatus { get; init; }
-
-        public int DurationMs { get; init; }
-
-        public string? StopReason { get; init; }
-
-        public string? RequestText { get; init; }
-
-        public int SystemPromptChars { get; init; }
-    }
-
     public interface IClaudeOrderCheckService
     {
         Task<ClaudeResult> CheckAsync(string dossier, byte[]? screenshotJpeg, IReadOnlyList<string> issueTagNames, CancellationToken ct);

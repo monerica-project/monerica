@@ -10,9 +10,9 @@ namespace DirectoryManager.Web.Revenue
 
         public RevenueBasis Basis { get; init; }
 
-        public List<RevenueSourceTotal> Totals { get; init; } = new ();
+        public List<RevenueSourceTotal> Totals { get; init; } = new();
 
-        public List<RevenueMonth> Months { get; init; } = new ();
+        public List<RevenueMonth> Months { get; init; } = new();
 
         public decimal GrandTotal => this.Totals.Sum(t => t.AmountUsd);
     }

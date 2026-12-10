@@ -13,7 +13,7 @@ namespace DirectoryManager.Web.Tests.Members
     public class MemberAccountControllerTests
     {
         private static readonly DirectoryManager.Web.Helpers.MemberAssignedUsername Assigned =
-            new (new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider());
+            new(new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider());
 
         [Fact]
         public async Task Register_WithCaptcha_CreatesMember_SignsInWithTheMemberCookieOnly()

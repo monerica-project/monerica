@@ -12,6 +12,6 @@
         public string Subcategory { get; set; } = "";
 
         public bool CanAdvertise { get; set; }
-        public List<string> Reasons { get; set; } = new ();
+        public List<string> Reasons { get; set; } = new();
     }
 }

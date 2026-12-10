@@ -18,7 +18,7 @@ namespace DirectoryManager.Data.Repositories.Implementations
         // this was stretched by the "full amount received" webhook.
         private const int FullPaymentHoldMarkerMinutes = 45;
 
-        private static readonly SemaphoreSlim CreateLock = new (1, 1);
+        private static readonly SemaphoreSlim CreateLock = new(1, 1);
 
         private readonly IApplicationDbContext context;
 

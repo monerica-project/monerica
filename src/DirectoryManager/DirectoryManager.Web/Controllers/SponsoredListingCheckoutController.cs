@@ -1041,7 +1041,7 @@ namespace DirectoryManager.Web.Controllers
 
                     // Use Due when non-zero, fall back to Amount (covers post-payment state
                     // where Due drops to "0" but Amount still holds the original figure).
-                    vm.AmountDue = xmrMethod.Due is not(null or "0" or "0.0" or "")
+                    vm.AmountDue = xmrMethod.Due is not (null or "0" or "0.0" or "")
                         ? xmrMethod.Due
                         : xmrMethod.Amount ?? string.Empty;
 

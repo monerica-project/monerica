@@ -20,9 +20,9 @@ namespace DirectoryManager.Web.Models.Members
 
         public bool LinkedKeyBlocked { get; set; }
 
-        public PostStatusCounts Reviews { get; set; } = new ();
+        public PostStatusCounts Reviews { get; set; } = new();
 
-        public PostStatusCounts Replies { get; set; } = new ();
+        public PostStatusCounts Replies { get; set; } = new();
 
         public DateTime? LastPostUtc { get; set; }
 

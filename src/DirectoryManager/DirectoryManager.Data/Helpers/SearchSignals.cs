@@ -3,7 +3,7 @@ namespace DirectoryManager.Data.Helpers
     /// <summary>Signals for the whole directory plus the site-wide average rating.</summary>
     public sealed class SearchSignals
     {
-        public static readonly SearchSignals None = new ();
+        public static readonly SearchSignals None = new();
 
         public IReadOnlyDictionary<int, SearchListingSignals> ByEntryId { get; init; } = new Dictionary<int, SearchListingSignals>();
 

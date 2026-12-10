@@ -17,6 +17,71 @@ namespace DirectoryManager.Data.Helpers
             value?.Replace("\r\n", "\n").Replace('\r', '\n');
 
         /// <summary>
+        /// Adds an automated reason (for example "site offline (clearnet link offline)") to a listing
+        /// note without going over <see cref="NoteMaxLength"/>. The reason is always kept whole; when
+        /// the result would be too long, the existing note is shortened at a word break and marked
+        /// with "…". A note that already contains the reason is not changed.
+        /// </summary>
+        public static string AppendToNote(string? existingNote, string addition, int maxLength = NoteMaxLength)
+        {
+            const string separator = " | ";
+            const string ellipsis = "\u2026";
+            var reason = (addition ?? string.Empty).Trim();
+            var note = NormalizeLineBreaks(existingNote)?.Trim() ?? string.Empty;
+
+            if (reason.Length == 0)
+            {
+                return TrimAtWord(note, maxLength);
+            }
+
+            if (reason.Length >= maxLength)
+            {
+                return reason[..maxLength];
+            }
+
+            if (note.Length == 0)
+            {
+                return reason;
+            }
+
+            if (note.Contains(reason, StringComparison.OrdinalIgnoreCase))
+            {
+                return note.Length <= maxLength ? note : TrimAtWord(note, maxLength);
+            }
+
+            var combined = note + separator + reason;
+            if (combined.Length <= maxLength)
+            {
+                return combined;
+            }
+
+            var room = maxLength - separator.Length - reason.Length - ellipsis.Length;
+            if (room < 1)
+            {
+                return reason;
+            }
+
+            return TrimAtWord(note, room) + ellipsis + separator + reason;
+        }
+
+        private static string TrimAtWord(string text, int maxLength)
+        {
+            if (text.Length <= maxLength)
+            {
+                return text;
+            }
+
+            var cut = text[..maxLength];
+            var space = cut.LastIndexOf(' ');
+            if (space > maxLength / 2)
+            {
+                cut = cut[..space];
+            }
+
+            return cut.TrimEnd(' ', ',', ';', '.', '|', '-');
+        }
+
+        /// <summary>
         /// True when the text is written in capitals ("HIGH-RISK INFRASTRUCTURE DISTRIBUTED FAILOVER
         /// NETWORK"). Short all-caps words (tickers like BTC, USDT, MATIC; acronyms like VPS, KYC, RDP)
         /// are fine: only words of 6+ letters count, and the text shouts when at least 3 of them

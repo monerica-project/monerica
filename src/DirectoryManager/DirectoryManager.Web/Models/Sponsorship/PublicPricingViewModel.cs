@@ -18,7 +18,7 @@ namespace DirectoryManager.Web.Models.Sponsorship
         /// <summary>Selected preset window in days (30 / 60 / 90 / 180). Never exceeds 180.</summary>
         public int RangeDays { get; set; } = 180;
 
-        public List<SelectListItem> RangeOptions { get; set; } = new ();
+        public List<SelectListItem> RangeOptions { get; set; } = new();
 
         /// <summary>null = compare all placement types in one chart; otherwise a single type.</summary>
         public SponsorshipType? SponsorshipType { get; set; }
@@ -31,7 +31,7 @@ namespace DirectoryManager.Web.Models.Sponsorship
 
         public string? PlacementLabel { get; set; }
 
-        public List<SelectListItem> PlacementOptions { get; set; } = new ();
+        public List<SelectListItem> PlacementOptions { get; set; } = new();
 
         public int WindowDays { get; set; } = 180;
     }

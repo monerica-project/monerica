@@ -1200,17 +1200,17 @@ namespace DirectoryManager.Data.Repositories.Implementations
             q.Where(r =>
                 r.AuthorFingerprint != null && r.AuthorFingerprint != "" &&
                 (
-                    EF.Functions.ILike(r.AuthorFingerprint, n.pattern) ||
-                    (n.rootPattern != null && EF.Functions.ILike(r.AuthorFingerprint, n.rootPattern)) ||
-                    (n.compactPattern != null && EF.Functions.ILike(r.AuthorFingerprint.Replace(" ", ""), n.compactPattern))));
+                    EF.Functions.ILike(r.AuthorFingerprint, n.Pattern) ||
+                    (n.RootPattern != null && EF.Functions.ILike(r.AuthorFingerprint, n.RootPattern)) ||
+                    (n.CompactPattern != null && EF.Functions.ILike(r.AuthorFingerprint.Replace(" ", ""), n.CompactPattern))));
 
             IQueryable<DirectoryEntryReviewComment> ReplyAuthorFilter(IQueryable<DirectoryEntryReviewComment> q) =>
                 q.Where(c =>
                     c.AuthorFingerprint != null && c.AuthorFingerprint != "" &&
                     (
-                        EF.Functions.ILike(c.AuthorFingerprint, n.pattern) ||
-                        (n.rootPattern != null && EF.Functions.ILike(c.AuthorFingerprint, n.rootPattern)) ||
-                        (n.compactPattern != null && EF.Functions.ILike(c.AuthorFingerprint.Replace(" ", ""), n.compactPattern))));
+                        EF.Functions.ILike(c.AuthorFingerprint, n.Pattern) ||
+                        (n.RootPattern != null && EF.Functions.ILike(c.AuthorFingerprint, n.RootPattern)) ||
+                        (n.CompactPattern != null && EF.Functions.ILike(c.AuthorFingerprint.Replace(" ", ""), n.CompactPattern))));
 
             var entryFilter = this.context.DirectoryEntries.AsNoTracking().AsQueryable();
             if (!includeRemoved)
@@ -1275,11 +1275,11 @@ namespace DirectoryManager.Data.Repositories.Implementations
         private sealed record CachedSearchIndex(DirectorySearchEngine.SearchIndex Index, string Fingerprint);
 
         private sealed record AuthorSearchTerm(
-            string term,
-            string pattern,
-            string? rootPattern,
-            string compact,
-            string? compactPattern);
+            string Term,
+            string Pattern,
+            string? RootPattern,
+            string Compact,
+            string? CompactPattern);
 
         private static AuthorSearchTerm NormalizeAuthorSearch(string q)
         {

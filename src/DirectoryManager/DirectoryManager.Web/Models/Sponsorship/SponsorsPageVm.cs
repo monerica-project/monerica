@@ -11,7 +11,7 @@ namespace DirectoryManager.Web.Models.Sponsorship
     {
         public DateTime CurrentUtc { get; set; } = DateTime.UtcNow;
 
-        public List<CurrentSponsorItemVm> CurrentSponsors { get; set; } = new ();
+        public List<CurrentSponsorItemVm> CurrentSponsors { get; set; } = new();
 
         public RecentPaidVm? RecentPaid { get; set; }
 
@@ -29,6 +29,6 @@ namespace DirectoryManager.Web.Models.Sponsorship
         public ListingInventoryModel? MainSponsorInventory { get; set; }
 
         /// <summary>Price ranges per placement type (Main / Category / Subcategory).</summary>
-        public List<SponsorshipPricingSummaryVm> PricingSummaries { get; set; } = new ();
+        public List<SponsorshipPricingSummaryVm> PricingSummaries { get; set; } = new();
     }
 }

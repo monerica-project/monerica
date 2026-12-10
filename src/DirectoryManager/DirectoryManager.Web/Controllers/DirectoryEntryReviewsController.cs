@@ -28,7 +28,7 @@ namespace DirectoryManager.Web.Controllers
         private static readonly char[] CodeAlphabet = StringConstants.CodeAlphabet.ToCharArray();
 
         // Prevents double-POST without cookies or JS.
-        private static readonly FlowSubmitGuard SubmittedFlows = new ();
+        private static readonly FlowSubmitGuard SubmittedFlows = new();
 
         private readonly IMemoryCache cache;
         private readonly ICaptchaService captcha;

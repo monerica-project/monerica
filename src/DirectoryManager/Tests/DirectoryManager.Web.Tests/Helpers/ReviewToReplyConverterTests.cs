@@ -7,7 +7,7 @@ namespace DirectoryManager.Web.Tests.Helpers
 {
     public class ReviewToReplyConverterTests
     {
-        private static DirectoryEntryReview Review(int id, int entryId, string body = "Thanks, it worked for me too.", string? title = null) => new ()
+        private static DirectoryEntryReview Review(int id, int entryId, string body = "Thanks, it worked for me too.", string? title = null) => new()
         {
             DirectoryEntryReviewId = id,
             DirectoryEntryId = entryId,

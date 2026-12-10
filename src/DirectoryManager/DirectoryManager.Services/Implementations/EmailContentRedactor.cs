@@ -28,18 +28,18 @@ namespace DirectoryManager.Services.Implementations
 
         // name=value after ? & ; (the ; also catches "&amp;" in HTML). The value runs to the next
         // separator, quote, bracket or whitespace.
-        private static readonly Regex SecretQueryParam = new (
+        private static readonly Regex SecretQueryParam = new(
             @"(?<=[?&;])(?<name>token|access_token|refresh_token|id_token|code|key|apikey|api_key|secret|sig|signature|password|pass|pwd|otp|auth|reset|resettoken|confirm|invoiceid)=(?<value>[^&;\s""'<>#\])]+)",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             Timeout);
 
         // BTCPay checkout links: https://host/i/<invoiceId> (also /invoice?id=<invoiceId>).
-        private static readonly Regex BtcPayInvoicePath = new (
+        private static readonly Regex BtcPayInvoicePath = new(
             @"(?<prefix>https?://[^\s""'<>/]+(?:/[^\s""'<>]*?)?/i/)(?<value>[A-Za-z0-9_-]{6,})",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             Timeout);
 
-        private static readonly Regex InvoiceIdQuery = new (
+        private static readonly Regex InvoiceIdQuery = new(
             @"(?<prefix>/invoice\?(?:[^\s""'<>#]*?(?:&|&amp;))?id=)(?<value>[^&;\s""'<>#]+)",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             Timeout);

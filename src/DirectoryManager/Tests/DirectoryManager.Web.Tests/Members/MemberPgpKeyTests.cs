@@ -20,8 +20,8 @@ namespace DirectoryManager.Web.Tests.Members
     public class MemberPgpKeyTests
     {
         // Keys are slow-ish to generate; share a few across tests (public material + test secrets only).
-        private static readonly Lazy<MemberPgpTestKeys.TestKey> KeyA = new (() => MemberPgpTestKeys.Generate("A <a@example.com>"));
-        private static readonly Lazy<MemberPgpTestKeys.TestKey> KeyB = new (() => MemberPgpTestKeys.Generate("B <b@example.com>"));
+        private static readonly Lazy<MemberPgpTestKeys.TestKey> KeyA = new(() => MemberPgpTestKeys.Generate("A <a@example.com>"));
+        private static readonly Lazy<MemberPgpTestKeys.TestKey> KeyB = new(() => MemberPgpTestKeys.Generate("B <b@example.com>"));
 
         [Fact]
         public async Task Link_HappyPath_SavesTheChallengeKeysFingerprint_CodeIsOneTime()

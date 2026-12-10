@@ -5,7 +5,7 @@ namespace DirectoryManager.Web.Helpers
 {
     public static class CachePrefixManager
     {
-        private static readonly ConcurrentDictionary<string, CancellationTokenSource> PrefixTokens = new ();
+        private static readonly ConcurrentDictionary<string, CancellationTokenSource> PrefixTokens = new();
 
         public static IChangeToken GetToken(string prefix)
         {

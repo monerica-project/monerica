@@ -117,6 +117,13 @@ namespace DirectoryManager.Web.Extensions
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("DirectoryManager/1.0");
             });
 
+            // XMR/USD daily prices (MoneroMarketCap API) to value imported wallet donations.
+            services.AddHttpClient<DirectoryManager.Web.Services.Pricing.XmrPriceHistoryClient>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(20);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("DirectoryManager/1.0");
+            });
+
             services.AddScoped<ISponsorTickerService, SponsorTickerService>();
             services.AddScoped<IDonationPaymentService, DonationPaymentService>();
 

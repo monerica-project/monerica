@@ -24,7 +24,7 @@ namespace DirectoryManager.Web.Tests.Helpers
 
         private const string Fingerprint = "9D0E384F22B570EC86414A3405454289B12D11DE";
 
-        private static Submission Reviewed(string? submittedKey, string? proposedKey) => new ()
+        private static Submission Reviewed(string? submittedKey, string? proposedKey) => new()
         {
             Name = "LNVPS",
             Link = "https://lnvps.net/",

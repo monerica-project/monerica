@@ -4,7 +4,7 @@ namespace DirectoryManager.Web.Models.Members
 {
     public sealed class KeyDetailViewModel
     {
-        public KeyRow Key { get; set; } = new ();
+        public KeyRow Key { get; set; } = new();
 
         /// <summary>True when nothing was ever posted with this key (it can still be blocked).</summary>
         public bool HasNoPosts { get; set; }
@@ -15,6 +15,6 @@ namespace DirectoryManager.Web.Models.Members
         /// <summary>Posts hidden by the key block that unblocking can put back in the queue.</summary>
         public int HiddenByBlockCount { get; set; }
 
-        public UserPostsPage Posts { get; set; } = new ();
+        public UserPostsPage Posts { get; set; } = new();
     }
 }

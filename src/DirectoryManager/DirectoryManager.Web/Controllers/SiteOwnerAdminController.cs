@@ -44,7 +44,7 @@ namespace DirectoryManager.Web.Controllers
 
         private static readonly char[] CodeAlphabet = StringConstants.CodeAlphabet.ToCharArray();
 
-        private static readonly PendingFlowLimiter PendingFlows = new (MaxPendingFlowsPerListing, MaxPendingFlowsTotal);
+        private static readonly PendingFlowLimiter PendingFlows = new(MaxPendingFlowsPerListing, MaxPendingFlowsTotal);
 
         private readonly IMemoryCache cache;
         private readonly IPgpService pgp;
@@ -866,8 +866,8 @@ namespace DirectoryManager.Web.Controllers
             public string OwnerFingerprint { get; set; } = string.Empty;
             public DateTime SessionExpiresUtc { get; set; }
 
-            public List<DirectoryEntryReview> Reviews { get; set; } = new ();
-            public Dictionary<int, List<DirectoryEntryReviewComment>> RepliesByReviewId { get; set; } = new ();
+            public List<DirectoryEntryReview> Reviews { get; set; } = new();
+            public Dictionary<int, List<DirectoryEntryReviewComment>> RepliesByReviewId { get; set; } = new();
 
             public int CurrentPage { get; set; }
             public int TotalPages { get; set; }

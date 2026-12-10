@@ -5,19 +5,6 @@ using DirectoryManager.Data.Enums;
 
 namespace DirectoryManager.TermsWatcher.Watch
 {
-    public sealed record TermsAiResult(string? Json, string Model, int InputTokens, int OutputTokens, string? Error, bool OutOfCredit)
-    {
-        public int Attempts { get; init; }
-
-        public int? HttpStatus { get; init; }
-
-        public int DurationMs { get; init; }
-
-        public string? StopReason { get; init; }
-
-        public int SystemPromptChars { get; init; }
-    }
-
     public interface IClaudeTermsService
     {
         Task<TermsAiResult> CompareAsync(string userText, CancellationToken ct);
@@ -71,7 +58,7 @@ confidence: 0 to 1.
 """;
         }
 
-        public static JsonObject Schema() => new ()
+        public static JsonObject Schema() => new()
         {
             ["type"] = "object",
             ["additionalProperties"] = false,
@@ -119,7 +106,7 @@ confidence: 0 to 1.
             int attempts = 0;
             int? lastStatus = null;
             string? lastError = null;
-            TermsAiResult Done(TermsAiResult r) => new (r.Json, r.Model, r.InputTokens, r.OutputTokens, r.Error, r.OutOfCredit)
+            TermsAiResult Done(TermsAiResult r) => new(r.Json, r.Model, r.InputTokens, r.OutputTokens, r.Error, r.OutOfCredit)
             {
                 StopReason = r.StopReason,
                 Attempts = attempts,

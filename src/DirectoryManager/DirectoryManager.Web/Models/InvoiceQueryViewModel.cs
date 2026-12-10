@@ -39,7 +39,7 @@ namespace DirectoryManager.Web.Models
             this.PaidThroughDateUtc?.ToUniversalTime().ToString(StringConstants.DateFormat);
 
         public Currency DisplayCurrency { get; set; } = Currency.USD;
-        public List<SelectListItem> DisplayCurrencyOptions { get; set; } = new ();
+        public List<SelectListItem> DisplayCurrencyOptions { get; set; } = new();
         public decimal TotalInDisplayCurrency { get; set; }
 
         public DateTime StartDate { get; set; }
@@ -74,13 +74,13 @@ namespace DirectoryManager.Web.Models
 
         // NEW: Subcategory filter
         public int? SubCategoryId { get; set; }
-        public List<SelectListItem> SubCategoryOptions { get; set; } = new ();
+        public List<SelectListItem> SubCategoryOptions { get; set; } = new();
 
         public decimal? AverageUsdPerXmr { get; set; }
         public decimal? ImpliedTotalInXmrAtAvg { get; set; }
 
         // Income broken down by advertiser country code (display-currency totals),
         // ordered highest-paying first. Respects the same window/sponsorship/subcategory filters.
-        public List<DirectoryManager.Web.Models.Reports.CountryRevenueRow> CountryRevenueRows { get; set; } = new ();
+        public List<DirectoryManager.Web.Models.Reports.CountryRevenueRow> CountryRevenueRows { get; set; } = new();
     }
 }

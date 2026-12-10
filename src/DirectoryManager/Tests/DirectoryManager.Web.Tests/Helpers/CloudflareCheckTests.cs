@@ -9,7 +9,7 @@ namespace DirectoryManager.Web.Tests.Helpers
 {
     public class CloudflareCheckTests
     {
-        private static readonly DateTime D0 = new (2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime D0 = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
 
         [Theory]
         [InlineData("104.16.0.1", true)]
@@ -76,7 +76,7 @@ namespace DirectoryManager.Web.Tests.Helpers
             Assert.Equal("No", change.NewValue);
         }
 
-        private static DirectoryEntriesAudit Snapshot(DateTime at, CloudflareUsage cloudflare) => new ()
+        private static DirectoryEntriesAudit Snapshot(DateTime at, CloudflareUsage cloudflare) => new()
         {
             DirectoryEntryId = 1,
             Name = "e1",

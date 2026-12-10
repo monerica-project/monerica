@@ -79,6 +79,6 @@ namespace DirectoryManager.ReviewModerator.Abstractions
                 or OrderProofStatus.Cancelled;
 
         public static OrderProofResult Unknown(string? note = null) =>
-            new () { Status = OrderProofStatus.Unknown, Note = note };
+            new() { Status = OrderProofStatus.Unknown, Note = note };
     }
 }

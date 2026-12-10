@@ -14,6 +14,6 @@
         public int TotalPurchasedDaysExclusive { get; set; }
         public decimal AverageUsdPerDayAllTime { get; set; }
 
-        public List<AdvertiserInvoiceRow> Rows { get; set; } = new ();
+        public List<AdvertiserInvoiceRow> Rows { get; set; } = new();
     }
 }

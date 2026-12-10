@@ -83,7 +83,7 @@ namespace DirectoryManager.DisplayFormatting.Helpers
                     string? reviewsUrl = BuildReviewsUrl(rootUrl, model.ItemPath);
                     if (!string.IsNullOrWhiteSpace(reviewsUrl))
                     {
-                        sb.Append($"<a class=\"sponsor-leave-review\" href=\"{reviewsUrl}\" " +
+                        sb.Append($"<a class=\"backer-leave-review\" href=\"{reviewsUrl}\" " +
                             "style=\"font-size:.85rem;color:var(--cyan);text-decoration:none;white-space:nowrap;\">" +
                             "&#9734; Leave a review</a><br />");
                     }
@@ -105,7 +105,7 @@ namespace DirectoryManager.DisplayFormatting.Helpers
                 string? profileUrl = BuildReviewsUrl(rootUrl, model.ItemPath)?.Replace("#reviews", string.Empty);
                 if (!string.IsNullOrWhiteSpace(profileUrl))
                 {
-                    sb.Append($"<br /><a class=\"sponsor-entry-profile-link no-app-link\" href=\"{profileUrl}\">See profile</a>");
+                    sb.Append($"<br /><a class=\"backer-entry-profile-link no-app-link\" href=\"{profileUrl}\">See profile</a>");
                 }
             }
 
@@ -172,7 +172,7 @@ namespace DirectoryManager.DisplayFormatting.Helpers
             string domain = (rootUrl ?? string.Empty).TrimEnd('/');
 
             var liClasses = model.IsSponsored
-                ? "search-result-item sponsored"
+                ? "search-result-item is-paid"
                 : "search-result-item";
 
             var sb = new StringBuilder();
@@ -367,7 +367,7 @@ namespace DirectoryManager.DisplayFormatting.Helpers
             sb.Append("<li");
             if (model.IsSponsored && model.DisplayAsSponsoredItem)
             {
-                sb.Append(@" class=""sponsored"" ");
+                sb.Append(@" class=""is-paid"" ");
             }
 
             sb.Append(">");

@@ -750,7 +750,7 @@ namespace DirectoryManager.Web.Charting
                 if (latest != null)
                 {
                     var length = $"{latest.Days} days";
-                    parts.Add($"last bought {latest.Day.ToString("MMM d", culture)} at {PerDay(latest.ListPerDay)}/day ({length})");
+                    parts.Add($"last bought {latest.Day.ToString("yyyy-MM-dd", culture)} at {PerDay(latest.ListPerDay)}/day ({length})");
                 }
 
                 return parts.Count == 0 ? null : string.Join("  ·  ", parts);
@@ -866,7 +866,7 @@ namespace DirectoryManager.Web.Charting
             Currency displayCurrency,
             string? filterLabel = null)
         {
-            var list = invoices?.ToList() ?? new ();
+            var list = invoices?.ToList() ?? new();
             if (list.Count == 0)
             {
                 return Array.Empty<byte>();
@@ -1599,7 +1599,7 @@ namespace DirectoryManager.Web.Charting
         private static void ApplyMonthCategoryTicks(ScottPlot.Plot plt, IReadOnlyList<DateTime> months)
         {
             double[] ticks = Enumerable.Range(0, months.Count).Select(i => (double)i).ToArray();
-            string[] labels = months.Select(m => $"{m.ToString(DirectoryManager.Common.Constants.StringConstants.MonthAbbrFormat)}\n{m.ToString(DirectoryManager.Common.Constants.StringConstants.YearFormat)}").ToArray(); // two-line labels
+            string[] labels = months.Select(m => m.ToString(DirectoryManager.Common.Constants.StringConstants.MonthYearFormat, CultureInfo.InvariantCulture)).ToArray();
 
             plt.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks, labels);
 

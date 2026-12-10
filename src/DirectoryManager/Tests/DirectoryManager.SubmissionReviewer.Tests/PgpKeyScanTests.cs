@@ -23,7 +23,7 @@ namespace DirectoryManager.SubmissionReviewer.Tests
             "=71iA\n" +
             "-----END PGP PUBLIC KEY BLOCK-----\n";
 
-        private static readonly Uri Home = new ("https://lnvps.net/");
+        private static readonly Uri Home = new("https://lnvps.net/");
 
         [Fact] // HAPPY: a plain .asc file comes back unchanged
         public void Extract_PlainKeyFile()
@@ -109,7 +109,7 @@ namespace DirectoryManager.SubmissionReviewer.Tests
 
             public KeyFetcher(Dictionary<string, string> bodies) => this.bodies = bodies;
 
-            public List<string> Requested { get; } = new ();
+            public List<string> Requested { get; } = new();
 
             public Task<FetchResult> FetchAsync(string url, CancellationToken ct)
             {

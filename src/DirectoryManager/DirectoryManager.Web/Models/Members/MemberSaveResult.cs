@@ -17,9 +17,9 @@ namespace DirectoryManager.Web.Models.Members
         public int? Id { get; set; }
 
         /// <summary>Form errors keyed by field name ("" = whole form).</summary>
-        public Dictionary<string, string> Errors { get; } = new ();
+        public Dictionary<string, string> Errors { get; } = new();
 
-        public static MemberSaveResult Denied() => new () { NotAllowed = true };
+        public static MemberSaveResult Denied() => new() { NotAllowed = true };
 
         public MemberSaveResult Error(string field, string message)
         {

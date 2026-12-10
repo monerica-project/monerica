@@ -31,9 +31,9 @@
                 @foreach (var item in Model.Items)
                 {
                     var isMain = item.SponsorshipTypeEnum == SponsorshipType.MainSponsor;
-                    <tr class="@(isMain ? "sponsor-row-main" : "")">
+                    <tr class="@(isMain ? "backer-row-main" : "")">
                             <td>@item.PaidUtc.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat)</td>
-                        <td>@if (isMain) { <strong class="sponsor-type-main">&#9733; @item.SponsorshipType</strong> } else { @item.SponsorshipType }</td>
+                        <td>@if (isMain) { <strong class="backer-type-main">&#9733; @item.SponsorshipType</strong> } else { @item.SponsorshipType }</td>
                         <td>
                             @if (!string.IsNullOrWhiteSpace(item.ListingUrl))
                             {

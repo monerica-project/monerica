@@ -17,7 +17,7 @@ namespace DirectoryManager.Web.Controllers
     public class DonationWebhookController : Controller
     {
         // Events that can mean money arrived. Created/expired-without-payment are ignored.
-        private static readonly HashSet<string> PaymentEvents = new (StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> PaymentEvents = new(StringComparer.OrdinalIgnoreCase)
         {
             "InvoiceReceivedPayment", "InvoiceProcessing", "InvoicePaymentSettled", "InvoiceSettled", "InvoiceExpired",
         };

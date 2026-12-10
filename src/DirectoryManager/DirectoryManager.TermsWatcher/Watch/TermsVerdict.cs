@@ -8,12 +8,12 @@ namespace DirectoryManager.TermsWatcher.Watch
 
         public string Summary { get; set; } = string.Empty;
 
-        public List<string> Suggestions { get; set; } = new ();
+        public List<string> Suggestions { get; set; } = new();
 
         public decimal Confidence { get; set; }
 
         /// <summary>Corrected values per field (kyc_policy, restricted_countries, vpn_policy, tor_policy, other_restrictions); only fields that must change.</summary>
-        public Dictionary<string, string> Fields { get; set; } = new (StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, string> Fields { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
         public static TermsVerdict? TryParse(string? json)
         {

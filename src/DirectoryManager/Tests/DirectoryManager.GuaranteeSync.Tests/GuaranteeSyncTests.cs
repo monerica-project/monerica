@@ -112,6 +112,6 @@ namespace DirectoryManager.GuaranteeSync.Tests
             db.DirectoryEntryGuarantees.Add(new DirectoryEntryGuarantee { DirectoryEntryId = entryId, SortOrder = sort, Link = link, Amount = amount, Currency = currency, CreatedByUserId = "test" });
 
         private static ApplicationDbContext NewContext() =>
-            new (new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase($"guar-{Guid.NewGuid():N}").Options);
+            new(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase($"guar-{Guid.NewGuid():N}").Options);
     }
 }

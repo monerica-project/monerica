@@ -73,7 +73,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         }
 
         private static ApplicationDbContext NewDb() =>
-            new (new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase($"hold-align-{Guid.NewGuid()}").Options);
+            new(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase($"hold-align-{Guid.NewGuid()}").Options);
 
         private static async Task<Guid> SeedAsync(ApplicationDbContext db, PaymentStatus status, DateTime made, DateTime holdEnds, int? liveListingId)
         {

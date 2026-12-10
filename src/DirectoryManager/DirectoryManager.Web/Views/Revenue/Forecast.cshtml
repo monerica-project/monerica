@@ -13,7 +13,7 @@
     var qStream = q + (Model.Stream is RevenueSource qs ? "&stream=" + qs : "");
     var all = Model.Stream == null;
     var learnFrom = DateTime.UtcNow.Date.AddDays(-365 * Model.LookbackYears);
-    string Fmt(DateTime d) => d.ToString("MMM yyyy", CultureInfo.InvariantCulture);
+    string Fmt(DateTime d) => d.ToString("yyyy-MM", CultureInfo.InvariantCulture);
     var v = r.AsOfUtc.ToString(DirectoryManager.Common.Constants.StringConstants.CompactDateFormat, CultureInfo.InvariantCulture);
     var lowPct = (100 - Model.ConfidencePercent) / 2;
     var highPct = 100 - lowPct;

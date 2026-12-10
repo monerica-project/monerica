@@ -12,10 +12,10 @@
         // Display formats (all times on the site are UTC).
         public const string DateTimeShortFormat = "yyyy-MM-dd HH:mm";
         public const string DateTimeLongFormat = "yyyy-MM-dd HH:mm:ss";
-        public const string FriendlyDateFormat = "MMM d, yyyy";
-        public const string MonthYearFormat = "MMM yyyy";
-        public const string MonthDayFormat = "MMM d";
-        public const string MonthAbbrFormat = "MMM";
+        public const string FriendlyDateFormat = "yyyy-MM-dd";
+        public const string MonthYearFormat = "yyyy-MM";
+        public const string MonthDayFormat = "MM-dd";
+        public const string MonthAbbrFormat = "MM";
         public const string YearFormat = "yyyy";
         public const string TimeFormat = "HH:mm";
         public const string TimeSecondsFormat = "HH:mm:ss";

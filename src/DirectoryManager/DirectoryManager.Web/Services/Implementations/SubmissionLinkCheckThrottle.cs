@@ -8,8 +8,8 @@ namespace DirectoryManager.Web.Services.Implementations
     {
         public const int MaxPerHour = 60;
 
-        private readonly object sync = new ();
-        private readonly Queue<DateTimeOffset> recent = new ();
+        private readonly object sync = new();
+        private readonly Queue<DateTimeOffset> recent = new();
         private readonly TimeProvider clock;
 
         public SubmissionLinkCheckThrottle(TimeProvider? clock = null)

@@ -11,7 +11,7 @@ namespace DirectoryManager.Web.Models.Reviews
 
         public bool ReviewsDisabled { get; set; }
 
-        public List<DirectoryEntryReviewComment> Replies { get; set; } = new ();
+        public List<DirectoryEntryReviewComment> Replies { get; set; } = new();
 
         public IReadOnlyDictionary<string, int> AuthorPostCountsByFingerprint { get; set; }
             = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);

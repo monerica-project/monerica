@@ -37,9 +37,9 @@ namespace DirectoryManager.ReviewOrderChecker.Check
 
         public string ReviewFitsOrder { get; set; } = "unclear";
 
-        public List<string> SuggestedTags { get; set; } = new ();
+        public List<string> SuggestedTags { get; set; } = new();
 
-        public List<string> Issues { get; set; } = new ();
+        public List<string> Issues { get; set; } = new();
 
         public string Summary { get; set; } = string.Empty;
 

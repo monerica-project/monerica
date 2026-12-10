@@ -10,7 +10,7 @@ namespace DirectoryManager.Data.Tests.Helpers
     /// </summary>
     public class SearchRankingTests
     {
-        private static readonly DateTime Now = new (2026, 11, 13, 0, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime Now = new(2026, 11, 13, 0, 0, 0, DateTimeKind.Utc);
 
         [Fact]
         public void BrandName_IsFirst_EvenWhenAnotherListingHasManyMoreReviews()
@@ -79,7 +79,7 @@ namespace DirectoryManager.Data.Tests.Helpers
             };
             var signals = new SearchSignals
             {
-                ByEntryId = new Dictionary<int, SearchListingSignals> { [1] = new () { OpenProblemReports = 2 } },
+                ByEntryId = new Dictionary<int, SearchListingSignals> { [1] = new() { OpenProblemReports = 2 } },
                 NowUtc = Now,
             };
 
@@ -280,20 +280,20 @@ namespace DirectoryManager.Data.Tests.Helpers
             Assert.Null(SearchBrowseLinks.FindShortcut("vps"));
         }
 
-        private static List<BrowseTarget> Targets() => new ()
+        private static List<BrowseTarget> Targets() => new()
         {
-            new ("VPNs & Proxies", "/vpns", SearchBrowseLinks.TargetKind.Category, "VPNs & Proxies"),
-            new ("Proxies", "/vpns/proxies", SearchBrowseLinks.TargetKind.Subcategory, "Proxies"),
-            new ("Gift Cards", "/cards/gift-cards", SearchBrowseLinks.TargetKind.Subcategory, "Gift Cards"),
-            new ("Cards", "/cards", SearchBrowseLinks.TargetKind.Category, "Cards"),
-            new ("SMS", "/phone-and-sms/sms-verification", SearchBrowseLinks.TargetKind.Subcategory, "SMS Verification & Virtual Numbers"),
-            new ("eSIMs", "/phone-and-sms/esims", SearchBrowseLinks.TargetKind.Subcategory, "eSIMs & SIM Cards"),
-            new ("Gambling", "/businesses/gambling", SearchBrowseLinks.TargetKind.Subcategory, "Gambling"),
-            new ("Web Hosting", "/web-hosting", SearchBrowseLinks.TargetKind.Category, "Web Hosting"),
-            new ("Listings in Russia", "/countries/russia", SearchBrowseLinks.TargetKind.Country, "RU"),
+            new("VPNs & Proxies", "/vpns", SearchBrowseLinks.TargetKind.Category, "VPNs & Proxies"),
+            new("Proxies", "/vpns/proxies", SearchBrowseLinks.TargetKind.Subcategory, "Proxies"),
+            new("Gift Cards", "/cards/gift-cards", SearchBrowseLinks.TargetKind.Subcategory, "Gift Cards"),
+            new("Cards", "/cards", SearchBrowseLinks.TargetKind.Category, "Cards"),
+            new("SMS", "/phone-and-sms/sms-verification", SearchBrowseLinks.TargetKind.Subcategory, "SMS Verification & Virtual Numbers"),
+            new("eSIMs", "/phone-and-sms/esims", SearchBrowseLinks.TargetKind.Subcategory, "eSIMs & SIM Cards"),
+            new("Gambling", "/businesses/gambling", SearchBrowseLinks.TargetKind.Subcategory, "Gambling"),
+            new("Web Hosting", "/web-hosting", SearchBrowseLinks.TargetKind.Category, "Web Hosting"),
+            new("Listings in Russia", "/countries/russia", SearchBrowseLinks.TargetKind.Country, "RU"),
         };
 
-        private static List<DirectoryEntry> Basic() => new ()
+        private static List<DirectoryEntry> Basic() => new()
         {
             E(1, "Cypher eSIM", "eSIM data plans.", "eSIMs & SIM Cards", "Phone & SMS", DirectoryStatus.Verified),
             E(2, "Coincards", "Gift cards for Amazon.", "Gift Cards", "Cards", DirectoryStatus.Verified),
@@ -314,7 +314,7 @@ namespace DirectoryManager.Data.Tests.Helpers
         private static List<string> Rank(List<DirectoryEntry> dir, SearchSignals signals, string q) =>
             DirectorySearchEngine.Rank(DirectorySearchEngine.BuildIndex(dir, signals), q).Select(e => e.Name).ToList();
 
-        private static SearchSignals Signals(params (int Id, int Count, double Avg)[] reviews) => new ()
+        private static SearchSignals Signals(params (int Id, int Count, double Avg)[] reviews) => new()
         {
             ByEntryId = reviews.ToDictionary(
                 r => r.Id,
@@ -323,7 +323,7 @@ namespace DirectoryManager.Data.Tests.Helpers
             NowUtc = Now,
         };
 
-        private static DirectoryEntry E(int id, string name, string description, string subcategory, string category, DirectoryStatus status, KycPolicy? kyc = null) => new ()
+        private static DirectoryEntry E(int id, string name, string description, string subcategory, string category, DirectoryStatus status, KycPolicy? kyc = null) => new()
         {
             DirectoryEntryId = id,
             Name = name,

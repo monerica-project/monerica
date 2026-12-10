@@ -63,10 +63,24 @@ namespace DirectoryManager.Data.Repositories.Implementations
                 .ToListAsync(ct);
             items.AddRange(problems.Select(p => Donation(RevenueSource.ProblemReportReviews, p.Paid, p.PaidUsd, p.PaidAmount, p.PaidCurrency, p.PaidXmr)));
 
+            // Money received in the Monero wallet (imported GUI exports), valued at that day's price.
+            var wallet = await this.context.WalletTransactions.AsNoTracking()
+                .Where(t => t.Direction == WalletTxDirection.In && !t.ExcludedFromRevenue)
+                .Select(t => new { t.OccurredUtc, t.AmountXmr, t.AmountUsd })
+                .ToListAsync(ct);
+            items.AddRange(wallet.Select(t => new RevenueItem
+            {
+                Source = RevenueSource.WalletDonations,
+                PaidUtc = t.OccurredUtc,
+                AmountUsd = t.AmountUsd ?? 0m,
+                MissingUsd = t.AmountUsd is null,
+                AmountXmr = t.AmountXmr,
+            }));
+
             return items;
         }
 
-        private static RevenueItem Donation(RevenueSource source, DateTime paidUtc, decimal? usd, decimal? paidAmount, string? paidCurrency, decimal? paidXmr) => new ()
+        private static RevenueItem Donation(RevenueSource source, DateTime paidUtc, decimal? usd, decimal? paidAmount, string? paidCurrency, decimal? paidXmr) => new()
         {
             Source = source,
             PaidUtc = paidUtc,

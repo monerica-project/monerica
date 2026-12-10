@@ -13,7 +13,7 @@ namespace DirectoryManager.Web.Services.Implementations
     /// </summary>
     public sealed class MemberAwarePasswordValidator : IPasswordValidator<ApplicationUser>
     {
-        private readonly PasswordValidator<ApplicationUser> adminRules = new ();
+        private readonly PasswordValidator<ApplicationUser> adminRules = new();
 
         public async Task<IdentityResult> ValidateAsync(UserManager<ApplicationUser> manager, ApplicationUser user, string? password)
         {

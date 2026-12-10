@@ -760,7 +760,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         private sealed class Harness : IDisposable
         {
             private readonly ServiceProvider services;
-            private readonly MemoryCache cache = new (new MemoryCacheOptions());
+            private readonly MemoryCache cache = new(new MemoryCacheOptions());
 
             public Harness(bool failFirstListingCreate = false)
             {
@@ -810,7 +810,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
 
             public SponsoredListingActivator Activator { get; }
 
-            public FakeBtcPay BtcPay { get; } = new ();
+            public FakeBtcPay BtcPay { get; } = new();
 
             public SponsorLatePaymentService LatePayments { get; }
 
@@ -973,7 +973,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
             private string status = "New";
             private string additionalStatus = "None";
             private DateTimeOffset expiration = DateTimeOffset.UtcNow.AddHours(-3);
-            private List<BtcPayPaymentEntry> payments = new ();
+            private List<BtcPayPaymentEntry> payments = new();
 
             public string? LastCreatedId { get; private set; }
 
@@ -1011,7 +1011,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
                 this.SetExpired("PaidLate");
                 this.payments = new List<BtcPayPaymentEntry>
                 {
-                    new ()
+                    new()
                     {
                         Value = paid,
                         Status = settled ? "Settled" : "Processing",
@@ -1091,7 +1091,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
 
         private sealed class TestSession : ISession
         {
-            private readonly Dictionary<string, byte[]> store = new ();
+            private readonly Dictionary<string, byte[]> store = new();
 
             public bool IsAvailable => true;
 

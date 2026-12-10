@@ -17,7 +17,7 @@ using Microsoft.Extensions.Caching.Memory;
 
 public class SearchController : Controller
 {
-    private static readonly Regex DonateRegex = new (
+    private static readonly Regex DonateRegex = new(
         @"\b(donate|donates|donating|donation|donations)\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 

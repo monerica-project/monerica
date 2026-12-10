@@ -14,21 +14,21 @@ namespace DirectoryManager.Web.Helpers
     {
         private static readonly TimeSpan Timeout = TimeSpan.FromMilliseconds(100);
 
-        private static readonly Regex LoneQuoteProbe = new (
+        private static readonly Regex LoneQuoteProbe = new(
             @"^(?:[\p{L}\p{N}]+['""`]+|['""`]+[\p{L}\p{N}]+)$",
             RegexOptions.CultureInvariant,
             Timeout);
 
         // Scanner input seen in the log up to 2026-11-20: "test" and its variants (5,251 rows, 4,401 of
         // them on one day), and injection strings such as '"(), ../e, /etc/shells, vpn'||'1, 1 AND 1=1.
-        private static readonly Regex TestProbe = new (@"^test", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, Timeout);
+        private static readonly Regex TestProbe = new(@"^test", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, Timeout);
 
-        private static readonly Regex AttackProbe = new (
+        private static readonly Regex AttackProbe = new(
             @"[""<>|\^`]|\(\)|^\)|/etc/|\.\./|%[0-9a-fA-F]{2}|\b(and|or)\s+[0-9]+\s*=|sleep\(|union\s+select|waitfor\s+delay|'\s*\|\||\$\(",
             RegexOptions.CultureInvariant | RegexOptions.IgnoreCase,
             Timeout);
 
-        private static readonly Regex HexHash = new (@"^[0-9a-fA-F]{32,}$", RegexOptions.CultureInvariant, Timeout);
+        private static readonly Regex HexHash = new(@"^[0-9a-fA-F]{32,}$", RegexOptions.CultureInvariant, Timeout);
 
         public static bool ShouldLog(string? term)
         {

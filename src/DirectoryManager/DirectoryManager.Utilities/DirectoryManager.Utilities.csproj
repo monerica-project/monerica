@@ -12,12 +12,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
-  		<PackageReference Include="HtmlSanitizer" Version="11.0.74" />
+  		<PackageReference Include="HtmlSanitizer" Version="11.0.75" />
 	</ItemGroup>
 
 	<ItemGroup>
 	  <PackageReference Include="ExCSS" Version="4.3.2" />
-	  <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
+	  <PackageReference Include="StyleCop.Analyzers" Version="1.3.180">
 	    <PrivateAssets>all</PrivateAssets>
 	    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 	  </PackageReference>

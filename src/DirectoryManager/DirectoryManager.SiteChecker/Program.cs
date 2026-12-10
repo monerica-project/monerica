@@ -454,9 +454,8 @@ async Task CreateOfflineSubmissionIfNotExists(
         _ => SiteOfflineMessage
     };
 
-    var newNote = string.IsNullOrWhiteSpace(entry.Note)
-        ? offlineReason
-        : $"{entry.Note} | {offlineReason}";
+    // The note has a character limit: keep the reason whole and shorten the old note if needed.
+    var newNote = DirectoryManager.Data.Helpers.ListingText.AppendToNote(entry.Note, offlineReason);
 
     // An "offline" submission proposes removal and keeps the existing note plus the reason.
     await CreateAutomatedSubmissionAsync(

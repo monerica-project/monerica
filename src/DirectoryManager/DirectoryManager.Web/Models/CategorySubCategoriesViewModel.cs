@@ -27,6 +27,6 @@ namespace DirectoryManager.Web.Models
         public PagedResult<DirectoryEntry> PagedEntries { get; set; }
         public int CurrentPage { get; set; }
         public int PageSize { get; set; }
-        public List<DirectoryEntryViewModel> EntryViewModels { get; set; } = new ();
+        public List<DirectoryEntryViewModel> EntryViewModels { get; set; } = new();
     }
 }

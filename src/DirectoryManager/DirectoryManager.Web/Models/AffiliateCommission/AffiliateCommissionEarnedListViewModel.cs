@@ -8,7 +8,7 @@ namespace DirectoryManager.Web.Models.AffiliateCommissionPaid
 {
     public class AffiliateCommissionEarnedListViewModel
     {
-        public List<AffiliateCommissionEarned> Items { get; set; } = new ();
+        public List<AffiliateCommissionEarned> Items { get; set; } = new();
         public int Page { get; set; }
         public int PageSize { get; set; }
         public int TotalCount { get; set; }
@@ -31,7 +31,7 @@ namespace DirectoryManager.Web.Models.AffiliateCommissionPaid
         public IReadOnlyDictionary<Currency, decimal> CurrencyTotals { get; set; }
             = new Dictionary<Currency, decimal>();
 
-        public List<SelectListItem> DirectoryEntries { get; set; } = new ();
+        public List<SelectListItem> DirectoryEntries { get; set; } = new();
 
         public int TotalPages =>
             this.PageSize > 0 ? (int)Math.Ceiling((double)this.TotalCount / this.PageSize) : 0;

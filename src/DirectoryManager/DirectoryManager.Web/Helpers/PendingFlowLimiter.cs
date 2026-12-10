@@ -11,8 +11,8 @@ namespace DirectoryManager.Web.Helpers
     /// </summary>
     public sealed class PendingFlowLimiter
     {
-        private readonly object sync = new ();
-        private readonly Dictionary<int, LinkedList<(Guid FlowId, DateTime ExpiresUtc)>> byScope = new ();
+        private readonly object sync = new();
+        private readonly Dictionary<int, LinkedList<(Guid FlowId, DateTime ExpiresUtc)>> byScope = new();
         private readonly int perScopeCap;
         private readonly int globalCap;
         private int total;

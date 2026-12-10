@@ -292,7 +292,7 @@ namespace DirectoryManager.Web.Tests.Submissions
     /// <summary>Contact methods kept in memory, so the flow tests need no database for them.</summary>
     internal sealed class InMemoryContactRepository : DirectoryManager.Data.Repositories.Interfaces.IDirectoryEntryContactRepository
     {
-        public Dictionary<int, List<DirectoryManager.Data.Models.ContactItem>> Saved { get; } = new ();
+        public Dictionary<int, List<DirectoryManager.Data.Models.ContactItem>> Saved { get; } = new();
 
         public Task<List<DirectoryManager.Data.Models.DirectoryEntryContact>> GetByDirectoryEntryIdAsync(int directoryEntryId, CancellationToken ct = default) =>
             Task.FromResult((this.Saved.TryGetValue(directoryEntryId, out var list) ? list : new List<DirectoryManager.Data.Models.ContactItem>())

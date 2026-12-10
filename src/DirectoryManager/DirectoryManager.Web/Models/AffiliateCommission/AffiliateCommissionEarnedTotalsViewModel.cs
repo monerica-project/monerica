@@ -8,7 +8,7 @@ namespace DirectoryManager.Web.Models.AffiliateCommissionPaid
 {
     public class AffiliateCommissionEarnedTotalsViewModel
     {
-        public List<AffiliateCommissionEarnedTotal> Totals { get; set; } = new ();
+        public List<AffiliateCommissionEarnedTotal> Totals { get; set; } = new();
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
         public decimal GrandTotalUsd { get; set; }

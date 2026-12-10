@@ -5,7 +5,7 @@ namespace DirectoryManager.SiteChecker.Helpers
 {
     public class DiagnosticLogger : IDisposable
     {
-        private readonly object sync = new ();
+        private readonly object sync = new();
         private readonly StreamWriter? writer;
 
         public DiagnosticLogger(string? filePath)

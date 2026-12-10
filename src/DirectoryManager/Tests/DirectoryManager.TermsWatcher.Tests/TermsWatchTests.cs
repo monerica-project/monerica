@@ -244,7 +244,7 @@ namespace DirectoryManager.TermsWatcher.Tests
         }
 
         private static TermsWatchRunner Runner(ApplicationDbContext db, FakeSite site, FakeAi ai, int monthlyCap = 120) =>
-            new (db, site, ai, new TermsWatchOptions { ApiKey = "test", MonthlyAiCap = monthlyCap, Concurrency = 1 });
+            new(db, site, ai, new TermsWatchOptions { ApiKey = "test", MonthlyAiCap = monthlyCap, Concurrency = 1 });
 
         private static void Seed(ApplicationDbContext db)
         {
@@ -262,7 +262,7 @@ namespace DirectoryManager.TermsWatcher.Tests
         }
 
         private static ApplicationDbContext NewContext() =>
-            new (new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase($"terms-{Guid.NewGuid():N}").Options);
+            new(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase($"terms-{Guid.NewGuid():N}").Options);
 
         private sealed class FakeSite : Dictionary<string, string>, IPageFetcher
         {

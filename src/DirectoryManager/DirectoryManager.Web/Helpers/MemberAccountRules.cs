@@ -35,7 +35,7 @@ namespace DirectoryManager.Web.Helpers
             "verified", "pgp", "gpg", "fingerprint",
         };
 
-        private static readonly Regex UsernamePattern = new ("^[A-Za-z0-9_-]+$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+        private static readonly Regex UsernamePattern = new("^[A-Za-z0-9_-]+$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
 
         /// <summary>
         /// Returns null when <paramref name="username"/> is acceptable, otherwise a reason to show.

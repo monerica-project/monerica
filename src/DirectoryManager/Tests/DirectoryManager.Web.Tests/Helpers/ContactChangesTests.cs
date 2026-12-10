@@ -7,13 +7,13 @@ namespace DirectoryManager.Web.Tests.Helpers
     /// <summary>Contact methods on a submission: what counts as a change to a listing, and what is left alone.</summary>
     public class ContactChangesTests
     {
-        private static readonly List<ContactItem> Listing = new ()
+        private static readonly List<ContactItem> Listing = new()
         {
-            new () { Type = ContactType.Telegram, Value = "https://t.me/realshop" },
-            new () { Type = ContactType.Discord, Value = "https://shop.example/support" },
+            new() { Type = ContactType.Telegram, Value = "https://t.me/realshop" },
+            new() { Type = ContactType.Discord, Value = "https://shop.example/support" },
         };
 
-        private static DirectoryEntry Entry() => new () { DirectoryEntryId = 7, Name = "Shop", DirectoryEntryKey = "shop", Link = "https://shop.example/", DirectoryStatus = DirectoryStatus.Admitted };
+        private static DirectoryEntry Entry() => new() { DirectoryEntryId = 7, Name = "Shop", DirectoryEntryKey = "shop", Link = "https://shop.example/", DirectoryStatus = DirectoryStatus.Admitted };
 
         private static Submission Edit(List<ContactItem>? contacts)
         {
@@ -31,8 +31,8 @@ namespace DirectoryManager.Web.Tests.Helpers
         {
             var edit = Edit(new List<ContactItem>
             {
-                new () { Type = ContactType.Telegram, Value = "@fakeshop" },
-                new () { Type = ContactType.Discord, Value = "https://shop.example/support" },
+                new() { Type = ContactType.Telegram, Value = "@fakeshop" },
+                new() { Type = ContactType.Discord, Value = "https://shop.example/support" },
             });
             var changes = SubmissionProtectedFields.SensitiveChanges(Entry(), edit, Listing);
             Assert.Contains(changes, c => c.StartsWith("Contact is added: Telegram: https://t.me/fakeshop", StringComparison.Ordinal));
@@ -71,8 +71,8 @@ namespace DirectoryManager.Web.Tests.Helpers
         {
             var s = Edit(new List<ContactItem>
             {
-                new () { Type = ContactType.X, Value = "@shop", Label = "News" },
-                new () { Type = ContactType.Email, Value = "not-an-email" },
+                new() { Type = ContactType.X, Value = "@shop", Label = "News" },
+                new() { Type = ContactType.Email, Value = "not-an-email" },
             });
             var back = Assert.Single(s.Contacts);
             Assert.Equal("https://x.com/shop", back.Value);

@@ -4,7 +4,7 @@ namespace DirectoryManager.Web.Models.Members
 {
     public sealed class UsersAdminViewModel
     {
-        public UsersAdminQuery Query { get; set; } = new ();
+        public UsersAdminQuery Query { get; set; } = new();
 
         public int Page { get; set; } = 1;
 
@@ -12,12 +12,12 @@ namespace DirectoryManager.Web.Models.Members
 
         public int Total { get; set; }
 
-        public List<AccountRow> Accounts { get; set; } = new ();
+        public List<AccountRow> Accounts { get; set; } = new();
 
-        public List<KeyRow> Keys { get; set; } = new ();
+        public List<KeyRow> Keys { get; set; } = new();
 
         /// <summary>Keys currently on the block list (keys tab).</summary>
-        public List<BlockedReviewerKey> ActiveKeyBlocks { get; set; } = new ();
+        public List<BlockedReviewerKey> ActiveKeyBlocks { get; set; } = new();
 
         /// <summary>Builds a list URL with the current filters and the given overrides.</summary>
         public string Url(string? tab = null, int? page = null, string? sort = null)

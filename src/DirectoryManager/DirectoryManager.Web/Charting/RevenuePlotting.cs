@@ -9,7 +9,7 @@ namespace DirectoryManager.Web.Charting
     // Server-rendered PNG charts for the admin revenue section (the site is no-JS).
     public static class RevenuePlotting
     {
-        private static readonly Dictionary<RevenueSource, string> SourceColors = new ()
+        private static readonly Dictionary<RevenueSource, string> SourceColors = new()
         {
             [RevenueSource.SiteSponsors] = "#ff6600",
             [RevenueSource.VideoSponsorships] = "#2aa8ff",
@@ -17,6 +17,7 @@ namespace DirectoryManager.Web.Charting
             [RevenueSource.SubmissionReviews] = "#9b59b6",
             [RevenueSource.VerificationReviews] = "#f1c40f",
             [RevenueSource.ProblemReportReviews] = "#e74c3c",
+            [RevenueSource.WalletDonations] = "#1abc9c",
         };
 
         public static Color ColorFor(RevenueSource s) => Color.FromHex(SourceColors[s]);
@@ -35,6 +36,15 @@ namespace DirectoryManager.Web.Charting
                     FillColor = ColorFor(t.Source),
                     Label = t.SharePct >= 4m ? $"{t.SharePct.ToString("0.#", CultureInfo.InvariantCulture)}%" : string.Empty,
                     LegendText = $"{RevenueReportBuilder.Label(t.Source)} ({RevenueMoney.Format(t.AmountUsd, xmr)})",
+
+                    // White text on a dark rounded box, so the percentage reads on any slice color
+                    // (white straight on the light green or yellow slices was hard to see).
+                    LabelFontColor = Colors.White,
+                    LabelFontSize = 17,
+                    LabelBold = true,
+                    LabelBackgroundColor = Color.FromHex("#000000").WithAlpha(0.72),
+                    LabelBorderRadius = 6,
+                    LabelPadding = 5,
                 })
                 .ToList();
 
@@ -329,7 +339,7 @@ namespace DirectoryManager.Web.Charting
 
             MonthTicks(plt, bt.Months.Select(m => m.MonthStart).ToList());
             plt.Axes.Margins(bottom: 0, top: 0.1);
-            plt.Title($"Backtest from {bt.AsOfUtc.ToString(DirectoryManager.Common.Constants.StringConstants.MonthYearFormat)}");
+            plt.Title($"Backtest from {bt.AsOfUtc.ToString(DirectoryManager.Common.Constants.StringConstants.FriendlyDateFormat, CultureInfo.InvariantCulture)}");
             plt.YLabel("USD");
             plt.ShowLegend(Edge.Right);
             return plt.GetDarkImageBytes(1100, 450, ImageFormat.Png);
@@ -341,8 +351,7 @@ namespace DirectoryManager.Web.Charting
             var ticks = new List<Tick>();
             for (int i = 0; i < months.Count; i += stride)
             {
-                // Two-line horizontal labels (same style as the invoice charts): never clipped.
-                ticks.Add(new Tick(i, months[i].ToString(DirectoryManager.Common.Constants.StringConstants.MonthAbbrFormat, CultureInfo.InvariantCulture) + "\n" + months[i].ToString(DirectoryManager.Common.Constants.StringConstants.YearFormat, CultureInfo.InvariantCulture)));
+                ticks.Add(new Tick(i, months[i].ToString(DirectoryManager.Common.Constants.StringConstants.MonthYearFormat, CultureInfo.InvariantCulture)));
             }
 
             plt.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks.ToArray());

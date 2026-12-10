@@ -15,7 +15,7 @@ namespace DirectoryManager.Web.Tests.Validation
     /// </summary>
     public class RestrictionValidationTests
     {
-        private static DirectoryEntryEditViewModel CleanEdit() => new ()
+        private static DirectoryEntryEditViewModel CleanEdit() => new()
         {
             DirectoryEntryId = 1,
             DirectoryStatus = DirectoryStatus.Verified,

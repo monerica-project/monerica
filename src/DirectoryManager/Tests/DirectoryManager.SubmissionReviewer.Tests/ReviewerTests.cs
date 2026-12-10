@@ -9,10 +9,10 @@ namespace DirectoryManager.SubmissionReviewer.Tests
 {
     public class ReviewerTests
     {
-        private static readonly List<ExistingListing> Listings = new ()
+        private static readonly List<ExistingListing> Listings = new()
         {
-            new (10, "Xeovo VPN", "https://xeovo.com/", null, null, false),
-            new (11, "Old Shop", "https://oldshop.example/", null, null, true),
+            new(10, "Xeovo VPN", "https://xeovo.com/", null, null, false),
+            new(11, "Old Shop", "https://oldshop.example/", null, null, true),
         };
 
         private static readonly (int, string)[] NoSubs = Array.Empty<(int, string)>();
@@ -452,10 +452,10 @@ namespace DirectoryManager.SubmissionReviewer.Tests
             Assert.DoesNotContain("at most 2 sentences", p);
         }
 
-        private static FetchResult Ok() => new ("https://newshop.example", true, 200, "<p>ok</p>", null, new Uri("https://newshop.example"));
+        private static FetchResult Ok() => new("https://newshop.example", true, 200, "<p>ok</p>", null, new Uri("https://newshop.example"));
 
         private static Submission Sub(string name = "newshop", string link = "https://newshop.example", string description = "Original description of the new shop.") =>
-            new () { SubmissionId = 1, Name = name, Link = link, Description = description, SubmissionStatus = SubmissionStatus.Pending };
+            new() { SubmissionId = 1, Name = name, Link = link, Description = description, SubmissionStatus = SubmissionStatus.Pending };
 
         private static string ValidJson(string verdict, string description = "Tidy description.") => $$$"""
             {"verdict": "{{{verdict}}}", "confidence": 0.9, "monero_evidence": "checkout_or_instructions",

@@ -7,12 +7,12 @@ namespace DirectoryManager.Web.Tests.Revenue
 {
     public class AffiliateCommissionMonthlyReportTests
     {
-        private static readonly DateTime Now = new (2026, 11, 12, 15, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime Now = new(2026, 11, 12, 15, 0, 0, DateTimeKind.Utc);
 
-        private static DateTime Utc(int y, int m, int d = 1, int h = 0) => new (y, m, d, h, 0, 0, DateTimeKind.Utc);
+        private static DateTime Utc(int y, int m, int d = 1, int h = 0) => new(y, m, d, h, 0, 0, DateTimeKind.Utc);
 
         private static AffiliateCommissionEarnedRow Row(int id, string name, DateTime date, decimal usd) =>
-            new () { DirectoryEntryId = id, DirectoryEntryName = name, CommissionDate = date, UsdValue = usd };
+            new() { DirectoryEntryId = id, DirectoryEntryName = name, CommissionDate = date, UsdValue = usd };
 
         [Fact]
         public void Default_IsLast12MonthsIncludingCurrent()
@@ -65,7 +65,7 @@ namespace DirectoryManager.Web.Tests.Revenue
             Assert.Equal("custom", r.Key);
             Assert.Equal(Utc(2025, 3), r.StartMonth);
             Assert.Equal(Utc(2025, 8), r.EndMonth);
-            Assert.Equal("March 2025 to August 2025", r.Label);
+            Assert.Equal("2025-03 to 2025-08", r.Label);
             Assert.Empty(r.Notices);
         }
 
@@ -251,9 +251,9 @@ namespace DirectoryManager.Web.Tests.Revenue
         }
 
         [Fact]
-        public void MonthLabels_ArePlainEnglish()
+        public void MonthLabels_AreYearMonth()
         {
-            Assert.Equal("November 2026", R.MonthLabel(Utc(2026, 11)));
+            Assert.Equal("2026-11", R.MonthLabel(Utc(2026, 11)));
             Assert.Equal("2026-11", R.MonthKey(Utc(2026, 11)));
         }
 

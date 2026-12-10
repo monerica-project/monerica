@@ -9,7 +9,7 @@ namespace DirectoryManager.Data.Tests.RepositoriesTests.ImplementationsTests
     /// <summary>The publish-on-change queue: upsert/dedupe, hand-out rules and result handling.</summary>
     public class StaticPublishRepositoryTests
     {
-        private static readonly DateTime T0 = new (2026, 11, 11, 12, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime T0 = new(2026, 11, 11, 12, 0, 0, DateTimeKind.Utc);
 
         [Fact]
         public async Task Enqueue_SamePathTwice_KeepsOneRow_WithTheEarliestRequestTime()

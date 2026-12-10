@@ -11,7 +11,7 @@ namespace DirectoryManager.Web.Controllers
     [Route("raffle")]
     public class RaffleController : BaseController
     {
-        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> EntriesBeingCreated = new ();
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> EntriesBeingCreated = new();
 
         private const string TokenExpiredMessage = "This raffle link has expired or is invalid. Please check your review confirmation.";
 

@@ -16,13 +16,13 @@ namespace DirectoryManager.SubmissionReviewer.Text
             @"https?://(?:www\.|mobile\.)?(?<host>x\.com|twitter\.com|t\.me|telegram\.me|discord\.gg|discord\.com|matrix\.to|simplex\.chat|signal\.me|youtube\.com|instagram\.com|facebook\.com|linkedin\.com|reddit\.com|github\.com|bsky\.app|mastodon\.social|primal\.net|njump\.me|tiktok\.com)(?<path>/[A-Za-z0-9_@%#!:/.\-+=~]*)",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, Timeout);
 
-        private static readonly HashSet<string> MessengerHosts = new (StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> MessengerHosts = new(StringComparer.OrdinalIgnoreCase)
         {
             "t.me", "telegram.me", "discord.gg", "discord.com", "matrix.to", "simplex.chat", "signal.me",
         };
 
         // First path segments that are site features, not someone's profile.
-        private static readonly HashSet<string> Reserved = new (StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> Reserved = new(StringComparer.OrdinalIgnoreCase)
         {
             "intent", "share", "sharer", "sharer.php", "i", "home", "search", "hashtag", "login", "signup", "explore",
             "privacy", "tos", "about", "settings", "messages", "notifications", "watch", "embed", "shorts", "dialog",

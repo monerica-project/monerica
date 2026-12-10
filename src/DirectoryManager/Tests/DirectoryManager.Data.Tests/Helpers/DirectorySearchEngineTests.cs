@@ -9,7 +9,7 @@ namespace DirectoryManager.Data.Tests.Helpers
     /// </summary>
     public class DirectorySearchEngineTests
     {
-        private static readonly List<DirectoryEntry> Directory = new ()
+        private static readonly List<DirectoryEntry> Directory = new()
         {
             Entry(1, "GoyMail", "Private email service. Pay with Monero.", "Email Providers", "Communication", DirectoryStatus.Verified),
             Entry(2, "Mailum", "Encrypted mail hosting.", "Email Providers", "Communication", DirectoryStatus.Verified),

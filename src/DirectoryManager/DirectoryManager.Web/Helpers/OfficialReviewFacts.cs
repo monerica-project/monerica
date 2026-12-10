@@ -13,7 +13,7 @@ namespace DirectoryManager.Web.Helpers
         private const int MinFacts = 3;
         private const int MaxLabelLength = 40;
 
-        private static readonly Regex LabelLine = new (
+        private static readonly Regex LabelLine = new(
             @"^\s*([A-Za-z][A-Za-z0-9 ()/&.\-]{0,39}?)\s*:\s*(.*)$",
             RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(250));

@@ -5,7 +5,7 @@ namespace DirectoryManager.Web.Models.Sponsorship
     public class TypeOptionCardVm
     {
         // The option panel you already build in the controller
-        public SponsorshipTypeOptionVm Option { get; set; } = new ();
+        public SponsorshipTypeOptionVm Option { get; set; } = new();
 
         // Context needed to build checkout links
         public int DirectoryEntryId { get; set; }

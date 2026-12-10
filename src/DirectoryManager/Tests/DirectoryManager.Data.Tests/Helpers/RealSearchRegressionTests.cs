@@ -15,9 +15,9 @@ namespace DirectoryManager.Data.Tests.Helpers
     public class RealSearchRegressionTests
     {
         // Filled by R() while Listings is built, so it must be declared (initialized) first.
-        private static readonly Dictionary<int, SearchListingSignals> Reviews = new ();
+        private static readonly Dictionary<int, SearchListingSignals> Reviews = new();
 
-        private static readonly List<DirectoryEntry> Listings = new ()
+        private static readonly List<DirectoryEntry> Listings = new()
         {
             R(39, "Anonymous Email", "Email Providers/ Forwarders", "Businesses", 1, null, "https://anonymousemail.me", "Send unlimited anonymous emails with opening tracking in real time, attachments, and more.", "", 0, 0.000),
             R(64, "Cake Pay", "Gift Cards", "Cards", 2, 3, "https://cakepay.com", "Gift cards for 150,000+ merchants and prepaid Visa/Mastercard cards, available on the web or in the Cake Wallet app.", "", 2, 3.000),

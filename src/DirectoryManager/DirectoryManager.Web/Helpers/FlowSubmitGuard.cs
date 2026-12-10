@@ -27,7 +27,7 @@ namespace DirectoryManager.Web.Helpers
 
         // Value = the claim of the POST currently running (or the saved tombstone).
         // Result true = saved, false = finished without saving (claim already removed).
-        private readonly ConcurrentDictionary<Guid, TaskCompletionSource<bool>> flows = new ();
+        private readonly ConcurrentDictionary<Guid, TaskCompletionSource<bool>> flows = new();
 
         /// <summary>
         /// Runs <paramref name="submit"/> holding the flow's claim. The submit must call the

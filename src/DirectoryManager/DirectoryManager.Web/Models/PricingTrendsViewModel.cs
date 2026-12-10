@@ -22,18 +22,18 @@ namespace DirectoryManager.Web.Models
         /// <summary>null = every paying subcategory; otherwise restrict to this one.</summary>
         public int? SubCategoryId { get; set; }
 
-        public List<SelectListItem> SponsorshipTypeOptions { get; set; } = new ();
+        public List<SelectListItem> SponsorshipTypeOptions { get; set; } = new();
 
-        public List<SelectListItem> DisplayCurrencyOptions { get; set; } = new ();
+        public List<SelectListItem> DisplayCurrencyOptions { get; set; } = new();
 
         /// <summary>Only subcategories that appear on at least one PAID invoice.</summary>
-        public List<SelectListItem> SubCategoryOptions { get; set; } = new ();
+        public List<SelectListItem> SubCategoryOptions { get; set; } = new();
 
         /// <summary>Per-placement-type summary rows shown above the chart.</summary>
-        public List<PricingTrendSummaryRow> Summary { get; set; } = new ();
+        public List<PricingTrendSummaryRow> Summary { get; set; } = new();
 
         /// <summary>Suggested market price per placement type, derived from paid history.</summary>
-        public List<MarketPriceRow> MarketPrices { get; set; } = new ();
+        public List<MarketPriceRow> MarketPrices { get; set; } = new();
 
         /// <summary>Number of trailing days used for the "recent" going-rate recommendation.</summary>
         public int RecentWindowDays { get; set; } = 90;

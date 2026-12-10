@@ -291,14 +291,14 @@
         @if (sponsorsByCategory.Any())
         {
             <hr />
-            <div class="sponsor-sections">
+            <div class="backer-sections">
                 <section>
-                    <h2 class="section-title sponsor-section-title">Category Sponsors</h2>
+                    <h2 class="section-title backer-section-title">Category Sponsors</h2>
                     @foreach (var cat in cats)
                     {
                         if (sponsorsByCategory.TryGetValue(cat.CategoryId, out var entries))
                         {
-                            <h3 class="sponsor-group-heading u-fs-1rem-fw-700">@cat.Name</h3>
+                            <h3 class="backer-group-heading u-fs-1rem-fw-700">@cat.Name</h3>
                             <ul class="blank_list_item">
                                 @foreach (var e in entries)
                                 {
@@ -393,14 +393,14 @@
            =========================== *@
         @if (sponsorsBySubcategory.Any())
         {
-            <div class="sponsor-sections">
+            <div class="backer-sections">
                 <section>
-                    <h2 class="section-title sponsor-section-title">Subcategory Sponsors</h2>
+                    <h2 class="section-title backer-section-title">Subcategory Sponsors</h2>
                     @foreach (var sub in subs)
                     {
                         if (sponsorsBySubcategory.TryGetValue(sub.SubcategoryId, out var entries))
                         {
-                            <h3 class="sponsor-group-heading u-fs-1rem-fw-700">@FormattingHelper.SubcategoryFormatting(sub.CategoryName, sub.Name)</h3>
+                            <h3 class="backer-group-heading u-fs-1rem-fw-700">@FormattingHelper.SubcategoryFormatting(sub.CategoryName, sub.Name)</h3>
                             <ul class="blank_list_item">
                                 @foreach (var e in entries)
                                 {

@@ -13,6 +13,6 @@ namespace DirectoryManager.Web.Models.VerificationRequests
         public Guid? SavedPaymentToken { get; set; }
 
         // Serializes submits for this one flow, so two simultaneous posts can't both save.
-        public SemaphoreSlim SaveGate { get; } = new (1, 1);
+        public SemaphoreSlim SaveGate { get; } = new(1, 1);
     }
 }

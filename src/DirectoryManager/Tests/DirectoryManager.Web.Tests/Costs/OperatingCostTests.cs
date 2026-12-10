@@ -11,7 +11,7 @@ namespace DirectoryManager.Web.Tests.Costs
     // totals shown on the admin page add up.
     public class OperatingCostTests
     {
-        private static readonly DateTime Today = new (2026, 12, 4, 0, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime Today = new(2026, 12, 4, 0, 0, 0, DateTimeKind.Utc);
 
         [Fact]
         public async Task Costs_AreReturnedForTheChosenYearAndCategoryOnly()
@@ -115,10 +115,10 @@ namespace DirectoryManager.Web.Tests.Costs
         }
 
         private static ApplicationDbContext NewDb() =>
-            new (new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase($"op-costs-{Guid.NewGuid()}").Options);
+            new(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase($"op-costs-{Guid.NewGuid()}").Options);
 
         private static OperatingCost Cost(int y, int m, int d, OperatingCostCategory category, string vendor, decimal usd, OperatingCostFrequency frequency = OperatingCostFrequency.OneTime) =>
-            new ()
+            new()
             {
                 PaidDate = new DateTime(y, m, d, 0, 0, 0, DateTimeKind.Utc),
                 Category = category,

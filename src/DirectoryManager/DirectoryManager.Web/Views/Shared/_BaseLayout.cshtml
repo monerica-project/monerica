@@ -71,7 +71,7 @@
     {
         <link rel="canonical" href="@PageMeta.CanonicalUrl" />
     }
-    @if (PageMeta.IsIndexable == false)
+    @if (PageMeta.IsIndexable == false || DirectoryManager.Web.Helpers.NoIndexPaths.Matches(Context.Request.Path.Value))
     {
         <meta name="robots" content="noindex" />
     }

@@ -19,7 +19,7 @@ namespace DirectoryManager.Web.Controllers
 {
     public class SponsoredListingController : BaseController
     {
-        private static readonly SemaphoreSlim SponsorJsonLock = new (1, 1);
+        private static readonly SemaphoreSlim SponsorJsonLock = new(1, 1);
         private static readonly TimeSpan SponsorJsonTtl = TimeSpan.FromMinutes(20);
 
         private static object? sponsorJsonCache;

@@ -7,9 +7,9 @@ namespace DirectoryManager.Web.Models
     {
         public string SiteName { get; set; } = string.Empty;
 
-        public List<SpotListing> MainSponsors { get; set; } = new ();
+        public List<SpotListing> MainSponsors { get; set; } = new();
 
-        public List<SpotCategoryGroup> Categories { get; set; } = new ();
+        public List<SpotCategoryGroup> Categories { get; set; } = new();
 
         public int SponsoredSpotCount { get; set; }
 

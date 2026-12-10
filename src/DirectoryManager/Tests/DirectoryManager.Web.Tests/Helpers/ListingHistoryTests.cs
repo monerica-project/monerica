@@ -8,9 +8,9 @@ namespace DirectoryManager.Web.Tests.Helpers
 {
     public class ListingHistoryTests
     {
-        private static readonly DateTime D0 = new (2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime D0 = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
-        private static DirectoryEntriesAudit A(int id, DateTime at, DirectoryStatus status, string? country = "US", int? sub = 1) => new ()
+        private static DirectoryEntriesAudit A(int id, DateTime at, DirectoryStatus status, string? country = "US", int? sub = 1) => new()
         {
             DirectoryEntryId = id,
             Name = $"e{id}",
@@ -22,7 +22,7 @@ namespace DirectoryManager.Web.Tests.Helpers
             UpdateDate = at,
         };
 
-        private static ListingHistory Sample() => new (new[]
+        private static ListingHistory Sample() => new(new[]
         {
             A(1, D0, DirectoryStatus.Admitted),
             A(1, D0.AddDays(10), DirectoryStatus.Removed),       // removed on day 10

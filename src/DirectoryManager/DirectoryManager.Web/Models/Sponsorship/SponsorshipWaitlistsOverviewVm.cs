@@ -6,8 +6,8 @@
 
         public SponsorshipWaitlistSectionVm? Main { get; set; }
 
-        public List<SponsorshipWaitlistSectionVm> Categories { get; set; } = new ();
+        public List<SponsorshipWaitlistSectionVm> Categories { get; set; } = new();
 
-        public List<SponsorshipWaitlistSectionVm> Subcategories { get; set; } = new ();
+        public List<SponsorshipWaitlistSectionVm> Subcategories { get; set; } = new();
     }
 }

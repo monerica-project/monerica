@@ -200,17 +200,17 @@ namespace DirectoryManager.Web.Models
         [CleanSingleLine]
         public string? OtherRestrictions { get; set; }
 
-        public List<DirectoryManager.Data.Models.GuaranteeItem> Guarantees { get; set; } = new ();
+        public List<DirectoryManager.Data.Models.GuaranteeItem> Guarantees { get; set; } = new();
 
         /// <summary>Contact methods, bound from indexed form fields (Contacts[i].Type / .Value / .Label).</summary>
-        public List<DirectoryManager.Data.Models.ContactItem> Contacts { get; set; } = new ();
+        public List<DirectoryManager.Data.Models.ContactItem> Contacts { get; set; } = new();
 
         [MaxLength(255)]
         [Display(Name = "Tags", Prompt = "comma-separated, e.g. vpn, privacy")]
         [CleanSingleLine]
         public string? Tags { get; set; }
 
-        public List<int> SelectedTagIds { get; set; } = new ();
+        public List<int> SelectedTagIds { get; set; } = new();
 
         [MaxLength(2000)]
         public string? SelectedTagIdsCsv { get; set; }

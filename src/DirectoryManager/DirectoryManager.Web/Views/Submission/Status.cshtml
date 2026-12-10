@@ -39,7 +39,7 @@
                 <tr><th>Status</th><td>@s.Label</td></tr>
                 @if (Model.SubmittedUtc is DateTime sent)
                 {
-                    <tr><th>Sent</th><td>@sent.ToString("MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture) (UTC)</td></tr>
+                    <tr><th>Sent</th><td>@sent.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) (UTC)</td></tr>
                 }
                 @if (Model.Paid)
                 {
@@ -69,8 +69,7 @@
         <p><a class="btn btn-sm" href="~/submission/status/@Model.Token">Refresh</a></p>
     }
 
-    <p class="u-note-sm">This page is private to you. Save its address to come back later:</p>
-    <p class="u-mono-break u-note-sm">@Model.StatusUrl</p>
+    <p class="u-note-sm">This page is private to you. Bookmark it to come back later.</p>
 
     @await Html.PartialAsync("_BackToHome")
 }

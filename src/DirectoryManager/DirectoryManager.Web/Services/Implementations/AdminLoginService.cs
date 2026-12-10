@@ -17,12 +17,6 @@ namespace DirectoryManager.Web.Services.Implementations
         NotAllowed = 2,
     }
 
-    /// <summary>The result of one login attempt.</summary>
-    public sealed record AdminLoginResult(AdminLoginOutcome Outcome, ApplicationUser? User, bool UsedSecondFactor)
-    {
-        public static AdminLoginResult Failed { get; } = new (AdminLoginOutcome.Failed, null, false);
-    }
-
     /// <summary>
     /// Checks admin credentials for the single-step login form (username + password + optional
     /// authenticator/recovery code). It never signs in; the controller does that on Success.
@@ -48,7 +42,7 @@ namespace DirectoryManager.Web.Services.Implementations
         // Accepted TOTP codes are remembered this long so the same code can't be replayed.
         // Identity accepts codes up to two 30-second steps either side of now (~2.5 min).
         private static readonly TimeSpan UsedCodeMemory = TimeSpan.FromMinutes(5);
-        private static readonly Lazy<string> DummyHash = new (() =>
+        private static readonly Lazy<string> DummyHash = new(() =>
             new PasswordHasher<ApplicationUser>().HashPassword(new ApplicationUser(), Guid.NewGuid().ToString("N")));
 
         private readonly UserManager<ApplicationUser> userManager;

@@ -10,7 +10,7 @@ namespace DirectoryManager.Web.Tests.Revenue
     /// </summary>
     public class XmrRevenueTests
     {
-        private static readonly DateTime Now = new (2026, 10, 16, 12, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime Now = new(2026, 10, 16, 12, 0, 0, DateTimeKind.Utc);
 
         [Fact]
         public void Sponsorship_UsesXmrActuallyPaid()
@@ -76,7 +76,7 @@ namespace DirectoryManager.Web.Tests.Revenue
             Assert.Equal(expected, RevenueMoney.Format((decimal)amount, xmr, precise));
         }
 
-        private static SponsoredListingInvoice Invoice(decimal usd, decimal paidXmr) => new ()
+        private static SponsoredListingInvoice Invoice(decimal usd, decimal paidXmr) => new()
         {
             CampaignStartDate = Now.AddDays(-10),
             CampaignEndDate = Now.AddDays(20),

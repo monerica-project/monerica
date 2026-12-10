@@ -56,7 +56,7 @@
     // Quiet "See profile" link on its own line under the description.
     vm.ShowProfileLink = true;
 
-    <div class="sponsored-section u-mb-5px">
+    <div class="backed-section u-mb-5px">
         <p><b>Sponsored</b></p>
         <ul class="blank_list_item">
             @await Html.PartialAsync("_DirectoryEntryPartial", vm)
@@ -65,16 +65,16 @@
 }
 else if (featured != null)
 {
-    <div class="sponsored-section featured-section u-mb-5px">
+    <div class="backed-section featured-section u-mb-5px">
         <div class="featured-head">
             <span class="featured-label">Featured</span>
             @if (canAdvertise)
             {
             @* Smaller CTA while a featured pick fills the spot; buying the slot replaces it. *@
-            <form method="get" action="@Urls.ResolveToApp("/sponsoredlisting/selectlisting")" class="advertise-here-form">
+            <form method="get" action="@Urls.ResolveToApp("/sponsoredlisting/selectlisting")" class="open-slot-form">
                 <input type="hidden" name="categoryId" value="@categoryId" />
                 <input type="hidden" name="sponsorshipType" value="@SponsorshipType.CategorySponsor" />
-                <button type="submit" class="advertise-here-btn advertise-here-btn--small">Advertise here</button>
+                <button type="submit" class="open-slot-btn open-slot-btn--small">Advertise here</button>
             </form>
             }
         </div>
@@ -89,12 +89,12 @@ else if (featured != null)
 }
 else if (canAdvertise)
 {
-    <p class="category-sponsored-listing">
+    <p class="category-backed-listing">
         @* Submit button (not a link) so crawlers/prefetch don't hit it and skew analytics — lands on the same Select Listing page. *@
-        <form method="get" action="@Urls.ResolveToApp("/sponsoredlisting/selectlisting")" class="advertise-here-form">
+        <form method="get" action="@Urls.ResolveToApp("/sponsoredlisting/selectlisting")" class="open-slot-form">
             <input type="hidden" name="categoryId" value="@categoryId" />
             <input type="hidden" name="sponsorshipType" value="@SponsorshipType.CategorySponsor" />
-            <button type="submit" class="advertise-here-btn">Advertise here</button>
+            <button type="submit" class="open-slot-btn">Advertise here</button>
         </form>
     </p>
 }

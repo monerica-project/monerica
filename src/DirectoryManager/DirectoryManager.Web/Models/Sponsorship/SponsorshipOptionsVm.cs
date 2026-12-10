@@ -21,18 +21,18 @@ namespace DirectoryManager.Web.Models.Sponsorship
         public bool CanSponsorVideo { get; set; }
 
         // Why not, when CanSponsorVideo is false (shown beside the disabled button).
-        public List<string> VideoIneligibilityReasons { get; set; } = new ();
-        public List<string> IneligibilityReasons { get; set; } = new ();
+        public List<string> VideoIneligibilityReasons { get; set; } = new();
+        public List<string> IneligibilityReasons { get; set; } = new();
         public bool ShowSubscribedBanner { get; set; }
 
-        public SponsorshipTypeOptionVm Main { get; set; } = new ();
-        public SponsorshipTypeOptionVm Category { get; set; } = new ();
-        public SponsorshipTypeOptionVm Subcategory { get; set; } = new ();
+        public SponsorshipTypeOptionVm Main { get; set; } = new();
+        public SponsorshipTypeOptionVm Category { get; set; } = new();
+        public SponsorshipTypeOptionVm Subcategory { get; set; } = new();
 
         // Subcategory-sponsor options for the listing's ADDITIONAL subcategories.
-        public List<AdditionalSubcategoryOptionVm> AdditionalSubcategories { get; set; } = new ();
+        public List<AdditionalSubcategoryOptionVm> AdditionalSubcategories { get; set; } = new();
 
-        public WaitlistBoardVm WaitlistBoard { get; set; } = new ();
-        public RecentPaidVm RecentPaid { get; set; } = new ();
+        public WaitlistBoardVm WaitlistBoard { get; set; } = new();
+        public RecentPaidVm RecentPaid { get; set; } = new();
     }
 }

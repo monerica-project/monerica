@@ -66,7 +66,7 @@ namespace DirectoryManager.Web.Tests.Helpers
         private static string Render(DirectoryEntryViewModel model) =>
             DisplayMarkUpHelper.GenerateDirectoryEntryHtml(model, "https://dir.example");
 
-        private static DirectoryEntryViewModel Model(DirectoryStatus status, string? link2) => new ()
+        private static DirectoryEntryViewModel Model(DirectoryStatus status, string? link2) => new()
         {
             DirectoryEntryId = 1,
             Name = "Example Swap",

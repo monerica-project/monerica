@@ -6,8 +6,8 @@ namespace DirectoryManager.Web.Models.Members
     {
         public string Username { get; set; } = string.Empty;
 
-        public List<DirectoryEntryReview> Reviews { get; set; } = new ();
+        public List<DirectoryEntryReview> Reviews { get; set; } = new();
 
-        public List<DirectoryEntryReviewComment> Replies { get; set; } = new ();
+        public List<DirectoryEntryReviewComment> Replies { get; set; } = new();
     }
 }

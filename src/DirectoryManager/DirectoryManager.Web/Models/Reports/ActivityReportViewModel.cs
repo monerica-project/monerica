@@ -20,12 +20,12 @@ namespace DirectoryManager.Web.Models.Reports
         /// <summary>The page's query string, passed on to the chart images.</summary>
         public string ChartQuery { get; set; } = string.Empty;
 
-        public Dictionary<SiteActivityType, int> Totals { get; set; } = new ();
+        public Dictionary<SiteActivityType, int> Totals { get; set; } = new();
 
         public int GrandTotal => this.Totals.Values.Sum();
 
-        public List<ActivityBucket> Weeks { get; set; } = new ();
+        public List<ActivityBucket> Weeks { get; set; } = new();
 
-        public List<ActivityBucket> Months { get; set; } = new ();
+        public List<ActivityBucket> Months { get; set; } = new();
     }
 }

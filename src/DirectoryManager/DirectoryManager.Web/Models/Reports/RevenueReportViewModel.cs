@@ -16,7 +16,7 @@ namespace DirectoryManager.Web.Models.Reports
 
         public RevenueBasis Basis { get; init; }
 
-        public RevenueReport Report { get; init; } = new ();
+        public RevenueReport Report { get; init; } = new();
 
         public IReadOnlyList<(string Key, string Label)> PeriodOptions { get; init; } = Array.Empty<(string, string)>();
 
@@ -38,7 +38,7 @@ namespace DirectoryManager.Web.Models.Reports
         public decimal NotPaidInXmrUsd { get; init; }
 
         /// <summary>The months in the by-month chart, oldest first (same data as the bars).</summary>
-        public List<RevenueMonth> ChartMonths { get; init; } = new ();
+        public List<RevenueMonth> ChartMonths { get; init; } = new();
 
         /// <summary>Average earned per month over the chart's months, up to now (the dashed line).</summary>
         public decimal ChartAveragePerMonth { get; init; }

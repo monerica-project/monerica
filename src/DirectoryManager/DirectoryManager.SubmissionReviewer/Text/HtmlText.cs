@@ -3,29 +3,23 @@ using System.Text.RegularExpressions;
 
 namespace DirectoryManager.SubmissionReviewer.Text
 {
-    /// <summary>What the dossier needs from one fetched page.</summary>
-    public sealed record PageText(string Title, string MetaDescription, string Body, IReadOnlyList<string> PaymentLines);
-
-    /// <summary>A link on a page: absolute URL and its visible text.</summary>
-    public sealed record PageLink(string Url, string Text);
-
     /// <summary>Plain-text extraction from HTML without running scripts (regex based, no dependencies).</summary>
     public static class HtmlText
     {
         private const RegexOptions Opts = RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.CultureInvariant;
         private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(2);
 
-        private static readonly Regex DropBlocks = new (@"<(script|style|noscript|svg|template|iframe|head)\b[^>]*>.*?</\1\s*>", Opts, Timeout);
-        private static readonly Regex Comments = new (@"<!--.*?-->", Opts, Timeout);
-        private static readonly Regex BlockTags = new (@"<\s*/?\s*(p|div|li|ul|ol|br|h[1-6]|tr|td|th|table|section|article|header|footer|nav|main|aside|form|label|button|option|dd|dt|blockquote)\b[^>]*>", Opts, Timeout);
-        private static readonly Regex AnyTag = new (@"<[^>]+>", Opts, Timeout);
-        private static readonly Regex Spaces = new (@"[ \t\f\v\u00a0]+", Opts, Timeout);
-        private static readonly Regex TitleRx = new (@"<title\b[^>]*>(.*?)</title>", Opts, Timeout);
-        private static readonly Regex MetaRx = new (@"<meta\b[^>]*>", Opts, Timeout);
-        private static readonly Regex AttrRx = new ("(?<name>[a-zA-Z:-]+)\\s*=\\s*(?:\"(?<v>[^\"]*)\"|'(?<v>[^']*)')", Opts, Timeout);
-        private static readonly Regex AnchorRx = new (@"<a\b(?<attrs>[^>]*)>(?<text>.*?)</a\s*>", Opts, Timeout);
-        private static readonly Regex PaymentRx = new (@"monero|\bxmr\b|cryptocurrenc|accepted payments?|payment methods?|we accept|pay with", Opts, Timeout);
-        private static readonly Regex PayLinkRx = new (@"monero|\bxmr\b|\bpay(ment)?s?\b|checkout|pricing|\bplans?\b|\border\b|\bbuy\b|\bdonate\b|faq", Opts, Timeout);
+        private static readonly Regex DropBlocks = new(@"<(script|style|noscript|svg|template|iframe|head)\b[^>]*>.*?</\1\s*>", Opts, Timeout);
+        private static readonly Regex Comments = new(@"<!--.*?-->", Opts, Timeout);
+        private static readonly Regex BlockTags = new(@"<\s*/?\s*(p|div|li|ul|ol|br|h[1-6]|tr|td|th|table|section|article|header|footer|nav|main|aside|form|label|button|option|dd|dt|blockquote)\b[^>]*>", Opts, Timeout);
+        private static readonly Regex AnyTag = new(@"<[^>]+>", Opts, Timeout);
+        private static readonly Regex Spaces = new(@"[ \t\f\v\u00a0]+", Opts, Timeout);
+        private static readonly Regex TitleRx = new(@"<title\b[^>]*>(.*?)</title>", Opts, Timeout);
+        private static readonly Regex MetaRx = new(@"<meta\b[^>]*>", Opts, Timeout);
+        private static readonly Regex AttrRx = new("(?<name>[a-zA-Z:-]+)\\s*=\\s*(?:\"(?<v>[^\"]*)\"|'(?<v>[^']*)')", Opts, Timeout);
+        private static readonly Regex AnchorRx = new(@"<a\b(?<attrs>[^>]*)>(?<text>.*?)</a\s*>", Opts, Timeout);
+        private static readonly Regex PaymentRx = new(@"monero|\bxmr\b|cryptocurrenc|accepted payments?|payment methods?|we accept|pay with", Opts, Timeout);
+        private static readonly Regex PayLinkRx = new(@"monero|\bxmr\b|\bpay(ment)?s?\b|checkout|pricing|\bplans?\b|\border\b|\bbuy\b|\bdonate\b|faq", Opts, Timeout);
 
         public static PageText Extract(string? html, int maxBody = 3000)
         {

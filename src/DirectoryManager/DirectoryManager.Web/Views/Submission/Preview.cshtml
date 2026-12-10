@@ -1,7 +1,7 @@
 ﻿@model DirectoryManager.Web.Models.SubmissionPreviewModel
 @using DirectoryManager.Web.Constants;
 @{
-    PageMeta.Title = "Step 2 of 2: NOT submitted yet";
+    PageMeta.Title = "Step 2 of 2: check your listing, then submit";
 }
 
 @{
@@ -15,25 +15,9 @@
     </div>
 <hr />
 <div class="alert-warning" role="alert">
-    <h2 class="u-m-0">Your listing has NOT been sent yet</h2>
-    <p class="u-m-0">This page is only a preview. <b>Nobody will see or review your listing until you press &ldquo;Submit listing&rdquo; below.</b></p>
-    <p class="u-m-0">If you close this page now, your listing is not submitted.</p>
+    <p class="u-m-0"><b>Your listing has NOT been sent yet.</b> Check the preview below. If anything is wrong, press <b>Edit submission</b>. When it looks right, do the spam check at the bottom and press <b>Submit listing</b>.</p>
 </div>
 
-<form class="u-m-0" asp-action="Confirm" method="post" id="submit-listing">
-    <input type="hidden" name="token" value="@Model.Token" />
-
-    <div asp-validation-summary="All" class="text-danger"></div>
-
-    <h3>Last step: spam check, then submit</h3>
-    <div class="form-group">
-        @await Html.PartialAsync("_CaptchaBlock", (string)"submission")
-    </div>
-
-    <button type="submit" class="btn btn-primary btn-cta">Submit listing</button>
-    <p><a href="~/submit?draft=@Model.Token">Go back and edit it first</a></p>
-</form>
-<hr />
 <h3>Preview of your listing</h3>
  
 @if (Model.DirectoryEntryViewModel.DirectoryStatus == DirectoryManager.Data.Enums.DirectoryStatus.Removed)
@@ -151,11 +135,21 @@
     <hr />
 }
 
-<br />
+<p>Something wrong or missing? <a class="btn" href="~/submit?draft=@Model.Token">Edit submission</a></p>
 
-<div class="alert-warning" role="alert">
-    <p class="u-m-0"><b>Still not submitted.</b> Your listing is only sent for review when you press &ldquo;Submit listing&rdquo; at the top of this page.</p>
-    <p class="u-m-0"><a href="#submit-listing"><b>&uarr; Go to the Submit button</b></a> &nbsp;&middot;&nbsp; <a href="~/submit?draft=@Model.Token">Edit submission</a></p>
-</div>
+<hr />
+
+<form class="u-m-0" asp-action="Confirm" method="post" id="submit-listing">
+    <input type="hidden" name="token" value="@Model.Token" />
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <h3>Looks right? Spam check, then submit</h3>
+    <div class="form-group">
+        @await Html.PartialAsync("_CaptchaBlock", (string)"submission")
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-cta">Submit listing</button>
+</form>
 
 }

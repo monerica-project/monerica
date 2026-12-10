@@ -6,9 +6,6 @@ using DirectoryManager.SubmissionReviewer.Text;
 
 namespace DirectoryManager.SubmissionReviewer.Fetching
 {
-    /// <summary>What a real browser showed for a page.</summary>
-    public sealed record RenderedText(string? Title, string Text);
-
     public interface IPageRenderer
     {
         /// <summary>Opens the page in a headless browser and returns its visible text; null when it could not.</summary>

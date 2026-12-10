@@ -16,19 +16,19 @@
 
 @if (Model != null && Model.Count > 0)
 {
-    <div class="sponsor-ticker" aria-label="Sponsors">
-        <div class="sponsor-ticker__row">
-            <div class="sponsor-ticker__label"><a class="no-app-link orange-text" href="/sponsors">Sponsors:</a></div>
+    <div class="backer-ticker" aria-label="Our sponsors">
+        <div class="backer-ticker__row">
+            <div class="backer-ticker__label"><a class="no-app-link orange-text" href="/sponsors">Sponsors:</a></div>
 
-            <div class="sponsor-ticker__viewport">
-                <div class="sponsor-ticker__track">
+            <div class="backer-ticker__viewport">
+                <div class="backer-ticker__track">
                     @for (var set = 0; set < 4; set++)
                     {
                         @* Duplicate sets (set>0) are hidden from screen readers and the tab order
                            (aria-hidden + tabindex=-1 below), but must stay mouse-interactive: `inert`
                            was blocking clicks/hover on whichever duplicate happened to be scrolled
                            into view, so it is intentionally NOT set here. *@
-                        <div class="sponsor-ticker__set" aria-hidden="@(set > 0 ? "true" : null)">
+                        <div class="backer-ticker__set" aria-hidden="@(set > 0 ? "true" : null)">
                             @for (var i = 0; i < Model.Count; i++)
                             {
                                 var s = Model[i];
@@ -37,7 +37,7 @@
                                 // A divider between tier groups (main / category / subcategory) so it's clear who is who.
                                 if (newGroup && i > 0)
                                 {
-                                    <span class="sponsor-ticker__divider" aria-hidden="true"></span>
+                                    <span class="backer-ticker__divider" aria-hidden="true"></span>
                                 }
 
                                 <a rel="sponsored" target="_blank" href="@s.Link" tabindex="@(set > 0 ? "-1" : null)">@s.Name</a>
@@ -49,12 +49,12 @@
                                 // • between sponsors inside a tier group
                                 if (!isLastItem && !groupEnds)
                                 {
-                                    <span class="sponsor-ticker__sep">•</span>
+                                    <span class="backer-ticker__sep">•</span>
                                 }
                                 // Divider at the end of the set (before the next loop's MAIN label)
                                 else if (isLastItem && !isLastSet)
                                 {
-                                    <span class="sponsor-ticker__divider" aria-hidden="true"></span>
+                                    <span class="backer-ticker__divider" aria-hidden="true"></span>
                                 }
                             }
                         </div>

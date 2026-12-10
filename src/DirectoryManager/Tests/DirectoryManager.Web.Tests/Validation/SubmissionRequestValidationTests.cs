@@ -14,7 +14,7 @@ namespace DirectoryManager.Web.Tests.Validation
         private static List<ValidationResult> Validate(SubmissionRequest m) =>
             m.Validate(new ValidationContext(m)).ToList();
 
-        private static SubmissionRequest Clean() => new ()
+        private static SubmissionRequest Clean() => new()
         {
             Link = "https://example.com",
             Name = "Example Service",

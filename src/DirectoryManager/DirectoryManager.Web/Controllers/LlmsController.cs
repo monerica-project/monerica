@@ -185,7 +185,7 @@ namespace DirectoryManager.Web.Controllers
         private const string CacheKeyFeedJson = "machine-feed-json";
         private const int FeedItemCount = 50;
 
-        private static readonly JsonSerializerOptions JsonOptions = new ()
+        private static readonly JsonSerializerOptions JsonOptions = new()
         {
             WriteIndented = false,
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,

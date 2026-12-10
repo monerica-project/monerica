@@ -16,7 +16,7 @@ namespace DirectoryManager.Web.Helpers
         private const string BrandSeparator = " | ";
 
         // Words in a category name that say nothing about the subject.
-        private static readonly HashSet<string> CategoryStopWords = new (StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> CategoryStopWords = new(StringComparer.OrdinalIgnoreCase)
         {
             "and", "&", "the", "for", "other", "official", "non",
         };

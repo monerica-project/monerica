@@ -86,6 +86,7 @@ namespace DirectoryManager.Data.DbContextInfo
         public DbSet<Processor> Processors { get; set; }
         public DbSet<AffiliateCommissionEarned> AffiliateCommissionsEarned { get; set; }
         public DbSet<OperatingCost> OperatingCosts { get; set; }
+        public DbSet<WalletTransaction> WalletTransactions { get; set; }
         public DbSet<Raffle> Raffles { get; set; }
 
         public DbSet<DirectoryManager.Data.Models.StaticPublishing.StaticPublishQueueItem> StaticPublishQueueItems { get; set; } = null!;
@@ -863,6 +864,14 @@ namespace DirectoryManager.Data.DbContextInfo
             {
                 oc.HasIndex(x => x.PaidDate).HasDatabaseName("IX_OperatingCosts_PaidDate");
                 oc.HasIndex(x => new { x.Category, x.PaidDate }).HasDatabaseName("IX_OperatingCosts_Category_PaidDate");
+            });
+
+            builder.Entity<WalletTransaction>(wt =>
+            {
+                wt.HasIndex(x => new { x.TxId, x.Direction, x.SubaddrAccount })
+                  .IsUnique()
+                  .HasDatabaseName("IX_WalletTransactions_TxId_Direction_Account");
+                wt.HasIndex(x => x.OccurredUtc).HasDatabaseName("IX_WalletTransactions_OccurredUtc");
             });
 
             builder.Entity<AffiliateCommissionEarned>(ace =>

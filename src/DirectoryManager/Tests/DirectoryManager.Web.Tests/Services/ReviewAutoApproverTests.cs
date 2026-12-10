@@ -148,7 +148,7 @@ namespace DirectoryManager.Web.Tests.Services
 
         private sealed class FakePublish : IStaticPublishService
         {
-            public List<int> Reviews { get; } = new ();
+            public List<int> Reviews { get; } = new();
 
             public DirectoryManager.Web.Models.StaticPublishing.StaticPublishMode Mode => default;
 

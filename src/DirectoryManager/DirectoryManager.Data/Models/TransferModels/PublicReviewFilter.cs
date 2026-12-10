@@ -164,7 +164,7 @@ namespace DirectoryManager.Data.Models.TransferModels
         }
 
         /// <summary>A copy of this filter on another page (e.g. after clamping to the last page).</summary>
-        public PublicReviewFilter WithPage(int page) => new ()
+        public PublicReviewFilter WithPage(int page) => new()
         {
             Search = this.Search,
             CategoryKey = this.CategoryKey,

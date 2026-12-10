@@ -12,14 +12,14 @@ namespace DirectoryManager.Web.Attributes
     [AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
     public sealed class UrlOrEmailAttribute : ValidationAttribute
     {
-        private static readonly Regex EmailRegex = new (
+        private static readonly Regex EmailRegex = new(
             @"^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(100));
 
         // A scheme-less URL with a dotted host and optional path, e.g. t.me/foo, x.com/bar,
         // example.com. Accepted because it is unambiguously a link once https:// is prefixed.
-        private static readonly Regex BareDomainRegex = new (
+        private static readonly Regex BareDomainRegex = new(
             @"^([A-Z0-9\-]+\.)+[A-Z]{2,}(/\S*)?$",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(100));

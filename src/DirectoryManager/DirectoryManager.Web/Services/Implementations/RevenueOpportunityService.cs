@@ -26,7 +26,7 @@ namespace DirectoryManager.Web.Services.Implementations
         private readonly ISponsoredListingOpeningNotificationRepository waitlistRepo;
         private readonly ISponsorInterestLogRepository interestRepo;
         private readonly IMemoryCache cache;
-        private readonly Dictionary<(SponsorshipType, int?), int> waitlistCounts = new ();
+        private readonly Dictionary<(SponsorshipType, int?), int> waitlistCounts = new();
 
         private Dictionary<int, string>? catNames;
         private Dictionary<int, string>? subLabels;

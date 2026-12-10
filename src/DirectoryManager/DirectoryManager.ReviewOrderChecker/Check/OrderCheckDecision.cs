@@ -2,11 +2,6 @@ using DirectoryManager.Data.Enums;
 
 namespace DirectoryManager.ReviewOrderChecker.Check
 {
-    /// <summary>Facts about the order link that were worked out in code before the AI was asked.</summary>
-    public sealed record LinkFacts(bool OnListingSite, string OrderSite, int? ReusedOnReviewId, bool ReusedByOtherAuthor);
-
-    public sealed record OrderDecision(AiOrderCheckResult Result, string Summary, IReadOnlyList<string> Notes);
-
     /// <summary>
     /// Turns the AI's reading plus the code-level facts into the stored result. The AI alone can
     /// never produce "checks out": the link must be on the listing's own site, must not be another

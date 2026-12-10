@@ -29,35 +29,35 @@ namespace DirectoryManager.ReviewModerator.Parsers
     {
         private const string CompletedStatus = "Completed";
 
-        private static readonly Regex StatusRx = new (
+        private static readonly Regex StatusRx = new(
             "Transaction Status</div>\\s*<div class=\"section-value\">\\s*<span[^>]*>([^<]+)</span>",
             RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
 
-        private static readonly Regex SendAmountRx = new (
+        private static readonly Regex SendAmountRx = new(
             "You Send</div>\\s*<div class=\"section-value\">\\s*<span[^>]*>\\s*([0-9][0-9.,]*)",
             RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
 
-        private static readonly Regex ReceiveAmountRx = new (
+        private static readonly Regex ReceiveAmountRx = new(
             "You Receive</div>\\s*<div class=\"section-value\">\\s*<span[^>]*>\\s*([0-9][0-9.,]*)",
             RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
 
-        private static readonly Regex RecipientRx = new (
+        private static readonly Regex RecipientRx = new(
             "Send Address</div>\\s*<div class=\"code-block\">\\s*([^<\\s]+)",
             RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
 
-        private static readonly Regex ExchangeLinkRx = new (
+        private static readonly Regex ExchangeLinkRx = new(
             "Exchange Link</div>\\s*<div class=\"section-value\">\\s*<a href=\"([^\"]+)\"",
             RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
 
-        private static readonly Regex RoutedViaRx = new (
+        private static readonly Regex RoutedViaRx = new(
             "<h2 class=\"transaction-header\">\\s*([^<]+?)\\s*</h2>",
             RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
 
-        private static readonly Regex ProviderIdRx = new (
+        private static readonly Regex ProviderIdRx = new(
             "CypherGoat ID</div>\\s*<div class=\"section-value[^\"]*\">\\s*([0-9a-fA-F-]{36})",
             RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
 
-        private static readonly Regex TransactionPathRx = new (
+        private static readonly Regex TransactionPathRx = new(
             "/transaction/([^/?#]+)",
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
 

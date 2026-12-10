@@ -734,7 +734,11 @@ namespace DirectoryManager.Web.Controllers
                 .ToList();
 
             await this.SetCategoryContextViewBagAsync(entry.SubCategoryId);
-            this.ViewBag.AdditionalSubcategories = await this.additionalSubcategoryRepo.GetByDirectoryEntryIdAsync(entry.DirectoryEntryId);
+            var additionalSubcategories = await this.additionalSubcategoryRepo.GetByDirectoryEntryIdAsync(entry.DirectoryEntryId);
+            this.ViewBag.AdditionalSubcategories = additionalSubcategories;
+            this.ViewBag.FeaturedIn = isSponsor
+                ? new List<FeaturedSpot>()
+                : await this.GetFeaturedSpotsAsync(entry, additionalSubcategories.Select(a => a.SubCategoryId));
 
             await this.SetMetaDescriptionAsync(entry, reviewsVm, link2Name, link3Name);
             await this.SetProcessorLinksAsync(entry);
@@ -1397,6 +1401,54 @@ namespace DirectoryManager.Web.Controllers
             this.ViewBag.SubCategoryName = subcategory.Name;
             this.ViewBag.CategoryKey = category.CategoryKey;
             this.ViewBag.SubCategoryKey = subcategory.SubCategoryKey;
+        }
+
+        /// <summary>
+        /// The category and subcategory pages where this listing is currently showing as the
+        /// admin-picked Featured listing: picked there, still Admitted/Verified, listed there (main or
+        /// additional subcategory), and no paid sponsor holds that spot (a paid sponsor hides the pick).
+        /// </summary>
+        private async Task<List<FeaturedSpot>> GetFeaturedSpotsAsync(DirectoryEntry entry, IEnumerable<int> additionalSubcategoryIds)
+        {
+            var spots = new List<FeaturedSpot>();
+            if (!DirectoryManager.Data.Helpers.FeaturedListingRules.IsFeaturable(entry.DirectoryStatus))
+            {
+                return spots;
+            }
+
+            var subcategories = (await this.subCategoryRepository.GetAllActiveSubCategoriesAsync()).Where(s => s.IsEnabled).ToList();
+            var categories = (await this.categoryRepository.GetActiveCategoriesAsync()).Where(c => c.IsEnabled).ToDictionary(c => c.CategoryId);
+            var mySubIds = additionalSubcategoryIds.Append(entry.SubCategoryId).ToHashSet();
+            var myCategoryIds = subcategories.Where(s => mySubIds.Contains(s.SubCategoryId)).Select(s => s.CategoryId).ToHashSet();
+
+            var featuredCategories = categories.Values.Where(c => c.FeaturedDirectoryEntryId == entry.DirectoryEntryId && myCategoryIds.Contains(c.CategoryId)).ToList();
+            var featuredSubs = subcategories.Where(s => s.FeaturedDirectoryEntryId == entry.DirectoryEntryId && mySubIds.Contains(s.SubCategoryId)).ToList();
+            if (featuredCategories.Count == 0 && featuredSubs.Count == 0)
+            {
+                return spots;
+            }
+
+            if (featuredCategories.Count > 0)
+            {
+                var paidCategoryIds = (await this.sponsoredListingRepository.GetActiveSponsorsByTypeAsync(SponsorshipType.CategorySponsor))
+                    .Select(s => s.CategoryId ?? s.DirectoryEntry?.SubCategory?.CategoryId ?? 0).ToHashSet();
+                spots.AddRange(featuredCategories
+                    .Where(c => !paidCategoryIds.Contains(c.CategoryId))
+                    .OrderBy(c => c.Name)
+                    .Select(c => new FeaturedSpot(c.Name, "/" + c.CategoryKey)));
+            }
+
+            if (featuredSubs.Count > 0)
+            {
+                var paidSubIds = (await this.sponsoredListingRepository.GetActiveSponsorsByTypeAsync(SponsorshipType.SubcategorySponsor))
+                    .Select(s => s.SubCategoryId ?? s.DirectoryEntry?.SubCategoryId ?? 0).ToHashSet();
+                spots.AddRange(featuredSubs
+                    .Where(s => !paidSubIds.Contains(s.SubCategoryId) && categories.ContainsKey(s.CategoryId))
+                    .OrderBy(s => s.Name)
+                    .Select(s => new FeaturedSpot(s.Name, $"/{categories[s.CategoryId].CategoryKey}/{s.SubCategoryKey}")));
+            }
+
+            return spots;
         }
 
         private DirectoryEntryViewModel BuildDirectoryEntryViewModel(

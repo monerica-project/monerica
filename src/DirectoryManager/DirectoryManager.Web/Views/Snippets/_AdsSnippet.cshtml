@@ -5,26 +5,26 @@
 
 <style>
     /* ====== Styles specifically for _SponsoredListingPartial ====== */
-    .sponsors {
+    .backers {
         margin: 0;
         padding: 8px 0;
         font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
         color: #111;
     }
 
-        .sponsors .section-title {
+        .backers .section-title {
             font-size: 18px;
             margin: 0 0 10px;
             font-weight: 700;
         }
 
-    .sponsors-grid {
+    .backers-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
         gap: 12px;
     }
 
-    .sponsor-card {
+    .backer-card {
         border: 1px solid rgba(0,0,0,.12);
         border-radius: 12px;
         padding: 12px;
@@ -33,77 +33,77 @@
         transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
     }
 
-        .sponsor-card:hover {
+        .backer-card:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 18px rgba(0,0,0,.12);
             border-color: rgba(0,0,0,.22);
         }
 
-    .sponsor-header {
+    .backer-header {
         display: flex;
         align-items: center;
         gap: 8px;
     }
 
-        .sponsor-header .status {
+        .backer-header .status {
             display: inline-flex;
             align-items: center;
         }
 
-        .sponsor-header .title {
+        .backer-header .title {
             font-size: 15px;
             text-decoration: none;
             color: #111;
         }
 
-            .sponsor-header .title:hover {
+            .backer-header .title:hover {
                 text-decoration: underline;
             }
 
-    .sponsor-links {
+    .backer-links {
         font-size: 13px;
         color: #555;
         margin-top: 4px;
     }
 
-        .sponsor-links a {
+        .backer-links a {
             color: #0b57d0;
             text-decoration: none;
         }
 
-            .sponsor-links a:hover {
+            .backer-links a:hover {
                 text-decoration: underline;
             }
 
-    .sponsor-links-center a, a.rating-count-link {
+    .backer-links-center a, a.rating-count-link {
         color: #337ab7
     }
 
-    .sponsor-desc {
+    .backer-desc {
         font-size: 13px;
         color: #333;
         line-height: 1.5;
         margin: 8px 0 0;
     }
 
-    .create-sponsored-listing {
+    .create-backed-listing {
         font-size: 13px;
         color: #555;
         margin: 10px 0 0;
     }
 
-        .create-sponsored-listing .app-link {
+        .create-backed-listing .app-link {
             color: #0b57d0;
             text-decoration: none;
         }
 
-            .create-sponsored-listing .app-link:hover {
+            .create-backed-listing .app-link:hover {
                 text-decoration: underline;
             }
 
     /* Small screens */
     @@media (max-width: 420px) {
-        .sponsors-grid
+        .backers-grid
 
     {
         grid-template-columns: 1fr;

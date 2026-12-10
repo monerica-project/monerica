@@ -71,7 +71,7 @@ namespace DirectoryManager.Web.Models.API
         public SiteJavaScript SiteJavaScript { get; set; }
 
         /// <summary>Countries the service does not serve (ISO 3166-1 alpha-2 codes); empty when none recorded.</summary>
-        public List<string> RestrictedCountries { get; set; } = new ();
+        public List<string> RestrictedCountries { get; set; } = new();
 
         /// <summary>Whether a VPN may be used. Unknown = Not Stated.</summary>
         public VpnPolicy VpnPolicy { get; set; }
@@ -81,7 +81,7 @@ namespace DirectoryManager.Web.Models.API
 
         public string? OtherRestrictions { get; set; }
 
-        public List<DirectoryManager.Data.Models.GuaranteeItem> Guarantees { get; set; } = new ();
+        public List<DirectoryManager.Data.Models.GuaranteeItem> Guarantees { get; set; } = new();
 
         public bool ReviewsDisabled { get; set; }
 
@@ -93,6 +93,6 @@ namespace DirectoryManager.Web.Models.API
 
         public PublicSubcategoryDto? SubCategory { get; set; }
 
-        public List<string> Tags { get; set; } = new ();
+        public List<string> Tags { get; set; } = new();
     }
 }

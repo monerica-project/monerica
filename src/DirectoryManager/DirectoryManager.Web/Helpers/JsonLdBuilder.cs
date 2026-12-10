@@ -12,7 +12,7 @@ namespace DirectoryManager.Web.Helpers
     {
         private const string Context = "https://schema.org";
 
-        private static readonly JsonSerializerOptions Options = new ()
+        private static readonly JsonSerializerOptions Options = new()
         {
             PropertyNamingPolicy = null,
             DictionaryKeyPolicy = null,

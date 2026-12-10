@@ -259,7 +259,7 @@ namespace DirectoryManager.Utilities.Helpers
         };
 
         // minimal alias map (extend as you like)
-        private static readonly Dictionary<string, string> CountryAliases = new (StringComparer.OrdinalIgnoreCase)
+        private static readonly Dictionary<string, string> CountryAliases = new(StringComparer.OrdinalIgnoreCase)
         {
             ["us"] = "US",
             ["usa"] = "US",

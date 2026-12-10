@@ -94,10 +94,10 @@ namespace DirectoryManager.Web.Extensions
         {
             var claims = new List<Claim>
             {
-                new (ClaimTypes.NameIdentifier, user.Id),
-                new (ClaimTypes.Name, user.UserName ?? string.Empty),
-                new (identityOptions.ClaimsIdentity.SecurityStampClaimType, user.SecurityStamp ?? string.Empty),
-                new (MemberAuth.MemberClaim, "1"),
+                new(ClaimTypes.NameIdentifier, user.Id),
+                new(ClaimTypes.Name, user.UserName ?? string.Empty),
+                new(identityOptions.ClaimsIdentity.SecurityStampClaimType, user.SecurityStamp ?? string.Empty),
+                new(MemberAuth.MemberClaim, "1"),
             };
 
             return new ClaimsPrincipal(new ClaimsIdentity(claims, MemberAuth.Scheme, ClaimTypes.Name, ClaimTypes.Role));

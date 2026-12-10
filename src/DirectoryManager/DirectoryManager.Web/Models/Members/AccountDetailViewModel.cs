@@ -2,7 +2,7 @@ namespace DirectoryManager.Web.Models.Members
 {
     public sealed class AccountDetailViewModel
     {
-        public AccountRow Account { get; set; } = new ();
+        public AccountRow Account { get; set; } = new();
 
         public DateTime? PgpLinkedUtc { get; set; }
 
@@ -21,6 +21,6 @@ namespace DirectoryManager.Web.Models.Members
         /// <summary>Posts hidden by an account posting block that unblocking can put back in the queue.</summary>
         public int HiddenByBlockCount { get; set; }
 
-        public UserPostsPage Posts { get; set; } = new ();
+        public UserPostsPage Posts { get; set; } = new();
     }
 }

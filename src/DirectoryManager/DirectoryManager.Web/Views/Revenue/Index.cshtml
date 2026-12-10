@@ -39,6 +39,7 @@
 
     <p>
         <strong>Revenue</strong> |
+        <a href="~/admin/revenue/wallet">Wallet revenue</a> |
         <a href="~/admin/revenue/forecast">Forecast</a> |
         <a href="~/report">Sponsorship invoice report</a>
     </p>
@@ -162,7 +163,7 @@
 
     @if (!xmr && Model.MissingUsdCount > 0)
     {
-        <p class="text-warning">@Model.MissingUsdCount paid review or verification payment(s) in this period have no USD value recorded, so they count as $0 above.</p>
+        <p class="text-warning">@Model.MissingUsdCount payment(s) in this period have no USD value recorded, so they count as $0 above. Wallet donations without a price can be priced on the <a href="~/admin/revenue/wallet">wallet page</a>.</p>
     }
 
     <h2>By month</h2>

@@ -414,7 +414,7 @@ namespace DirectoryManager.Web.Services.Implementations
 
             public bool Used { get; set; }
 
-            internal object Sync { get; } = new ();
+            internal object Sync { get; } = new();
         }
 
         public sealed class KeyLinkResult
@@ -427,10 +427,10 @@ namespace DirectoryManager.Web.Services.Implementations
 
             public PendingKeyLink? Pending { get; private init; }
 
-            public static KeyLinkResult Ok(PendingKeyLink? pending) => new () { Succeeded = true, Pending = pending };
+            public static KeyLinkResult Ok(PendingKeyLink? pending) => new() { Succeeded = true, Pending = pending };
 
             public static KeyLinkResult Fail(string field, string error, PendingKeyLink? pending = null) =>
-                new () { Field = field, Error = error, Pending = pending };
+                new() { Field = field, Error = error, Pending = pending };
         }
 
         private sealed class ChallengeWindow

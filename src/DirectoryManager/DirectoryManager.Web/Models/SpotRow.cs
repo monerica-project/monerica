@@ -13,6 +13,6 @@ namespace DirectoryManager.Web.Models
         /// <summary>True = paid sponsor(s); false = our unpaid featured pick.</summary>
         public bool IsSponsored { get; set; }
 
-        public List<SpotListing> Listings { get; set; } = new ();
+        public List<SpotListing> Listings { get; set; } = new();
     }
 }

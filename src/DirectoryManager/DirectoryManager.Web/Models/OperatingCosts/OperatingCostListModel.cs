@@ -7,15 +7,15 @@ namespace DirectoryManager.Web.Models.OperatingCosts
 {
     public class OperatingCostListModel
     {
-        public List<OperatingCost> Costs { get; set; } = new ();
+        public List<OperatingCost> Costs { get; set; } = new();
 
-        public OperatingCostSummary Summary { get; set; } = new ();
+        public OperatingCostSummary Summary { get; set; } = new();
 
         /// <summary>Selected year; null means all time.</summary>
         public int? Year { get; set; }
 
         public OperatingCostCategory? Category { get; set; }
 
-        public List<int> Years { get; set; } = new ();
+        public List<int> Years { get; set; } = new();
     }
 }

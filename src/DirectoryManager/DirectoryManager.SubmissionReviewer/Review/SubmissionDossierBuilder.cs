@@ -6,18 +6,6 @@ using DirectoryManager.SubmissionReviewer.Text;
 
 namespace DirectoryManager.SubmissionReviewer.Review
 {
-    /// <summary>The listing a submission edits, as it is live now.</summary>
-    public sealed record CurrentListing(
-        int Id,
-        string Name,
-        string Link,
-        string? Description,
-        string? Note,
-        string Subcategory,
-        string Status,
-        string? KycPolicy,
-        string? CountryCode);
-
     /// <summary>
     /// Builds the compact text the model judges ("dossier"): the submitter's fields, what the
     /// site itself says (title, meta, Monero/payment lines, start of the body; at most 2 pages),

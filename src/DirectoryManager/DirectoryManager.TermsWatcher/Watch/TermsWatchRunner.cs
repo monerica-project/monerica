@@ -9,11 +9,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DirectoryManager.TermsWatcher.Watch
 {
-    /// <summary>What was read from one listing's site in this run.</summary>
-    public sealed record SiteReading(bool Readable, IReadOnlyList<string> Pages, IReadOnlyList<string> Sentences, string? Problem);
-
-    public sealed record RunTotals(int Checked, int Baselines, int Unchanged, int Changed, int Flagged, int NotReviewed, int Unreadable, int AiCalls, int Submissions = 0);
-
     /// <summary>
     /// Monthly check of every live listing's own policy pages. For each listing: read the home
     /// page plus up to two terms/FAQ/AML pages, keep only the sentences about ID checks, countries,

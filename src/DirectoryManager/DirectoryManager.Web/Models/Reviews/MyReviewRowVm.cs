@@ -7,6 +7,6 @@ namespace DirectoryManager.Web.Models.Reviews
         public DirectoryEntryReview Review { get; set; } = default!;
 
         // All replies for this review thread (you can choose approved-only or all)
-        public List<DirectoryEntryReviewComment> Comments { get; set; } = new ();
+        public List<DirectoryEntryReviewComment> Comments { get; set; } = new();
     }
 }

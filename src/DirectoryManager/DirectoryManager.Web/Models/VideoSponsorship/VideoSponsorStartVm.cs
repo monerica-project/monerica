@@ -12,5 +12,5 @@ public class VideoSponsorStartVm
 
     public int TotalCount { get; set; }
 
-    public List<VideoSponsorListingRow> Results { get; set; } = new ();
+    public List<VideoSponsorListingRow> Results { get; set; } = new();
 }

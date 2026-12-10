@@ -43,7 +43,7 @@ namespace DirectoryManager.Web.Models.AffiliateCommissionPaid
         [Display(Name = "Note (optional)")]
         public string? Note { get; set; }
 
-        public List<SelectListItem> DirectoryEntries { get; set; } = new ();
-        public List<SelectListItem> CurrencyOptions { get; set; } = new ();
+        public List<SelectListItem> DirectoryEntries { get; set; } = new();
+        public List<SelectListItem> CurrencyOptions { get; set; } = new();
     }
 }

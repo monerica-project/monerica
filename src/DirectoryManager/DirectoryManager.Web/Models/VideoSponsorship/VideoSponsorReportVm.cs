@@ -20,7 +20,7 @@ public class VideoSponsorReportVm
 
     public int VideosOverdue { get; set; }
 
-    public List<VideoSponsorReportRow> ByMonth { get; set; } = new ();
+    public List<VideoSponsorReportRow> ByMonth { get; set; } = new();
 
-    public List<VideoSponsorReportRow> ByType { get; set; } = new ();
+    public List<VideoSponsorReportRow> ByType { get; set; } = new();
 }

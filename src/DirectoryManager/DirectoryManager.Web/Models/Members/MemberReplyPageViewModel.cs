@@ -12,6 +12,6 @@ namespace DirectoryManager.Web.Models.Members
 
         public string Username { get; set; } = string.Empty;
 
-        public MemberReplyInputModel Input { get; set; } = new ();
+        public MemberReplyInputModel Input { get; set; } = new();
     }
 }

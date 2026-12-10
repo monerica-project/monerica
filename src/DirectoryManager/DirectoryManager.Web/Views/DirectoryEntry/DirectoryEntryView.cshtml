@@ -149,14 +149,31 @@
 
         @if (Model.IsSponsored && !isScam)
         {
-            <div class="sponsor-status-banner" role="note">
+            <div class="backer-status-note" role="note">
                 <span class="badge-dot" aria-hidden="true">&#9733;</span>
                 <span>This listing is a <strong>@(await cacheHelper.GetSnippetAsync(DirectoryManager.Data.Enums.SiteConfigSetting.SiteName)) sponsor</strong>.</span>
             </div>
         }
 
         @{
-            var sponsoredClass = Model.IsSponsored ? "sponsor-card" : "";
+            var featuredIn = this.ViewBag.FeaturedIn as List<DirectoryManager.Web.Models.FeaturedSpot> ?? new List<DirectoryManager.Web.Models.FeaturedSpot>();
+        }
+        @if (featuredIn.Count > 0 && !isScam)
+        {
+            <div class="backer-status-note featured-status-note" role="note">
+                <span class="badge-dot" aria-hidden="true">&#9733;</span>
+                <span><strong>Featured</strong> by @(await cacheHelper.GetSnippetAsync(DirectoryManager.Data.Enums.SiteConfigSetting.SiteName)) in
+                    @for (var i = 0; i < featuredIn.Count; i++)
+                    {
+                        var spot = featuredIn[i];
+                        <a class="no-app-link" href="@UrlResolver.ResolveToRoot(spot.Path)">@spot.Name</a>@(i == featuredIn.Count - 1 ? "." : (i == featuredIn.Count - 2 ? " and " : ", "))
+                    }
+                </span>
+            </div>
+        }
+
+        @{
+            var sponsoredClass = Model.IsSponsored ? "backer-card" : "";
         }
 
         @* "At a glance": the deciding facts in one panel, above the full details. *@
@@ -166,7 +183,7 @@
            Meta card. Fixed-layout table inside a width-capped card so every
            profile renders at the same size no matter how long the values are.
            --------------------------------------------------------------- *@
-        <div class="entry-card @(Model.IsSponsored ? "entry-card--sponsor" : "")">
+        <div class="entry-card @(Model.IsSponsored ? "entry-card--backer" : "")">
             <table class="entry-meta-table">
                 <colgroup>
                     <col class="entry-meta-label-col" />
@@ -692,17 +709,17 @@
         @if (!isScam && !isQuestionable)
         {
             <hr class="entry-divider" />
-            <div class="sponsor-cta">
+            <div class="backer-cta">
                 @if (Model.IsSponsored)
                 {
                     <h3>&#9733; @Model.Name is a @(await cacheHelper.GetSnippetAsync(DirectoryManager.Data.Enums.SiteConfigSetting.SiteName)) sponsor</h3>
                     <p>Thanks for supporting @(await cacheHelper.GetSnippetAsync(DirectoryManager.Data.Enums.SiteConfigSetting.SiteName)). You can review or extend your sponsorship below.</p>
                     @if (Model.SponsorSinceUtc.HasValue)
                     {
-                        <p class="sponsor-since"><strong>Sponsor since</strong> @Model.SponsorSinceUtc.Value.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat) (UTC)</p>
+                        <p class="backer-since"><strong>Sponsor since</strong> @Model.SponsorSinceUtc.Value.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat) (UTC)</p>
                     }
                     <form method="post" action="@UrlResolver.ResolveToApp($"/sponsorship/options/{Model.DirectoryEntryId}")" class="u-m-0">
-                        <button type="submit" class="btn-sponsor" style="cursor:pointer">Manage sponsorship options</button>
+                        <button type="submit" class="btn-backer" style="cursor:pointer">Manage sponsorship options</button>
                     </form>
                 }
                 else
@@ -710,7 +727,7 @@
                     <h3>Sponsor this listing</h3>
                     <p>Boost @Model.Name to the top of its category and across @(await cacheHelper.GetSnippetAsync(DirectoryManager.Data.Enums.SiteConfigSetting.SiteName)).</p>
                     <form method="post" action="@UrlResolver.ResolveToApp($"/sponsorship/options/{Model.DirectoryEntryId}")" class="u-m-0">
-                        <button type="submit" class="btn-sponsor" style="cursor:pointer">View sponsorship options</button>
+                        <button type="submit" class="btn-backer" style="cursor:pointer">View sponsorship options</button>
                     </form>
                 }
             </div>

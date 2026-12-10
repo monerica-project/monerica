@@ -12,9 +12,9 @@ namespace DirectoryManager.Data.Tests.RepositoriesTests.ImplementationsTests
     // Admin activity report source: only things PEOPLE submitted, in the date range.
     public class SiteActivityRepositoryTests
     {
-        private static readonly DateTime From = new (2026, 10, 1, 0, 0, 0, DateTimeKind.Utc);
-        private static readonly DateTime To = new (2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
-        private static readonly DateTime In = new (2026, 10, 15, 12, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime From = new(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime To = new(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime In = new(2026, 10, 15, 12, 0, 0, DateTimeKind.Utc);
 
         [Fact]
         public async Task Counts_every_kind_people_submit_and_splits_new_listings_from_edits()

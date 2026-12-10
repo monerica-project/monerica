@@ -23,7 +23,7 @@ namespace DirectoryManager.Web.Services.Implementations
     {
         public const string DisabledReviewReason = "Hidden: the member account was disabled.";
 
-        private static readonly Lazy<string> DummyHash = new (() =>
+        private static readonly Lazy<string> DummyHash = new(() =>
             new PasswordHasher<ApplicationUser>().HashPassword(new ApplicationUser(), Guid.NewGuid().ToString("N")));
 
         private readonly UserManager<ApplicationUser> userManager;

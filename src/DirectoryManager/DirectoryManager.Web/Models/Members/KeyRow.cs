@@ -8,9 +8,9 @@ namespace DirectoryManager.Web.Models.Members
 
         public DateTime? LastSeenUtc { get; set; }
 
-        public PostStatusCounts Reviews { get; set; } = new ();
+        public PostStatusCounts Reviews { get; set; } = new();
 
-        public PostStatusCounts Replies { get; set; } = new ();
+        public PostStatusCounts Replies { get; set; } = new();
 
         public int ListingCount { get; set; }
 
@@ -18,7 +18,7 @@ namespace DirectoryManager.Web.Models.Members
 
         public bool IsBlocked { get; set; }
 
-        public List<OwnedListing> OwnerOf { get; set; } = new ();
+        public List<OwnedListing> OwnerOf { get; set; } = new();
 
         public LinkedMember? LinkedMember { get; set; }
 

@@ -10,7 +10,7 @@ namespace DirectoryManager.Web.Tests.Revenue
 {
     public class RevenueTests
     {
-        private static readonly DateTime Now = new (2026, 10, 16, 12, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime Now = new(2026, 10, 16, 12, 0, 0, DateTimeKind.Utc);
 
         // ---------------- accrual ----------------
         [Fact]
@@ -54,9 +54,9 @@ namespace DirectoryManager.Web.Tests.Revenue
         {
             var oneTime = new List<RevenueItem>
             {
-                new () { Source = RevenueSource.SubmissionReviews, PaidUtc = new DateTime(2026, 9, 12), AmountUsd = 50m },
-                new () { Source = RevenueSource.VideoSponsorships, PaidUtc = new DateTime(2026, 9, 10), AmountUsd = 1000m },
-                new () { Source = RevenueSource.AffiliateCommissions, PaidUtc = new DateTime(2026, 9, 11), AmountUsd = 200m },
+                new() { Source = RevenueSource.SubmissionReviews, PaidUtc = new DateTime(2026, 9, 12), AmountUsd = 50m },
+                new() { Source = RevenueSource.VideoSponsorships, PaidUtc = new DateTime(2026, 9, 10), AmountUsd = 1000m },
+                new() { Source = RevenueSource.AffiliateCommissions, PaidUtc = new DateTime(2026, 9, 11), AmountUsd = 200m },
             };
 
             var r = RevenueReportBuilder.Build(new List<SponsoredListingInvoice>(), oneTime, new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc), RevenueBasis.Cash, Now);
@@ -71,8 +71,8 @@ namespace DirectoryManager.Web.Tests.Revenue
         {
             var oneTime = new List<RevenueItem>
             {
-                new () { Source = RevenueSource.VideoSponsorships, PaidUtc = new DateTime(2025, 10, 5), AmountUsd = 10m },
-                new () { Source = RevenueSource.VideoSponsorships, PaidUtc = new DateTime(2026, 1, 5), AmountUsd = 10m },
+                new() { Source = RevenueSource.VideoSponsorships, PaidUtc = new DateTime(2025, 10, 5), AmountUsd = 10m },
+                new() { Source = RevenueSource.VideoSponsorships, PaidUtc = new DateTime(2026, 1, 5), AmountUsd = 10m },
             };
 
             var months = RevenueReportBuilder.BuildMonths(new List<SponsoredListingInvoice>(), oneTime, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc), RevenueBasis.Cash, Now);
@@ -91,10 +91,10 @@ namespace DirectoryManager.Web.Tests.Revenue
             };
             var oneTime = new List<RevenueItem>
             {
-                new () { Source = RevenueSource.VideoSponsorships, PaidUtc = new DateTime(2026, 9, 10), AmountUsd = 1000m },
-                new () { Source = RevenueSource.SubmissionReviews, PaidUtc = new DateTime(2026, 9, 12), AmountUsd = 50m },
-                new () { Source = RevenueSource.VerificationReviews, PaidUtc = new DateTime(2026, 9, 13), MissingUsd = true },
-                new () { Source = RevenueSource.AffiliateCommissions, PaidUtc = new DateTime(2026, 8, 31), AmountUsd = 99m }, // outside
+                new() { Source = RevenueSource.VideoSponsorships, PaidUtc = new DateTime(2026, 9, 10), AmountUsd = 1000m },
+                new() { Source = RevenueSource.SubmissionReviews, PaidUtc = new DateTime(2026, 9, 12), AmountUsd = 50m },
+                new() { Source = RevenueSource.VerificationReviews, PaidUtc = new DateTime(2026, 9, 13), MissingUsd = true },
+                new() { Source = RevenueSource.AffiliateCommissions, PaidUtc = new DateTime(2026, 8, 31), AmountUsd = 99m }, // outside
             };
 
             var from = new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -277,8 +277,8 @@ namespace DirectoryManager.Web.Tests.Revenue
             var asOf = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
             var oneTime = new List<RevenueItem>
             {
-                new () { Source = RevenueSource.VideoSponsorships, PaidUtc = asOf.AddDays(-20), AmountUsd = 1000m },
-                new () { Source = RevenueSource.VideoSponsorships, PaidUtc = asOf.AddDays(-10), AmountUsd = 1000m },
+                new() { Source = RevenueSource.VideoSponsorships, PaidUtc = asOf.AddDays(-20), AmountUsd = 1000m },
+                new() { Source = RevenueSource.VideoSponsorships, PaidUtc = asOf.AddDays(-10), AmountUsd = 1000m },
             };
 
             var r = SponsorshipForecastModel.Run(new List<SponsoredListingInvoice>(), oneTime, Options(asOf, 6), asOf);
@@ -365,7 +365,7 @@ namespace DirectoryManager.Web.Tests.Revenue
             Assert.All(r.Backtests, bt => Assert.True(bt.MeanAbsPctError < 25m, $"MAPE {bt.MeanAbsPctError}"));
         }
 
-        private static SponsorshipForecastModel.Options Options(DateTime asOf, int months, int mainSlots = 5) => new ()
+        private static SponsorshipForecastModel.Options Options(DateTime asOf, int months, int mainSlots = 5) => new()
         {
             AsOfUtc = asOf,
             HorizonMonths = months,

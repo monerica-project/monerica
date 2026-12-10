@@ -47,10 +47,10 @@ namespace DirectoryManager.Web.Models
         [Display(Name = "Other restrictions")]
         public string? OtherRestrictions { get; set; }
 
-        public List<DirectoryManager.Data.Models.GuaranteeItem> Guarantees { get; set; } = new ();
+        public List<DirectoryManager.Data.Models.GuaranteeItem> Guarantees { get; set; } = new();
 
         /// <summary>Contact methods (Telegram, SimpleX, a support page, ...), one per form row.</summary>
-        public List<DirectoryManager.Data.Models.ContactItem> Contacts { get; set; } = new ();
+        public List<DirectoryManager.Data.Models.ContactItem> Contacts { get; set; } = new();
 
         [Required]
         public int SubCategoryId { get; set; }
@@ -110,18 +110,18 @@ namespace DirectoryManager.Web.Models
         public DateTime? ReviewEmailNotificationsEnabledUtc { get; set; }
 
         // ✅ Existing tags chosen via checkboxes (these are what get persisted)
-        public List<int> SelectedTagIds { get; set; } = new ();
+        public List<int> SelectedTagIds { get; set; } = new();
 
         // ✅ Optional: allow creating new tags by typing (also persisted if you want)
         // If you want “create/edit ONLY with checkboxes”, just remove this field & UI.
         [MaxLength(200)]
         public string? NewTagsCsv { get; set; }
         public string DirectoryEntryKey { get; set; } = string.Empty;
-        public List<string> AdditionalLinks { get; set; } = new ();
+        public List<string> AdditionalLinks { get; set; } = new();
 
         // Extra subcategories this listing also appears in (admin-only). Blank fields fall back
         // to the main listing's values.
-        public List<AdditionalSubcategoryInput> AdditionalSubcategories { get; set; } = new ();
+        public List<AdditionalSubcategoryInput> AdditionalSubcategories { get; set; } = new();
 
         // Total number of reviews (any moderation status) for this entry.
         public int ReviewCount { get; set; }

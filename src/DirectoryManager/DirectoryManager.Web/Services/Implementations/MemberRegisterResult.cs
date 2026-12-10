@@ -10,6 +10,6 @@ namespace DirectoryManager.Web.Services.Implementations
         public bool Succeeded => this.User != null && this.Errors.Count == 0;
 
         /// <summary>Form errors keyed by field name ("" = whole form).</summary>
-        public Dictionary<string, string> Errors { get; } = new ();
+        public Dictionary<string, string> Errors { get; } = new();
     }
 }

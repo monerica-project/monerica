@@ -17,11 +17,11 @@ namespace DirectoryManager.Web.Models
 
         public int PaidListings { get; set; }
 
-        public List<SponsorInterestWeek> Weeks { get; set; } = new ();
+        public List<SponsorInterestWeek> Weeks { get; set; } = new();
 
-        public List<SponsorInterestListingRow> Listings { get; set; } = new ();
+        public List<SponsorInterestListingRow> Listings { get; set; } = new();
 
-        public List<SponsorInterestEvent> Recent { get; set; } = new ();
+        public List<SponsorInterestEvent> Recent { get; set; } = new();
 
         /// <summary>Paging of the "By listing" table (1-based).</summary>
         public int ListingPage { get; set; } = 1;

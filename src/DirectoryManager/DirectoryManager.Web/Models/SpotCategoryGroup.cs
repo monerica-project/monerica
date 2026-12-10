@@ -7,6 +7,6 @@ namespace DirectoryManager.Web.Models
 
         public string CategoryPath { get; set; } = string.Empty;
 
-        public List<SpotRow> Rows { get; set; } = new ();
+        public List<SpotRow> Rows { get; set; } = new();
     }
 }

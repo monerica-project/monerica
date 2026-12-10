@@ -13,7 +13,7 @@ namespace DirectoryManager.Web.Models.Sponsorship
         public int TotalCount { get; set; }
         public int TotalPages { get; set; } = 1;
 
-        public List<SponsorshipSearchItemVm> Results { get; set; } = new ();
+        public List<SponsorshipSearchItemVm> Results { get; set; } = new();
 
         // Page widgets
         public WaitlistBoardVm? WaitlistBoard { get; set; }
@@ -29,13 +29,13 @@ namespace DirectoryManager.Web.Models.Sponsorship
         // When full, reuse the same model style as your other page
         public ListingInventoryModel? MainSponsorInventory { get; set; }
 
-        public List<SponsorshipPricingSummaryVm> PricingSummaries { get; set; } = new ();
+        public List<SponsorshipPricingSummaryVm> PricingSummaries { get; set; } = new();
 
         // ==========================================
         // Current (active) sponsors list
         // ==========================================
         public DateTime CurrentUtc { get; set; } = DateTime.UtcNow;
 
-        public List<CurrentSponsorItemVm> CurrentSponsors { get; set; } = new ();
+        public List<CurrentSponsorItemVm> CurrentSponsors { get; set; } = new();
     }
 }

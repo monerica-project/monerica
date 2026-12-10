@@ -63,27 +63,27 @@ namespace DirectoryManager.Data.Helpers
         // Words only matched as whole words (prefix/inside-word matching disabled).
         private const int ShortWordMaxLength = 3;
 
-        private static readonly Regex NoKycRegex = new (
+        private static readonly Regex NoKycRegex = new(
             @"\b(no[\s-]?kyc|non[\s-]?kyc|without\s+kyc|kyc[\s-]?free|nokyc)\b",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
-        private static readonly Regex WordSplit = new (
+        private static readonly Regex WordSplit = new(
             @"[^\p{L}\p{N}]+",
             RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
-        private static readonly Regex DomainLike = new (
+        private static readonly Regex DomainLike = new(
             @"^(https?://)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}(/.*)?$",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
         // Domain endings dropped when a listing's name is its domain ("SolvoCard.com" = "solvocard").
-        private static readonly HashSet<string> CommonNameEndings = new (StringComparer.Ordinal)
+        private static readonly HashSet<string> CommonNameEndings = new(StringComparer.Ordinal)
         {
             "com", "net", "org", "io", "co", "xyz", "app", "me", "info", "biz",
         };
 
         // Dropped when the query has other words: they don't narrow anything in a
         // Monero-only directory ("buy esim", "monero vps").
-        private static readonly HashSet<string> StopWords = new (StringComparer.Ordinal)
+        private static readonly HashSet<string> StopWords = new(StringComparer.Ordinal)
         {
             "a", "an", "the", "and", "or", "for", "with", "to", "in", "on", "of", "by", "at", "from",
             "buy", "buying", "pay", "paying", "use", "using", "accept", "accepts", "accepting",
@@ -120,7 +120,7 @@ namespace DirectoryManager.Data.Helpers
 
             public string? Host { get; init; }
 
-            internal ParsedQuery WithWords(IReadOnlyList<string> words) => new ()
+            internal ParsedQuery WithWords(IReadOnlyList<string> words) => new()
             {
                 Normalized = this.Normalized,
                 Compact = this.Compact,
@@ -238,16 +238,16 @@ namespace DirectoryManager.Data.Helpers
             internal bool AlwaysShowScams { get; }
 
             /// <summary>Words of names, tags, subcategories and categories (plus stems).</summary>
-            internal HashSet<string> KnownWords { get; } = new (StringComparer.Ordinal);
+            internal HashSet<string> KnownWords { get; } = new(StringComparer.Ordinal);
 
             /// <summary>Words of tags, subcategories and categories (plus stems).</summary>
-            internal HashSet<string> TaxonomyWords { get; } = new (StringComparer.Ordinal);
+            internal HashSet<string> TaxonomyWords { get; } = new(StringComparer.Ordinal);
 
             /// <summary>Adjacent word pairs of subcategory/category names, stemmed ("sim card", "gift card").</summary>
-            internal HashSet<string> TaxonomyPairs { get; } = new (StringComparer.Ordinal);
+            internal HashSet<string> TaxonomyPairs { get; } = new(StringComparer.Ordinal);
 
             /// <summary>Spelling vocabulary from non-scam listings, with how often each word appears.</summary>
-            internal Dictionary<string, int> Vocabulary { get; } = new (StringComparer.Ordinal);
+            internal Dictionary<string, int> Vocabulary { get; } = new(StringComparer.Ordinal);
         }
 
         /// <summary>
@@ -990,7 +990,7 @@ namespace DirectoryManager.Data.Helpers
             _ => 4,
         };
 
-        private static string Compact(string s) => new (s.Where(char.IsLetterOrDigit).ToArray());
+        private static string Compact(string s) => new(s.Where(char.IsLetterOrDigit).ToArray());
 
         private static string[] Words(string? text) =>
             string.IsNullOrEmpty(text)

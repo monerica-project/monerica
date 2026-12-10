@@ -20,7 +20,7 @@ namespace DirectoryManager.SubmissionReviewer.Review
         public string? SuggestedMainSubcategory { get; set; }
 
         [JsonPropertyName("suggested_subcategories")]
-        public List<string> SuggestedSubcategories { get; set; } = new ();
+        public List<string> SuggestedSubcategories { get; set; } = new();
 
         [JsonPropertyName("duplicate_of")]
         public string? DuplicateOf { get; set; }
@@ -29,13 +29,13 @@ namespace DirectoryManager.SubmissionReviewer.Review
         public bool BannedCategory { get; set; }
 
         [JsonPropertyName("issues")]
-        public List<string> Issues { get; set; } = new ();
+        public List<string> Issues { get; set; } = new();
 
         [JsonPropertyName("summary")]
         public string Summary { get; set; } = string.Empty;
 
         [JsonPropertyName("proposal")]
-        public AiProposal Proposal { get; set; } = new ();
+        public AiProposal Proposal { get; set; } = new();
     }
 
     /// <summary>Parses and sanity-checks the model's JSON. Anything malformed → null (the submission is Flagged).</summary>

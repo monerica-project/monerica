@@ -8,9 +8,9 @@ namespace DirectoryManager.Web.Tests.Sponsorship
     public class SponsorableScopeTests
     {
         private const int MinDays = 180;
-        private static readonly DateTime Now = new (2026, 10, 25, 0, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime Now = new(2026, 10, 25, 0, 0, 0, DateTimeKind.Utc);
 
-        private static readonly Dictionary<int, Subcategory> Subs = new ()
+        private static readonly Dictionary<int, Subcategory> Subs = new()
         {
             [10] = new Subcategory { SubCategoryId = 10, CategoryId = 1, Name = "Instant Swaps", SubCategoryKey = "instant-swaps" },
             [11] = new Subcategory { SubCategoryId = 11, CategoryId = 1, Name = "P2P", SubCategoryKey = "p2p" },
@@ -84,7 +84,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
             HashSet<int>? active = null) =>
             SponsorableScopeService.Compute(entries, pairs ?? Array.Empty<(int, int)>(), Subs, active ?? new HashSet<int>(), MinDays, Now);
 
-        private static DirectoryEntry Entry(int id, int subId, DirectoryStatus status, int ageDays) => new ()
+        private static DirectoryEntry Entry(int id, int subId, DirectoryStatus status, int ageDays) => new()
         {
             DirectoryEntryId = id,
             Name = $"Entry {id}",

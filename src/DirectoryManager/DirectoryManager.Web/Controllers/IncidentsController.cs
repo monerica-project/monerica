@@ -75,7 +75,7 @@ namespace DirectoryManager.Web.Controllers
             int pageSize = filter.Kind == IncidentKind.All ? IncidentFilter.SectionPreviewSize : IncidentFilter.PageSize;
 
             // Open issues: every listing that is Scam or Questionable right now (no time window).
-            List<OpenIssue> openAll = new ();
+            List<OpenIssue> openAll = new();
             if (filter.Kind != IncidentKind.Reviews)
             {
                 var (audits, listings) = await this.auditRepository.GetOpenIssueHistoryAsync(ct);

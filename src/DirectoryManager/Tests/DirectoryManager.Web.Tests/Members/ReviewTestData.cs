@@ -53,7 +53,7 @@ namespace DirectoryManager.Web.Tests.Members
             return entry;
         }
 
-        public static DirectoryEntryReview MemberReview(ApplicationUser member, DirectoryEntry entry, ReviewModerationStatus status) => new ()
+        public static DirectoryEntryReview MemberReview(ApplicationUser member, DirectoryEntry entry, ReviewModerationStatus status) => new()
         {
             DirectoryEntryId = entry.DirectoryEntryId,
             AuthorUserId = member.Id,
@@ -65,7 +65,7 @@ namespace DirectoryManager.Web.Tests.Members
             CreateDate = DateTime.UtcNow.AddDays(-3),
         };
 
-        public static DirectoryEntryReview PgpReview(DirectoryEntry entry, ReviewModerationStatus status) => new ()
+        public static DirectoryEntryReview PgpReview(DirectoryEntry entry, ReviewModerationStatus status) => new()
         {
             DirectoryEntryId = entry.DirectoryEntryId,
             AuthorFingerprint = "D8054E3A0F1B2C3D4E5F60718293A4B5C6D7E8F9",
@@ -75,7 +75,7 @@ namespace DirectoryManager.Web.Tests.Members
             CreateDate = DateTime.UtcNow.AddDays(-5),
         };
 
-        public static MemberReviewService Service(ApplicationDbContext db, TimeProvider? clock = null) => new (
+        public static MemberReviewService Service(ApplicationDbContext db, TimeProvider? clock = null) => new(
             db,
             new UserContentModerationService(new NoBlacklist()),
             new DirectoryEntryReviewRepository(db),

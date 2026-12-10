@@ -12,14 +12,14 @@ namespace DirectoryManager.ReviewOrderChecker.Check
     /// <summary>Spot prices from MoneroMarketCap's public price API (no key needed). Stablecoins are 1.</summary>
     public sealed class PriceLookup : IPriceLookup
     {
-        private static readonly HashSet<string> Stable = new (StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> Stable = new(StringComparer.OrdinalIgnoreCase)
         {
             "USDT", "USDC", "DAI", "USD", "BUSD", "TUSD", "FDUSD", "USDE", "PYUSD",
         };
 
         private readonly HttpClient http;
         private readonly string baseUrl;
-        private readonly Dictionary<string, decimal?> cache = new (StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, decimal?> cache = new(StringComparer.OrdinalIgnoreCase);
 
         public PriceLookup(HttpClient http, OrderCheckOptions options)
         {

@@ -6,7 +6,7 @@ namespace DirectoryManager.Data.Tests.Helpers
 {
     public class AdditionalSubcategoryTests
     {
-        private static Subcategory Sub(int id, string name, string cat) => new ()
+        private static Subcategory Sub(int id, string name, string cat) => new()
         {
             SubCategoryId = id,
             Name = name,
@@ -32,7 +32,7 @@ namespace DirectoryManager.Data.Tests.Helpers
             };
             e.AdditionalSubcategories = new List<DirectoryEntryAdditionalSubcategory>
             {
-                new ()
+                new()
                 {
                     DirectoryEntryAdditionalSubcategoryId = 100,
                     DirectoryEntryId = 7,

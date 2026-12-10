@@ -133,7 +133,7 @@ namespace DirectoryManager.Web.Controllers
             return this.LocalRedirect(MemberAuth.PgpKeyPath);
         }
 
-        private static MemberPgpKeyVerifyViewModel BuildVerify(ApplicationUser user, MemberPgpKeyService.PendingKeyLink pending) => new ()
+        private static MemberPgpKeyVerifyViewModel BuildVerify(ApplicationUser user, MemberPgpKeyService.PendingKeyLink pending) => new()
         {
             Fingerprint = pending.Fingerprint,
             Ciphertext = pending.Ciphertext,
@@ -141,7 +141,7 @@ namespace DirectoryManager.Web.Controllers
             IsReplace = !string.IsNullOrEmpty(user.PgpFingerprint),
         };
 
-        private MemberPgpKeyViewModel BuildPage(ApplicationUser user, string? pastedKey) => new ()
+        private MemberPgpKeyViewModel BuildPage(ApplicationUser user, string? pastedKey) => new()
         {
             Username = user.UserName ?? string.Empty,
             LinkedFingerprint = user.PgpFingerprint,

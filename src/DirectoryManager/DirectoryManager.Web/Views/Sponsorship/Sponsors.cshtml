@@ -12,7 +12,7 @@
 @section PageContent {
 
     <style>
-        .sponsor-expiring-soon {
+        .backer-expiring-soon {
             display: block;
             margin-top: 2px;
             font-size: 0.78em;
@@ -57,7 +57,7 @@
                     @foreach (var item in sponsors)
                     {
                         var isMain = item.SponsorshipTypeEnum == SponsorshipType.MainSponsor;
-                        <tr class="@(isMain ? "sponsor-row-main" : "")">
+                        <tr class="@(isMain ? "backer-row-main" : "")">
                             <td>
                                 @if (!string.IsNullOrWhiteSpace(item.ListingUrl))
                                 {
@@ -71,7 +71,7 @@
                             <td>
                                 @if (isMain)
                                 {
-                                    <strong class="sponsor-type-main">&#9733; @item.SponsorshipType</strong>
+                                    <strong class="backer-type-main">&#9733; @item.SponsorshipType</strong>
                                 }
                                 else
                                 {
@@ -87,7 +87,7 @@
                                 @item.ExpiresUtc.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat)
                                 @if ((item.ExpiresUtc - Model.CurrentUtc).TotalDays < 7)
                                 {
-                                    <span class="sponsor-expiring-soon">Expiring Soon</span>
+                                    <span class="backer-expiring-soon">Expiring Soon</span>
                                 }
                             </td>
                             <td class="u-text-right">

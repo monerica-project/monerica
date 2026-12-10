@@ -228,6 +228,22 @@ app.UseMiddleware<DirectoryManager.Web.Middleware.SuspiciousInputMiddleware>();
 // matched endpoint, so it no longer sits after UseRouting.
 app.UseSecurityHeaders();
 
+// Checkout, waitlist, invoice and private submission pages never belong in search results
+// (the layout also writes a robots meta tag for the static mirror). See NoIndexPaths.
+app.Use(async (ctx, next) =>
+{
+    if (DirectoryManager.Web.Helpers.NoIndexPaths.Matches(ctx.Request.Path.Value))
+    {
+        ctx.Response.OnStarting(() =>
+        {
+            ctx.Response.Headers["X-Robots-Tag"] = "noindex";
+            return Task.CompletedTask;
+        });
+    }
+
+    await next();
+});
+
 // HTTP -> HTTPS redirect (skips Tor and anything already https via forwarded headers).
 app.Use(async (context, next) =>
 {

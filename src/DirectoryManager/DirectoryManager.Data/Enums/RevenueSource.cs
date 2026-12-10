@@ -9,5 +9,8 @@ namespace DirectoryManager.Data.Enums
         SubmissionReviews = 4,
         VerificationReviews = 5,
         ProblemReportReviews = 6,
+
+        // Incoming payments to the Monero wallet, imported from Monero GUI CSV exports.
+        WalletDonations = 7,
     }
 }

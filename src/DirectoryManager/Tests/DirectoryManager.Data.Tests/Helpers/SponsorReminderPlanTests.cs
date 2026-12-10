@@ -4,7 +4,7 @@ namespace DirectoryManager.Data.Tests.Helpers
 {
     public class SponsorReminderPlanTests
     {
-        private static readonly DateTime Now = new (2026, 11, 15, 18, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime Now = new(2026, 11, 15, 18, 0, 0, DateTimeKind.Utc);
 
         [Fact]
         public void MoreThan96HoursLeft_NothingIsDue()

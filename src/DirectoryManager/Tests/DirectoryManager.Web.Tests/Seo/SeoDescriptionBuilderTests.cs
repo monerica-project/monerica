@@ -5,7 +5,7 @@ namespace DirectoryManager.Web.Tests.Seo
 {
     public class SeoDescriptionBuilderTests
     {
-        private static ListingDescriptionFacts Trocador() => new ()
+        private static ListingDescriptionFacts Trocador() => new()
         {
             Name = "Trocador",
             SubcategoryName = "Aggregators",

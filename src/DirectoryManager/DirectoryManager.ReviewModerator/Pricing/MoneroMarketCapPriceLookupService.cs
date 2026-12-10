@@ -34,7 +34,7 @@ namespace DirectoryManager.ReviewModerator.Pricing
         // Per-run memo of unit USD price by ticker, so a batch of reviews that all sent the same
         // asset (XMR/BTC/USDT) does not re-hit the endpoint once per review.
         private readonly ConcurrentDictionary<string, (decimal UnitUsd, DateTime FetchedUtc)> cache =
-            new (StringComparer.OrdinalIgnoreCase);
+            new(StringComparer.OrdinalIgnoreCase);
 
         public MoneroMarketCapPriceLookupService(IConfiguration config)
         {

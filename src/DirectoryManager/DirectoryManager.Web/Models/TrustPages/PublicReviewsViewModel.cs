@@ -9,9 +9,9 @@ namespace DirectoryManager.Web.Models.TrustPages
     /// <summary>The public /reviews page.</summary>
     public sealed class PublicReviewsViewModel
     {
-        public PublicReviewFilter Filter { get; init; } = new ();
+        public PublicReviewFilter Filter { get; init; } = new();
 
-        public PagedResult<DirectoryEntryReview> Result { get; init; } = new () { PageSize = PublicReviewFilter.PageSize, Page = 1 };
+        public PagedResult<DirectoryEntryReview> Result { get; init; } = new() { PageSize = PublicReviewFilter.PageSize, Page = 1 };
 
         public IReadOnlyList<Category> Categories { get; init; } = Array.Empty<Category>();
 

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Caching.Memory;
 public class CacheService : ICacheService
 {
     private const string SnippetCachePrefix = "snippet-";
-    private static readonly ConcurrentDictionary<string, SemaphoreSlim> KeyLocks = new ();
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> KeyLocks = new();
 
     private readonly IMemoryCache cache;
     private readonly IServiceScopeFactory scopeFactory;

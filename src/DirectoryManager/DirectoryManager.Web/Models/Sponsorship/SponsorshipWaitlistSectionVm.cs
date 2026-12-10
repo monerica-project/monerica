@@ -14,6 +14,6 @@ namespace DirectoryManager.Web.Models.Sponsorship
 
         public string BrowseUrl { get; set; } = string.Empty;
 
-        public List<WaitlistPublicItemVm> Items { get; set; } = new ();
+        public List<WaitlistPublicItemVm> Items { get; set; } = new();
     }
 }

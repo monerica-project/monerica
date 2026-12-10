@@ -9,8 +9,8 @@ namespace DirectoryManager.Web.Helpers
     {
         public const int MaxPerTermPerHour = 5;
         private const int MaxTrackedTerms = 5000;
-        private static readonly object Gate = new ();
-        private static readonly Dictionary<string, (DateTime WindowStart, int Count)> Seen = new (StringComparer.OrdinalIgnoreCase);
+        private static readonly object Gate = new();
+        private static readonly Dictionary<string, (DateTime WindowStart, int Count)> Seen = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>True when this term may still be logged in the current hour.</summary>
         public static bool Allow(string? term, DateTime utcNow)

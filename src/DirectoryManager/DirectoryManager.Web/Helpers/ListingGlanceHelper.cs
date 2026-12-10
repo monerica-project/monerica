@@ -10,12 +10,12 @@ namespace DirectoryManager.Web.Helpers
     public static class ListingGlanceHelper
     {
         // "1-2% fee", "0.5% fee", "fee: 0.4–0.8%", "fees 1%"; a range uses - or – between numbers.
-        private static readonly Regex FeeBeforeWord = new (
+        private static readonly Regex FeeBeforeWord = new(
             @"(?<!\d)(\d+(?:\.\d+)?)\s*%?\s*(?:[-–]|to)\s*(\d+(?:\.\d+)?)\s*%\s*(?:swap\s+)?fees?\b|(?<![\d.])(\d+(?:\.\d+)?)\s*%\s*(?:swap\s+)?fees?\b",
             RegexOptions.IgnoreCase | RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(250));
 
-        private static readonly Regex FeeAfterWord = new (
+        private static readonly Regex FeeAfterWord = new(
             @"\bfees?\s*[:=]?\s*(?:of\s+|from\s+)?(\d+(?:\.\d+)?)\s*%?\s*(?:(?:[-–]|to)\s*(\d+(?:\.\d+)?)\s*)?%",
             RegexOptions.IgnoreCase | RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(250));
@@ -74,7 +74,7 @@ namespace DirectoryManager.Web.Helpers
                 ? $"{months / 12} yr{(months / 12 == 1 ? string.Empty : "s")}"
                 : months >= 1 ? $"{months} mo" : "new";
 
-            return $"{start.ToString("MMM yyyy", CultureInfo.InvariantCulture)} ({age})";
+            return $"{start.ToString("yyyy-MM", CultureInfo.InvariantCulture)} ({age})";
         }
     }
 }

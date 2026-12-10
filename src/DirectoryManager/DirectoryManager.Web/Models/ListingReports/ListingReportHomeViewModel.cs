@@ -6,7 +6,7 @@ namespace DirectoryManager.Web.Models.ListingReports
     {
         public int ActiveNow { get; set; }
 
-        public Dictionary<DirectoryStatus, int> ActiveByStatus { get; set; } = new ();
+        public Dictionary<DirectoryStatus, int> ActiveByStatus { get; set; } = new();
 
         public int Added30Days { get; set; }
 

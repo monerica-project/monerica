@@ -124,9 +124,9 @@
         var waitlistCount = await waitlistRepository.GetWaitlistCountAsync(SponsorshipType.MainSponsor, null);
     }
 
-        <section class="sponsors">
+        <section class="backers">
             <h2 class="section-title">Main Sponsors</h2>
-            <div class="sponsors-grid">
+            <div class="backers-grid">
                 @foreach (var vm in shownVms)
                 {
                     // Combine desc + note into full HTML.
@@ -154,9 +154,9 @@
                     // /site/sitename#reviews
                     var reviewsUrl = UrlBuilder.ListingPath(vm.DirectoryEntryKey) + "#reviews";
 
-                    <div class="sponsor-card">
+                    <div class="backer-card">
                         <!-- Status icon + Title: left-aligned, larger name -->
-                        <div class="sponsor-header sponsor-header--start">
+                        <div class="backer-header backer-header--start">
                             <span class="status">@Html.Raw(statusIcon(vm.DirectoryStatus))</span>
                             <a rel="sponsored"
                                href="@(vm.Link)"
@@ -167,35 +167,35 @@
                         @* Rating on left, flag on right. Always shown: stars when the sponsor has
                            reviews, otherwise a "Leave a review" link to the listing's reviews section
                            so visitors can add the first review. *@
-                        <div class="sponsor-meta-row">
-                            <div class="sponsor-rating">
+                        <div class="backer-meta-row">
+                            <div class="backer-rating">
                                 @if (hasRating)
                                 {
                                     @RenderRatingStarsWithLinkedCount(avg!.Value, count!.Value, reviewsUrl)
                                 }
                                 else
                                 {
-                                    <a class="sponsor-leave-review" href="@reviewsUrl"
+                                    <a class="backer-leave-review" href="@reviewsUrl"
                                        style="font-size:.85rem;color:var(--cyan);text-decoration:none;white-space:nowrap;">&#9734; Leave a review</a>
                                 }
                             </div>
-                            <div class="sponsor-flag">
+                            <div class="backer-flag">
                                 @RenderCountryFlagRight(vm.CountryCode)
                             </div>
                         </div>
 
                         <!-- Truncated HTML-safe description -->
-                        <p class="sponsor-desc">
+                        <p class="backer-desc">
                             @Html.TruncateHtml(htmlBlob, descLimit)
                         </p>
 
                         @* Footer pinned to the bottom of the card: the listing's profile page, then
                            its onion mirror (Link2) when it has one. *@
-                        <div class="sponsor-card-links">
-                            <a class="sponsor-profile-link" href="@UrlBuilder.ListingPath(vm.DirectoryEntryKey)">See profile</a>
+                        <div class="backer-card-links">
+                            <a class="backer-profile-link" href="@UrlBuilder.ListingPath(vm.DirectoryEntryKey)">See profile</a>
                             @if (!string.IsNullOrWhiteSpace(vm.Link2))
                             {
-                                <a class="sponsor-tor-link"
+                                <a class="backer-tor-link"
                                    rel="sponsored"
                                    href="@vm.Link2.Trim()"
                                    target="_blank">@(string.IsNullOrWhiteSpace(vm.Link2Name) ? "Tor" : vm.Link2Name)</a>
@@ -204,11 +204,11 @@
                     </div>
                 }
                 @* Fill every remaining slot with a distinct "Available" placeholder so the
-                   row is always full. Uses .sponsor-card for the box, then overrides to a
+                   row is always full. Uses .backer-card for the box, then overrides to a
                    dashed, centered look that reads clearly as an open slot to buy. *@
                 @for (var i = 0; i < openings; i++)
                 {
-                    <a class="sponsor-card sponsor-card--empty app-link"
+                    <a class="backer-card backer-card--empty app-link"
                        href="~/sponsorship/main"
                        aria-label="Available main sponsor slot — buy the main sponsor slot">
                         <span class="empty-slot-plus" aria-hidden="true">+</span>
@@ -221,7 +221,7 @@
 
         <div class="clear-both"></div>
 
-        <p class="create-sponsored-listing">
+        <p class="create-backed-listing">
             @if (openings > 0)
             {
                 <span class="status-text">@($"{displayCount}/{maxMain} Active")</span>

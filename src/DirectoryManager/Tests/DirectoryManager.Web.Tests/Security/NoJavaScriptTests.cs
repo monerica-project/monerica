@@ -10,8 +10,8 @@ namespace DirectoryManager.Web.Tests.Security
     /// </summary>
     public class NoJavaScriptTests
     {
-        private static readonly Regex ScriptTag = new (@"<script(?![^>]*application/ld\+json)", RegexOptions.IgnoreCase);
-        private static readonly Regex InlineHandler = new (@"\son[a-z]+\s*=\s*(""|'|string\.Format)|\bonsubmit\s*=|(href|src|action|formaction)\s*=\s*[""']\s*javascript:", RegexOptions.IgnoreCase);
+        private static readonly Regex ScriptTag = new(@"<script(?![^>]*application/ld\+json)", RegexOptions.IgnoreCase);
+        private static readonly Regex InlineHandler = new(@"\son[a-z]+\s*=\s*(""|'|string\.Format)|\bonsubmit\s*=|(href|src|action|formaction)\s*=\s*[""']\s*javascript:", RegexOptions.IgnoreCase);
 
         [Fact]
         public void Views_HaveNoScriptTagsOrInlineHandlers()

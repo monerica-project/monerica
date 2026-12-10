@@ -10,7 +10,7 @@ namespace DirectoryManager.Web.Tests.Members
 {
     public class MemberReviewServiceTests
     {
-        private static MemberReviewInputModel Input(string? body = null, byte rating = 4, string? proof = null, string? details = null) => new ()
+        private static MemberReviewInputModel Input(string? body = null, byte rating = 4, string? proof = null, string? details = null) => new()
         {
             Rating = rating,
             Body = body ?? ReviewTestData.GoodBody,

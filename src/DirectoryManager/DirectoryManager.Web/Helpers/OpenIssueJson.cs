@@ -12,7 +12,7 @@ namespace DirectoryManager.Web.Helpers
     /// </summary>
     public static class OpenIssueJson
     {
-        private static readonly JsonSerializerOptions Options = new ()
+        private static readonly JsonSerializerOptions Options = new()
         {
             WriteIndented = false,
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,

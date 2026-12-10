@@ -29,7 +29,7 @@ namespace DirectoryManager.Web.Controllers
         private readonly ICacheService cacheService;
 
         private static readonly HashSet<string> ImageExtensions =
-            new (StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".gif", ".webp" };
+            new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".gif", ".webp" };
 
         private readonly IStaticPublishService staticPublish;
         private readonly DirectoryManager.Data.DbContextInfo.IApplicationDbContext dbContext;

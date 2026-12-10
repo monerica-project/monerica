@@ -54,6 +54,6 @@ namespace DirectoryManager.SubmissionReviewer.Review
         public string? Tags { get; set; }
 
         [JsonPropertyName("changes")]
-        public List<ProposedChange> Changes { get; set; } = new ();
+        public List<ProposedChange> Changes { get; set; } = new();
     }
 }

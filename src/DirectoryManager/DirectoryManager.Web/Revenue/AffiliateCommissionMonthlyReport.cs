@@ -25,7 +25,7 @@ namespace DirectoryManager.Web.Revenue
         };
 
         public static string MonthLabel(DateTime month) =>
-            month.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+            month.ToString("yyyy-MM", CultureInfo.InvariantCulture);
 
         public static string MonthKey(DateTime month) =>
             month.ToString(DirectoryManager.Common.Constants.StringConstants.YearMonth, CultureInfo.InvariantCulture);
@@ -292,7 +292,7 @@ namespace DirectoryManager.Web.Revenue
             public DateTime Month { get; }
             public decimal Usd { get; set; }
             public int Count { get; set; }
-            public Dictionary<int, decimal> ByCompany { get; } = new ();
+            public Dictionary<int, decimal> ByCompany { get; } = new();
         }
 
         public sealed class CompanyTotal
@@ -326,8 +326,8 @@ namespace DirectoryManager.Web.Revenue
         {
             public MonthRange Range { get; set; } = null!;
             public int? CompanyId { get; set; }
-            public List<MonthBucket> Months { get; set; } = new ();
-            public List<CompanyTotal> Companies { get; set; } = new ();
+            public List<MonthBucket> Months { get; set; } = new();
+            public List<CompanyTotal> Companies { get; set; } = new();
             public decimal TotalUsd { get; set; }
             public int TotalCount { get; set; }
             public decimal AveragePerMonthUsd { get; set; }

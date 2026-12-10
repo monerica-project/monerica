@@ -276,7 +276,7 @@ namespace DirectoryManager.Web.Charting
                         Size = BAR_SIZE,
                         Orientation = Orientation.Horizontal,
                         FillColor = statusColors[status],
-                        LineStyle = new () { Color = Colors.White, Width = 1 }
+                        LineStyle = new() { Color = Colors.White, Width = 1 }
                     });
 
                     running += pct;
@@ -305,10 +305,10 @@ namespace DirectoryManager.Web.Charting
             // so it never overlaps the bars (unlike a corner legend on a tall chart).
             var legendItems = new List<LegendItem>
             {
-                new () { LabelText = "Verified",     FillColor = statusColors[DirectoryStatus.Verified] },
-                new () { LabelText = "Admitted",     FillColor = statusColors[DirectoryStatus.Admitted] },
-                new () { LabelText = "Questionable", FillColor = statusColors[DirectoryStatus.Questionable] },
-                new () { LabelText = "Scam",         FillColor = statusColors[DirectoryStatus.Scam] },
+                new() { LabelText = "Verified",     FillColor = statusColors[DirectoryStatus.Verified] },
+                new() { LabelText = "Admitted",     FillColor = statusColors[DirectoryStatus.Admitted] },
+                new() { LabelText = "Questionable", FillColor = statusColors[DirectoryStatus.Questionable] },
+                new() { LabelText = "Scam",         FillColor = statusColors[DirectoryStatus.Scam] },
             };
 
             plt.Legend.DisplayPlottableLegendItems = false; // only show our 4 status items
@@ -356,7 +356,7 @@ namespace DirectoryManager.Web.Charting
                     Size = BAR_SIZE,
                     Orientation = Orientation.Vertical,
                     FillColor = grew ? Colors.Green : Colors.Red,
-                    LineStyle = new () { Color = Colors.Transparent }
+                    LineStyle = new() { Color = Colors.Transparent }
                 });
             }
 

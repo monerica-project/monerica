@@ -1,0 +1,228 @@
+@model DirectoryManager.Web.Models.Reports.WalletRevenueViewModel
+@using DirectoryManager.Web.Constants
+@using DirectoryManager.Web.Revenue
+@using DirectoryManager.Data.Enums
+@using System.Globalization
+@{
+    PageMeta.Title = "Wallet revenue";
+    PageMeta.MetaContent = StringConstants.MetaTagNoIndex;
+    Layout = "_CenteredLayout";
+
+    var inv = CultureInfo.InvariantCulture;
+    var s = Model.Summary;
+    string Xmr(decimal amount) => RevenueMoney.Format(amount, true, precise: true);
+    string Day(DateTime d) => d.ToString(DirectoryManager.Common.Constants.StringConstants.FriendlyDateFormat, inv);
+    string Month(DateTime d) => d.ToString(DirectoryManager.Common.Constants.StringConstants.MonthYearFormat, inv);
+    string Usd(decimal amount) => RevenueMoney.Format(amount, false, precise: true);
+    string Unpriced(int n) => n > 0 ? $" ({n} unpriced)" : string.Empty;
+}
+
+@section PageContent {
+    <h1>@PageMeta.Title</h1>
+    @await Html.PartialAsync("_AdminMenu")
+
+    <p>
+        <a href="~/admin/revenue">Revenue</a> |
+        <strong>Wallet revenue</strong> |
+        <a href="~/admin/revenue/forecast">Forecast</a>
+    </p>
+    <hr />
+
+    @if (TempData["WalletImportMessage"] is string ok)
+    {
+        <div class="alert alert-success">@ok</div>
+    }
+
+    @if (TempData["WalletImportError"] is string err)
+    {
+        <div class="alert alert-danger">@err</div>
+    }
+
+    <h2>Import</h2>
+    <p>
+        Every incoming payment counts as a donation in the revenue report, valued at the XMR price on the day it
+        arrived (daily prices from MoneroMarketCap). Outgoing transactions are withdrawals and are not counted.
+        In the Monero GUI wallet open <b>Transactions</b> (History), press <b>Export</b> and upload the
+        <code>monero-txs_….csv</code> file here. The export covers the account that is open in the wallet.
+        Importing the same or a newer file again is safe: transactions already here are skipped, and ones
+        that were still pending get their block filled in.
+    </p>
+    <form method="post" action="~/admin/revenue/wallet/import" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="file" name="file" accept=".csv,text/csv" required />
+        <button type="submit" class="btn btn-primary">Import CSV</button>
+    </form>
+
+    <hr />
+    <h2>Total donations received</h2>
+    @if (s.IncomingCount == 0)
+    {
+        <p>No incoming transactions imported yet.</p>
+    }
+    else
+    {
+        <p class="u-heading-sm"><strong>@Xmr(s.TotalReceivedXmr)</strong> = <strong>@Usd(s.TotalReceivedUsd)</strong></p>
+        <p>
+            @s.IncomingCount.ToString("N0", inv) incoming payments from @Day(s.FirstUtc!.Value) to @Day(s.LastUtc!.Value) (UTC),
+            each valued in USD at the XMR price on the day it arrived. These count as "Wallet donations" in the
+            <a href="~/admin/revenue">revenue report</a>.
+            @if (s.ExcludedCount > 0)
+            {
+                <text>Not counted: @s.ExcludedCount.ToString("N0", inv) marked "not revenue" (@Xmr(s.ExcludedXmr)).</text>
+            }
+            Withdrawals (sent out of the wallet, never counted): @Xmr(s.TotalSentXmr).
+        </p>
+        @if (s.UnpricedCount > 0)
+        {
+            <div class="alert alert-warning">
+                @s.UnpricedCount.ToString("N0", inv) donation(s) have no USD value yet, so they count as $0 in the USD report.
+                The daily price history starts on 2024-08-24; for older payments type the price in the transaction list below.
+                <form method="post" action="~/admin/revenue/wallet/price-missing" class="u-m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm">Look up missing prices again</button>
+                </form>
+            </div>
+        }
+
+        <h3>By year</h3>
+        <div class="u-overflowx-auto">
+        <table class="table table-sm">
+            <thead><tr><th>Year</th><th class="text-right">XMR</th><th class="text-right">USD</th><th class="text-right">Payments</th></tr></thead>
+            <tbody>
+                @foreach (var y in s.Years)
+                {
+                    <tr><td>@y.Start.Year</td><td class="text-right">@Xmr(y.ReceivedXmr)</td><td class="text-right">@Usd(y.ReceivedUsd)@Unpriced(y.Unpriced)</td><td class="text-right">@y.Count.ToString("N0", inv)</td></tr>
+                }
+            </tbody>
+        </table>
+        </div>
+
+        <h3>By month</h3>
+        <div class="u-overflowx-auto">
+        <table class="table table-sm">
+            <thead><tr><th>Month</th><th class="text-right">XMR</th><th class="text-right">USD</th><th class="text-right">Payments</th></tr></thead>
+            <tbody>
+                @foreach (var m in s.Months)
+                {
+                    <tr><td>@Month(m.Start)</td><td class="text-right">@Xmr(m.ReceivedXmr)</td><td class="text-right">@Usd(m.ReceivedUsd)@Unpriced(m.Unpriced)</td><td class="text-right">@m.Count.ToString("N0", inv)</td></tr>
+                }
+            </tbody>
+        </table>
+        </div>
+    }
+
+    @if (Model.Recent.Count > 0)
+    {
+        <hr />
+        <h2 id="transactions">Transactions</h2>
+        <p class="text-muted">
+            Newest first. Showing @(((Model.Page - 1) * Model.PageSize) + 1)–@(((Model.Page - 1) * Model.PageSize) + Model.Recent.Count) of @Model.TotalRows.ToString("N0", inv).
+            Mark an incoming payment "not revenue" if it was your own transfer between wallets or a refund; it then drops out of the totals above.
+        </p>
+        @if (Model.TotalPages > 1)
+        {
+            <p>
+                Page:
+                @for (var pg = 1; pg <= Model.TotalPages; pg++)
+                {
+                    if (pg == Model.Page)
+                    {
+                        <strong>@pg</strong>
+                    }
+                    else if (pg == 1 || pg == Model.TotalPages || Math.Abs(pg - Model.Page) <= 3)
+                    {
+                        <a href="~/admin/revenue/wallet?page=@pg#transactions">@pg</a>
+                    }
+                    else if (pg == 2 || pg == Model.TotalPages - 1)
+                    {
+                        <text>…</text>
+                    }
+                }
+            </p>
+        }
+        <div class="u-overflowx-auto">
+        <table class="table table-sm">
+            <thead>
+                <tr><th>Date (UTC)</th><th>Direction</th><th class="text-right">Amount</th><th class="text-right">USD that day</th><th>Label / description</th><th>Transaction</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model.Recent)
+                {
+                    var isIn = t.Direction == WalletTxDirection.In;
+                    <tr id="tx-@t.WalletTransactionId" class="@(t.ExcludedFromRevenue ? "text-muted" : string.Empty)">
+                        <td>@t.OccurredUtc.ToString(DirectoryManager.Common.Constants.StringConstants.DateTimeShortFormat, inv)@(t.BlockHeight == 0 ? " (pending)" : string.Empty)</td>
+                        <td>@(isIn ? "in" : "out")</td>
+                        <td class="text-right">@(isIn ? string.Empty : "-")@Xmr(t.AmountXmr)</td>
+                        <td class="text-right">
+                            @if (!isIn)
+                            {
+                            }
+                            else if (t.AmountUsd is decimal usdValue)
+                            {
+                                <span title="@t.XmrUsdPrice?.ToString("N2", inv) USD per XMR (@t.PriceSource)">@Usd(usdValue)</span>
+                            }
+                            else
+                            {
+                                <form method="post" action="~/admin/revenue/wallet/@t.WalletTransactionId/price" class="u-m-0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="page" value="@Model.Page" />
+                                    <input type="text" name="usdPerXmr" size="7" placeholder="USD/XMR" inputmode="decimal" required />
+                                    <button type="submit" class="btn btn-sm">Set</button>
+                                </form>
+                            }
+                        </td>
+                        <td>@t.Label@(string.IsNullOrEmpty(t.Label) || string.IsNullOrEmpty(t.Description) ? string.Empty : " / ")@t.Description</td>
+                        <td><code title="@t.TxId">@t.TxId[..12]…</code></td>
+                        <td>
+                            @if (isIn)
+                            {
+                                <form method="post" action="~/admin/revenue/wallet/@t.WalletTransactionId/exclude" class="u-m-0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="page" value="@Model.Page" />
+                                    <input type="hidden" name="excluded" value="@(t.ExcludedFromRevenue ? "false" : "true")" />
+                                    <button type="submit" class="btn btn-sm">@(t.ExcludedFromRevenue ? "Count as revenue" : "Not revenue")</button>
+                                </form>
+                            }
+                            <form method="post" action="~/admin/revenue/wallet/@t.WalletTransactionId/delete" class="u-m-0">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="page" value="@Model.Page" />
+                                <button type="submit" class="btn btn-sm" title="Delete this imported transaction (a later import adds it back)">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+        @if (Model.TotalPages > 1)
+        {
+            <p>
+                Page:
+                @for (var pg = 1; pg <= Model.TotalPages; pg++)
+                {
+                    if (pg == Model.Page)
+                    {
+                        <strong>@pg</strong>
+                    }
+                    else if (pg == 1 || pg == Model.TotalPages || Math.Abs(pg - Model.Page) <= 3)
+                    {
+                        <a href="~/admin/revenue/wallet?page=@pg#transactions">@pg</a>
+                    }
+                    else if (pg == 2 || pg == Model.TotalPages - 1)
+                    {
+                        <text>…</text>
+                    }
+                }
+            </p>
+        }
+
+        <hr />
+        <h2>Delete everything</h2>
+        <p>Removes all @Model.TotalRows.ToString("N0", inv) imported transactions, including prices you typed in and "not revenue" marks. Wallet donations then drop out of the revenue report until you import again.</p>
+        <form method="post" action="~/admin/revenue/wallet/delete-all">
+            @Html.AntiForgeryToken()
+            <label><input type="checkbox" name="confirm" value="true" required /> Yes, delete all imported wallet transactions</label>
+            <button type="submit" class="btn btn-danger btn-sm">Delete all</button>
+        </form>
+    }
+}

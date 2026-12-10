@@ -140,6 +140,6 @@ namespace DirectoryManager.Data.Tests.RepositoriesTests.ImplementationsTests
         }
 
         private static ApplicationDbContext NewContext() =>
-            new (new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase($"deleted-{Guid.NewGuid():N}").Options);
+            new(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase($"deleted-{Guid.NewGuid():N}").Options);
     }
 }

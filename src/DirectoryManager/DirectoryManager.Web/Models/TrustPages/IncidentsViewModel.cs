@@ -9,14 +9,14 @@ namespace DirectoryManager.Web.Models.TrustPages
     /// <summary>The public /incidents page.</summary>
     public sealed class IncidentsViewModel
     {
-        public IncidentFilter Filter { get; init; } = new ();
+        public IncidentFilter Filter { get; init; } = new();
 
         /// <summary>Open issues on this page (the newest ones when Kind = All).</summary>
         public IReadOnlyList<OpenIssue> OpenIssues { get; init; } = Array.Empty<OpenIssue>();
 
         public int OpenIssueTotal { get; init; }
 
-        public PagedResult<DirectoryEntryReview> ReviewReports { get; init; } = new () { PageSize = IncidentFilter.PageSize, Page = 1 };
+        public PagedResult<DirectoryEntryReview> ReviewReports { get; init; } = new() { PageSize = IncidentFilter.PageSize, Page = 1 };
 
         public IReadOnlyDictionary<int, int> ListingPages { get; init; } = new Dictionary<int, int>();
 
