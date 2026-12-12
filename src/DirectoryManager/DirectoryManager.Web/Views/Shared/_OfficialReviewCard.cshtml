@@ -150,6 +150,7 @@
         DirectoryEntryReviewId = o.DirectoryEntryReviewId,
         ReviewsDisabled = reviewsDisabled,
         Replies = EntryReviewHtmlHelper.GetReplies(Model.Block.RepliesByReviewId, o.DirectoryEntryReviewId),
+        ListingLink = Model.Block?.ListingLink,
         AuthorPostCountsByFingerprint = authorCounts
     })
 </div>

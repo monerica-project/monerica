@@ -179,7 +179,7 @@
                     @EntryReviewHtmlHelper.RenderReviewTags(r)
 
                     <div class="mt-2@(r.IsStruckThrough ? " review-struck" : string.Empty)">
-                        @Html.Raw(StringHelpers.RenderBodyWithLinksHtml(r.Body, cssClass: "multi-line-text", ugcContent: true))
+                        @Html.Raw(StringHelpers.RenderBodyWithLinksHtml(r.Body, cssClass: "multi-line-text", ugcContent: true, listingLink: e.Link))
                     </div>
 
                     @{ var swapFacts = DirectoryManager.Data.Helpers.ReviewSwapFacts.Summary(r.ProcessingMinutes, r.Confirmations); }

@@ -535,12 +535,12 @@
 
                         var reviewSnippet = StringHelpers.TruncateAtWord(
                                                 StringHelpers.AnonymizeEmailsInText(
-                                                    SnippetSource(parent?.Body, parent?.IsOfficial == true).ReplaceLineEndings(" ")),
+                                                    SnippetSource(parent?.Body, parent?.IsOfficial == true).ReplaceLineEndings(" "), e.Link),
                                                 100);
 
                         var replySnippet = StringHelpers.TruncateAtWord(
                                                 StringHelpers.AnonymizeEmailsInText(
-                                                    (c.Body ?? string.Empty).ReplaceLineEndings(" ")),
+                                                    (c.Body ?? string.Empty).ReplaceLineEndings(" "), e.Link),
                                                 100);
 
                         var itemDate = item.date.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat);
@@ -585,7 +585,7 @@
 
                         var reviewSnippet = StringHelpers.TruncateAtWord(
                                                 StringHelpers.AnonymizeEmailsInText(
-                                                    SnippetSource(r.Body, r.IsOfficial).ReplaceLineEndings(" ")),
+                                                    SnippetSource(r.Body, r.IsOfficial).ReplaceLineEndings(" "), e.Link),
                                                 100);
 
                         var itemDate = item.date.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat);

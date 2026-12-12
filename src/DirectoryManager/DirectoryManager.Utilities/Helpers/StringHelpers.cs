@@ -267,12 +267,18 @@ namespace DirectoryManager.Utilities.Helpers
             string? text,
             string cssClass = "multi-line-text",
             bool ugcContent = false,
-            bool maskEmails = true)
+            bool maskEmails = true,
+            string? listingLink = null)
         {
             if (string.IsNullOrEmpty(text))
             {
                 return string.Empty;
             }
+
+            // A business address at the listing's own domain (e.g. support@byfiswap.io on the
+            // ByFiSwap page) is public contact info, so it is never masked. Personal addresses are.
+            var listingDomain = ListingEmailDomain(listingLink);
+            bool Mask(string email) => maskEmails && !IsListingDomainEmail(email, listingDomain);
 
             // Pre-process: normalise [at]/(at)/AT obfuscations. Public views anonymize them;
             // admin moderation views (maskEmails: false) de-obfuscate to the real address so a
@@ -284,7 +290,7 @@ namespace DirectoryManager.Utilities.Helpers
                     var local = m.Groups[1].Value;
                     var domain = m.Groups[2].Value;
                     var full = $"{local}@{domain}";
-                    return maskEmails ? AnonymizeEmail(full) : full;
+                    return Mask(full) ? AnonymizeEmail(full) : full;
                 });
             }
             catch (RegexMatchTimeoutException)
@@ -324,13 +330,13 @@ namespace DirectoryManager.Utilities.Helpers
                     var raw = m.Groups["email"].Value;
                     var email = TrimTrailingPunctuation(raw, out var trailing);
 
-                    if (maskEmails)
+                    if (Mask(email))
                     {
                         sb.Append(WebUtility.HtmlEncode(AnonymizeEmail(email)));
                     }
                     else
                     {
-                        // Admin moderation view: show the real address (clickable), unmasked.
+                        // Admin view or the listing's own address: show it (clickable), unmasked.
                         var enc = WebUtility.HtmlEncode(email);
                         sb.Append($"<a href=\"mailto:{enc}\">{enc}</a>");
                     }
@@ -355,6 +361,67 @@ namespace DirectoryManager.Utilities.Helpers
             }
 
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// The domain a listing's business emails live at: the host of its link, lowercased,
+        /// without "www.". Null for onion/i2p hosts, IP addresses and unparseable links.
+        /// </summary>
+        /// <returns></returns>
+        public static string? ListingEmailDomain(string? listingLink)
+        {
+            if (string.IsNullOrWhiteSpace(listingLink))
+            {
+                return null;
+            }
+
+            var raw = listingLink.Trim();
+            if (!raw.Contains("://", StringComparison.Ordinal))
+            {
+                raw = "https://" + raw;
+            }
+
+            if (!Uri.TryCreate(raw, UriKind.Absolute, out var uri)
+                || uri.HostNameType != UriHostNameType.Dns)
+            {
+                return null;
+            }
+
+            var host = uri.Host.ToLowerInvariant().TrimEnd('.');
+            if (host.StartsWith("www.", StringComparison.Ordinal))
+            {
+                host = host[4..];
+            }
+
+            if (!host.Contains('.', StringComparison.Ordinal)
+                || host.EndsWith(".onion", StringComparison.Ordinal)
+                || host.EndsWith(".i2p", StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            return host;
+        }
+
+        /// <summary>
+        /// True when the email's domain is the listing domain or a subdomain of it.
+        /// </summary>
+        /// <returns></returns>
+        public static bool IsListingDomainEmail(string? email, string? listingDomain)
+        {
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(listingDomain))
+            {
+                return false;
+            }
+
+            var at = email.LastIndexOf('@');
+            if (at <= 0 || at == email.Length - 1)
+            {
+                return false;
+            }
+
+            var domain = email[(at + 1)..].Trim().TrimEnd('.').ToLowerInvariant();
+            return domain == listingDomain || domain.EndsWith("." + listingDomain, StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -650,12 +717,15 @@ namespace DirectoryManager.Utilities.Helpers
         /// Use before truncating for snippet display.
         /// </summary>
         /// <returns></returns>
-        public static string AnonymizeEmailsInText(string? text)
+        public static string AnonymizeEmailsInText(string? text, string? listingLink = null)
         {
             if (string.IsNullOrEmpty(text))
             {
                 return string.Empty;
             }
+
+            var listingDomain = ListingEmailDomain(listingLink);
+            string Anon(string email) => IsListingDomainEmail(email, listingDomain) ? email : AnonymizeEmail(email);
 
             // Handle [at] / (at) / AT obfuscations first
             try
@@ -664,7 +734,7 @@ namespace DirectoryManager.Utilities.Helpers
                 {
                     var local = m.Groups[1].Value;
                     var domain = m.Groups[2].Value;
-                    return AnonymizeEmail($"{local}@{domain}");
+                    return Anon($"{local}@{domain}");
                 });
             }
             catch (RegexMatchTimeoutException)
@@ -673,7 +743,7 @@ namespace DirectoryManager.Utilities.Helpers
             }
 
             // Handle standard emails
-            text = EmailRegex.Replace(text, m => AnonymizeEmail(m.Value));
+            text = EmailRegex.Replace(text, m => Anon(m.Value));
 
             return text;
         }

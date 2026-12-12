@@ -1591,6 +1591,7 @@ namespace DirectoryManager.Web.Controllers
                 DirectoryEntryId = entry.DirectoryEntryId,
                 DirectoryEntryKey = entry.DirectoryEntryKey,
                 DirectoryEntryName = entry.Name,
+                ListingLink = entry.Link,
                 Reviews = reviews,
                 OfficialReviews = officialReviews,
                 RepliesByReviewId = repliesLookup,

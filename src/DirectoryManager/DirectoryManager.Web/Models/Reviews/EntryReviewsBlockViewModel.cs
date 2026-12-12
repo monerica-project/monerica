@@ -9,6 +9,9 @@ namespace DirectoryManager.Web.Models.Reviews
         // Display name of the listed site — used as the reviewed entity's schema.org name.
         public string DirectoryEntryName { get; set; } = string.Empty;
 
+        // The listing's website; emails at its domain are shown unmasked in reviews and replies.
+        public string? ListingLink { get; set; }
+
         public bool ReviewsDisabled { get; set; }
 
         // True only when the listing is in Admitted status (i.e. not yet Verified),

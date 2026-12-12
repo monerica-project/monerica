@@ -11,6 +11,9 @@ namespace DirectoryManager.Web.Models.Reviews
 
         public bool ReviewsDisabled { get; set; }
 
+        // The listing's website; emails at its domain are shown unmasked in replies.
+        public string? ListingLink { get; set; }
+
         public List<DirectoryEntryReviewComment> Replies { get; set; } = new();
 
         public IReadOnlyDictionary<string, int> AuthorPostCountsByFingerprint { get; set; }

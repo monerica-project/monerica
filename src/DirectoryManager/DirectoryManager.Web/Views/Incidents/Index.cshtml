@@ -151,7 +151,7 @@
                 {
                     var e = r.DirectoryEntry;
                     var excerpt = StringHelpers.TruncateAtWord(
-                        StringHelpers.AnonymizeEmailsInText((r.Body ?? string.Empty).ReplaceLineEndings(" ")),
+                        StringHelpers.AnonymizeEmailsInText((r.Body ?? string.Empty).ReplaceLineEndings(" "), e?.Link),
                         200);
                     var problemTags = r.ReviewTags
                         .Select(t => t.ReviewTag)

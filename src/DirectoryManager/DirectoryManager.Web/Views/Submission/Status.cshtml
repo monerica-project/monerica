@@ -1,6 +1,7 @@
 @model DirectoryManager.Web.Models.Submissions.SubmissionStatusViewModel
 @using DirectoryManager.Web.Constants
 @using DirectoryManager.Web.Helpers
+@inject DirectoryManager.Web.Services.Interfaces.IUrlResolutionService Urls
 @{
     PageMeta.MetaContent = StringConstants.MetaTagNoIndex;
     PageMeta.IsIndexable = false;
@@ -51,7 +52,9 @@
 
     @if (Model.ListingPath != null)
     {
-        <p><a class="btn btn-primary btn-cta" href="~@Model.ListingPath">View the listing</a></p>
+        var listingUrl = Urls.ResolveToRoot(Model.ListingPath);
+        <p><a class="btn btn-primary btn-cta" href="@listingUrl">View the listing</a></p>
+        <p class="u-note-sm">Your listing: <a href="@listingUrl">@listingUrl</a></p>
     }
 
     @if (Model.CanOpenDraft)
