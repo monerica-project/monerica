@@ -175,6 +175,9 @@ namespace DirectoryManager.Web.Forecasting
 
             public int CampaignsEnded { get; init; }
 
+            /// <summary>Campaigns ended early in the same period: left out of the renewal rate.</summary>
+            public int CampaignsEndedEarly { get; init; }
+
             public int CampaignsRenewed { get; init; }
 
             public decimal RenewalRatePct { get; init; }
@@ -232,6 +235,38 @@ namespace DirectoryManager.Web.Forecasting
             public decimal VolumeOnlyTotalPredicted { get; init; }
         }
 
+        /// <summary>A sponsorship that stopped before the days it paid for ran out.</summary>
+        public sealed class EndedEarlyItem
+        {
+            public int InvoiceId { get; init; }
+
+            public string Name { get; init; } = string.Empty;
+
+            public SponsorshipType Type { get; init; }
+
+            public DateTime StartUtc { get; init; }
+
+            public DateTime PaidEndUtc { get; init; }
+
+            public DateTime StoppedUtc { get; init; }
+
+            public decimal Paid { get; init; }
+
+            public int UnservedDays { get; init; }
+
+            /// <summary>Money kept for the unserved days.</summary>
+            public decimal Kept { get; init; }
+
+            /// <summary>Unserved days on which the slot was sold to another sponsor.</summary>
+            public int ResoldDays { get; init; }
+
+            /// <summary>The part of the kept money that covers days the slot was sold again.</summary>
+            public decimal PaidTwice { get; init; }
+
+            /// <summary>False when the business has since been removed or marked a scam.</summary>
+            public bool StillListed { get; init; }
+        }
+
         public sealed class Result
         {
             public DateTime AsOfUtc { get; init; }
@@ -255,6 +290,9 @@ namespace DirectoryManager.Web.Forecasting
             public decimal ExpectedTotal => this.Months.Sum(m => m.Expected);
 
             public List<Backtest> Backtests { get; init; } = new();
+
+            /// <summary>Sponsorships that stopped before their paid days ran out (newest first).</summary>
+            public List<EndedEarlyItem> EndedEarly { get; init; } = new();
 
             /// <summary>How each stream's forecast did when replayed from each of the last 12 month starts.</summary>
             public List<StreamScore> Scorecard { get; init; } = new();
@@ -346,7 +384,7 @@ namespace DirectoryManager.Web.Forecasting
                 foreach (var inv in c.Invoices)
                 {
                     var start = inv.CampaignStartDate.Date;
-                    var end = o.UseCurrentStatus ? SponsorAccrual.ServedEnd(inv, realNowUtc) : inv.CampaignEndDate.Date;
+                    var end = o.UseCurrentStatus ? SponsorAccrual.ServedEnd(inv, realNowUtc) : SponsorAccrual.EndKnownAt(inv, asOf);
                     var rate = (double)SponsorAccrual.DailyRate(inv);
                     var s = Math.Max(0, (int)(start - asOf).TotalDays);
                     var e = Math.Min(days, (int)(end - asOf).TotalDays);
@@ -541,6 +579,7 @@ namespace DirectoryManager.Web.Forecasting
                 {
                     Type = t,
                     CampaignsEnded = tm.Ended,
+                    CampaignsEndedEarly = tm.EndedEarly,
                     CampaignsRenewed = tm.Renewed,
                     RenewalRatePct = Math.Round((decimal)(tm.RenewProbability * 100), 1),
                     NewSponsorsPerMonth = Math.Round((decimal)(tm.ArrivalsPerDay * 30.4375), 2),
@@ -580,7 +619,61 @@ namespace DirectoryManager.Web.Forecasting
                 SourceStatuses = sourceStatus,
                 ContractedRemaining = Money(contractedDaily.Sum()),
                 Backtests = backtests,
+                EndedEarly = BuildEndedEarly(chains, asOf, o),
             };
+        }
+
+        // Every sponsorship that stopped before its paid days ran out, with the money kept for the
+        // unserved days and how many of those days the slot was sold to someone else (so the same
+        // slot-days were paid for twice). Newest first.
+        private static List<EndedEarlyItem> BuildEndedEarly(List<Chain> chains, DateTime asOf, Options o)
+        {
+            var all = chains.SelectMany(c => c.Invoices.Select(i => (Chain: c, Inv: i))).ToList();
+            var items = new List<EndedEarlyItem>();
+            foreach (var (chain, inv) in all)
+            {
+                var servedEnd = o.UseCurrentStatus ? SponsorAccrual.ServedEnd(inv, asOf) : SponsorAccrual.EndKnownAt(inv, asOf);
+                var paidEnd = inv.CampaignEndDate.Date;
+                if (servedEnd >= paidEnd.AddDays(-1))
+                {
+                    continue;
+                }
+
+                int slotCap = inv.SponsorshipType == SponsorshipType.MainSponsor ? o.MainSlots : 1;
+                int resold = 0;
+                for (var day = servedEnd; day < paidEnd && day < asOf; day = day.AddDays(1))
+                {
+                    int others = all.Count(x => !ReferenceEquals(x.Chain, chain)
+                        && x.Inv.SponsorshipType == inv.SponsorshipType
+                        && ScopeId(x.Inv) == ScopeId(inv)
+                        && x.Inv.CampaignStartDate.Date <= day
+                        && SponsorAccrual.EndKnownAt(x.Inv, asOf) > day);
+                    if (others >= slotCap)
+                    {
+                        resold++;
+                    }
+                }
+
+                var rate = SponsorAccrual.DailyRate(inv);
+                var unservedDays = (int)(paidEnd - servedEnd).TotalDays;
+                items.Add(new EndedEarlyItem
+                {
+                    InvoiceId = inv.SponsoredListingInvoiceId,
+                    Name = inv.DirectoryEntry?.Name ?? string.Empty,
+                    Type = inv.SponsorshipType,
+                    StartUtc = inv.CampaignStartDate.Date,
+                    PaidEndUtc = paidEnd,
+                    StoppedUtc = servedEnd,
+                    Paid = Math.Round(SponsorAccrual.UsdAmount(inv), 2),
+                    UnservedDays = unservedDays,
+                    Kept = Math.Round(rate * unservedDays, 2),
+                    ResoldDays = resold,
+                    PaidTwice = Math.Round(rate * resold, 2),
+                    StillListed = inv.DirectoryEntry?.DirectoryStatus is DirectoryStatus st && SponsorshipIncomeAnalyzer.IsLiveAdvertiser(st),
+                });
+            }
+
+            return items.OrderByDescending(x => x.StoppedUtc).ToList();
         }
 
         // Replays the forecast from each of the last 12 month starts and scores every stream on the
@@ -917,7 +1010,7 @@ namespace DirectoryManager.Web.Forecasting
                     var last = ordered.OrderByDescending(i => i.CampaignEndDate).First();
                     var status = last.DirectoryEntry?.DirectoryStatus;
                     var live = !useCurrentStatus || status is null || SponsorshipIncomeAnalyzer.IsLiveAdvertiser(status.Value);
-                    var end = useCurrentStatus ? SponsorAccrual.ServedEnd(last, realNowUtc) : last.CampaignEndDate.Date;
+                    var end = useCurrentStatus ? SponsorAccrual.ServedEnd(last, realNowUtc) : SponsorAccrual.EndKnownAt(last, asOf);
                     return new Chain
                     {
                         Tier = g.Key.SponsorshipType,
@@ -951,7 +1044,7 @@ namespace DirectoryManager.Web.Forecasting
 
             // Renewal: of the campaigns that ended between ~18 and 1.5 months ago, how many were
             // followed by another campaign in the same slot.
-            int ended = 0, renewed = 0, renewedLate = 0;
+            int ended = 0, renewed = 0, renewedLate = 0, endedEarly = 0;
             var endedByStreak = new int[3];
             var renewedByStreak = new int[3];
             foreach (var c in tierChains)
@@ -962,6 +1055,14 @@ namespace DirectoryManager.Web.Forecasting
                     var end = inv[k].CampaignEndDate.Date;
                     if (end < asOf.AddDays(-o.RenewalLookbackDays) || end > asOf.AddDays(-RenewLateWindowDays))
                     {
+                        continue;
+                    }
+
+                    // A sponsorship that was ended early (a scam that was pulled, for example) never
+                    // had the chance to renew, so it is not a renewal that failed.
+                    if (SponsorAccrual.EndedEarly(inv[k], asOf))
+                    {
+                        endedEarly++;
                         continue;
                     }
 
@@ -1007,7 +1108,9 @@ namespace DirectoryManager.Web.Forecasting
                 for (int back = 1; back <= o.LookbackDays; back++)
                 {
                     var day = asOf.AddDays(-back);
-                    int occupied = tierChains.Count(c => c.Invoices.Any(i => i.CampaignStartDate.Date <= day && i.CampaignEndDate.Date > day));
+                    // A slot is taken only while its sponsor was actually shown: one that was ended
+                    // early freed its slot that day, even though it had paid for more.
+                    int occupied = tierChains.Count(c => c.Invoices.Any(i => i.CampaignStartDate.Date <= day && SponsorAccrual.EndKnownAt(i, asOf) > day));
                     freeSlotDays += Math.Max(0, capacity - occupied) * Math.Exp(-back / ArrivalDecayDays);
                     if (back <= 90 && occupied >= capacity)
                     {
@@ -1030,6 +1133,7 @@ namespace DirectoryManager.Web.Forecasting
             return new TierModel
             {
                 Ended = ended,
+                EndedEarly = endedEarly,
                 Renewed = renewed,
                 EndedByStreak = endedByStreak,
                 RenewedByStreak = renewedByStreak,
@@ -1217,6 +1321,9 @@ namespace DirectoryManager.Web.Forecasting
         private sealed class TierModel
         {
             public int Ended { get; init; }
+
+            // Campaigns in the renewal window that were ended early, so left out of the renewal rate.
+            public int EndedEarly { get; init; }
 
             public int Renewed { get; init; }
 

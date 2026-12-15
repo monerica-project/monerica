@@ -46,7 +46,11 @@ else
                 <div style="font-size:0.85rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Your username</div>
                 <div style="font-family:monospace;font-size:1.7rem;font-weight:700;line-height:1.3;word-break:break-all;user-select:all;">@Model.Username</div>
             </div>
-            <small>This username was picked for you and can't be changed. Save it together with your password.</small>
+            <small>
+                This username was picked for you at random and can't be edited.
+                <a href="@(MemberAuth.RegisterPath + (string.IsNullOrEmpty(Model.ReturnUrl) ? string.Empty : "?returnUrl=" + Uri.EscapeDataString(Model.ReturnUrl)))">Get a different one</a>
+                until you see one you like, then save it together with your password.
+            </small>
         </div>
 
         <div class="form-group">

@@ -9,6 +9,8 @@
     int totalItems = ViewBag.TotalItems ?? 0;
     int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
     bool isPaidOnly = ViewBag.IsPaidOnly ?? false;
+    decimal? usdPerXmrNow = ViewBag.CurrentUsdPerXmr as decimal?;
+    var us = System.Globalization.CultureInfo.CreateSpecificCulture(StringConstants.EnglishUS);
 }
 
 @{
@@ -28,6 +30,18 @@
 <a href="@Url.Action("Report")">Report</a>
 
 <hr />
+
+@if (usdPerXmrNow.HasValue)
+{
+    <p class="text-muted">
+        Under each paid XMR amount is what that Monero is worth now, at the current BTCPay rate of
+        @usdPerXmrNow.Value.ToString("C", us) per 1 XMR. Green = worth more than when paid, red = worth less.
+    </p>
+}
+else
+{
+    <p class="text-danger">The current Monero rate could not be loaded from BTCPay, so the value now is not shown.</p>
+}
 
 <div class="table-wrapper">
     <table class="table">
@@ -85,6 +99,18 @@
                     @if (received > 0)
                     {
                         <br /><small>@received.ToString("0.########") @(invoice.PaidInCurrency != DirectoryManager.Data.Enums.Currency.Unknown ? invoice.PaidInCurrency.ToString() : "")</small>
+                    }
+                    @if (invoice.PaymentStatus == DirectoryManager.Data.Enums.PaymentStatus.Paid)
+                    {
+                        // What the XMR received is worth at the current BTCPay rate, and the change since it was paid.
+                        var value = DirectoryManager.Web.Models.Reports.PaymentValueRow.From(invoice, usdPerXmrNow);
+                        if (value.UsdNow.HasValue && value.ChangeUsd.HasValue && value.ChangePercent.HasValue)
+                        {
+                            var change = value.ChangeUsd.Value;
+                            var cls = change > 0m ? "history-new" : change < 0m ? "text-danger" : string.Empty;
+                            <br /><span class="u-fw-600 @cls">@value.UsdNow.Value.ToString("C", us)</span>
+                            <br /><small class="@cls">@((change >= 0m ? "+" : "-") + Math.Abs(change).ToString("C", us)) (@value.ChangePercent.Value.ToString("+0.0;-0.0;0.0")%)</small>
+                        }
                     }
                 </td>
                 <td style="white-space:nowrap;">

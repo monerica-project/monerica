@@ -1,0 +1,213 @@
+@model DirectoryManager.Web.Models.Reports.PriceTimingViewModel
+@using DirectoryManager.Web.Constants;
+@using System.Globalization
+
+@{
+    PageMeta.Title = "Payments vs. XMR Price";
+    Layout = "_CenteredLayout";
+
+    var us = CultureInfo.CreateSpecificCulture(StringConstants.EnglishUS);
+    var d = Model.Data;
+    var dateFormat = DirectoryManager.Common.Constants.StringConstants.DateFormat;
+    var chartV = $"{Model.StartDate.Ticks}-{Model.EndDate.Ticks}-{d.Rows.Count}-{(d.CurrentRate ?? 0m):0}";
+
+    string Pct(decimal v) => v.ToString("+0.0;-0.0;0.0", CultureInfo.InvariantCulture) + "%";
+    string Signed(decimal v) => (v >= 0m ? "+" : "-") + Math.Abs(v).ToString("C", us);
+    string ChangeClass(decimal v) => v > 0m ? "history-new" : v < 0m ? "text-danger" : string.Empty;
+}
+
+@section PageContent {
+    <h1>@PageMeta.Title</h1>
+
+    @await Html.PartialAsync("_AdminMenu")
+    @await Html.PartialAsync("_ReportMenu")
+
+    <hr />
+
+    <form method="get" action="~/sponsoredlistinginvoice/price-timing">
+        <div class="form-row">
+            <div class="form-group col-md-3">
+                <label for="StartDate">Start Date</label>
+                <input id="StartDate" name="startDate" type="date" class="form-control" value="@Model.StartDate.ToString(dateFormat)" required />
+            </div>
+            <div class="form-group col-md-3">
+                <label for="EndDate">End Date</label>
+                <input id="EndDate" name="endDate" type="date" class="form-control" value="@Model.EndDate.ToString(dateFormat)" required />
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Show</button>
+    </form>
+
+    <br />
+
+    <p class="text-muted">
+        Every invoice is priced in dollars and paid in Monero at the rate BTCPay locks at checkout.
+        So when the XMR price is high, a customer sends fewer coins for the same invoice, and when it is low they send more.
+        This page puts each payment on the price chart so you can see when customers chose to pay.
+    </p>
+
+    @if (!Model.PriceHistoryLoaded)
+    {
+        <p class="text-danger">The daily XMR price history could not be loaded, so the price line and the 30-day comparisons are missing. Reload to try again.</p>
+    }
+
+    @if (d.Rows.Count == 0)
+    {
+        <p>No paid invoices in this range.</p>
+    }
+    else
+    {
+        <h2>What the numbers say</h2>
+        <ul>
+            <li>
+                <strong>@d.Rows.Count payments</strong> brought in @d.TotalUsd.ToString("C", us)
+                and @d.TotalCoin.ToString("0.####") XMR.
+            </li>
+            @if (d.AverageRatePaid.HasValue)
+            {
+                <li>
+                    <strong>Average rate paid:</strong> @d.AverageRatePaid.Value.ToString("C", us) per 1 XMR (weighted by dollars).
+                    @if (d.AverageMarketPrice.HasValue && d.RatePaidVsMarketPercent.HasValue)
+                    {
+                        <text>
+                            The average daily price over this period was @d.AverageMarketPrice.Value.ToString("C", us), so customers paid when the price was
+                            <span class="u-fw-600">@Pct(d.RatePaidVsMarketPercent.Value)</span> against the period average.
+                        </text>
+                    }
+                </li>
+            }
+            @if (d.PaidAboveAverageCount + d.PaidBelowAverageCount > 0)
+            {
+                <li>
+                    <strong>Timing against the 30 days before each payment:</strong>
+                    @d.PaidAboveAverageCount payment(s) worth @d.UsdPaidAboveAverage.ToString("C", us) came when the price was above its 30-day average,
+                    and @d.PaidBelowAverageCount worth @d.UsdPaidBelowAverage.ToString("C", us) when it was at or below it.
+                    @if (d.WeightedVsAverage30Percent.HasValue)
+                    {
+                        <text>Weighted by dollars, payments were made at <span class="u-fw-600">@Pct(d.WeightedVsAverage30Percent.Value)</span> against the 30-day average.</text>
+                    }
+                </li>
+            }
+            <li>
+                <strong>Discounts:</strong>
+                @if (d.DiscountedCount > 0)
+                {
+                    <text>
+                        @d.DiscountedCount payment(s) had a discount, @d.TotalDiscountUsd.ToString("C", us) off in total
+                        (@((d.TotalListPriceUsd > 0m ? d.TotalDiscountUsd / d.TotalListPriceUsd * 100m : 0m).ToString("0.0"))% of the @d.TotalListPriceUsd.ToString("C", us) list price for the period).
+                    </text>
+                    @if (d.DiscountedVsAverage30Percent.HasValue && d.FullPriceVsAverage30Percent.HasValue)
+                    {
+                        <text>
+                            Discounted payments were made at @Pct(d.DiscountedVsAverage30Percent.Value) against the 30-day average price,
+                            full-price payments at @Pct(d.FullPriceVsAverage30Percent.Value).
+                        </text>
+                    }
+                }
+                else
+                {
+                    <text>no payment in this period had a discount.</text>
+                }
+            </li>
+            @if (d.TotalUsdNow.HasValue && d.CurrentRate.HasValue)
+            {
+                var totalChange = d.TotalUsdNow.Value - d.TotalUsd;
+                <li>
+                    <strong>Value now:</strong> at the current BTCPay rate of @d.CurrentRate.Value.ToString("C", us), the coins received are worth
+                    <span class="u-fw-600 @ChangeClass(totalChange)">@d.TotalUsdNow.Value.ToString("C", us)</span>
+                    <span class="@ChangeClass(totalChange)">(@Signed(totalChange))</span>, as if none were sold.
+                </li>
+            }
+        </ul>
+    }
+
+    <img class="u-w-100pct"
+         src="@Url.Action("PriceTimingChart", "SponsoredListingInvoice", new { startDate = Model.StartDate.ToString(dateFormat), endDate = Model.EndDate.ToString(dateFormat), kind = "price", v = chartV })"
+         alt="XMR daily price with each payment marked at the rate it was paid at" />
+
+    <br />
+
+    <img class="u-w-100pct"
+         src="@Url.Action("PriceTimingChart", "SponsoredListingInvoice", new { startDate = Model.StartDate.ToString(dateFormat), endDate = Model.EndDate.ToString(dateFormat), kind = "amounts", v = chartV })"
+         alt="Dollars per payment, with discounts, on the same dates" />
+
+    <p class="text-muted">
+        Top chart: the line is the daily XMR price; each dot is a payment, placed at the rate it was paid at; a bigger dot is a bigger payment.
+        Dots above the line's recent level mean the customer paid while the price was high. Bottom chart: the dollars for each payment, with any discount stacked on top.
+    </p>
+
+    @if (d.Rows.Count > 0)
+    {
+        <h2>Each payment</h2>
+        <p class="text-muted">
+            "vs. 30-day avg" compares the rate paid with the average daily price over the 30 days before the payment.
+            "Range" is where that rate sat between the 30-day low (0) and high (100).
+        </p>
+        <div class="table-wrapper">
+<table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Paid</th>
+                    <th>Listing</th>
+                    <th class="u-text-right">List price</th>
+                    <th class="u-text-right">Discount</th>
+                    <th class="u-text-right">USD paid</th>
+                    <th class="u-text-right">Rate paid</th>
+                    <th class="u-text-right">vs. 30-day avg</th>
+                    <th class="u-text-right">Range</th>
+                    <th class="u-text-right">XMR received<br /><small>value now</small></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in d.Rows)
+                {
+                    <tr>
+                        <td class="u-ws-nowrap">
+                            <a asp-controller="SponsoredListingInvoice" asp-action="Details" asp-route-id="@row.SponsoredListingInvoiceId">@row.PaidUtc.ToString(dateFormat)</a>
+                        </td>
+                        <td>@row.ListingName<br /><small class="text-muted">@row.SponsorshipType</small></td>
+                        <td class="u-text-right">@row.ListPriceUsd.ToString("C", us)</td>
+                        <td class="u-text-right u-ws-nowrap">
+                            @if (row.DiscountUsd > 0m)
+                            {
+                                <text>@row.DiscountPercent.ToString("0.#")%<br /><small>-@row.DiscountUsd.ToString("C", us)</small></text>
+                                @if (row.DiscountInCoin.HasValue)
+                                {
+                                    <br /><small class="text-muted">@row.DiscountInCoin.Value.ToString("0.####") XMR</small>
+                                }
+                            }
+                            else
+                            {
+                                <text>-</text>
+                            }
+                        </td>
+                        <td class="u-text-right">@row.UsdPaid.ToString("C", us)</td>
+                        <td class="u-text-right">@(row.RateWhenPaid.HasValue ? row.RateWhenPaid.Value.ToString("C", us) : "-")</td>
+                        <td class="u-text-right u-ws-nowrap">
+                            @if (row.VsAverage30Percent.HasValue && row.Average30.HasValue)
+                            {
+                                <text>@Pct(row.VsAverage30Percent.Value)<br /><small class="text-muted">avg @row.Average30.Value.ToString("C", us)</small></text>
+                            }
+                            else
+                            {
+                                <text>-</text>
+                            }
+                        </td>
+                        <td class="u-text-right">@(row.RangePosition.HasValue ? row.RangePosition.Value.ToString("0") : "-")</td>
+                        <td class="u-text-right u-ws-nowrap">
+                            @(row.CoinReceived > 0m ? row.CoinReceived.ToString("0.####") + " XMR" : "-")
+                            @if (row.UsdNow.HasValue && row.ChangeUsd.HasValue && row.ChangePercent.HasValue)
+                            {
+                                <br />
+                                <span class="u-fw-600 @ChangeClass(row.ChangeUsd.Value)">@row.UsdNow.Value.ToString("C", us)</span>
+                                <br />
+                                <small class="@ChangeClass(row.ChangeUsd.Value)">@Signed(row.ChangeUsd.Value) (@Pct(row.ChangePercent.Value))</small>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+</div>
+    }
+}

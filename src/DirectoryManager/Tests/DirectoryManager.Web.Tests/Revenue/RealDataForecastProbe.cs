@@ -91,6 +91,16 @@ namespace DirectoryManager.Web.Tests.Revenue
                 this.output.WriteLine($"TIER {t.Type} active {t.ActiveNow}/{t.Capacity} renew {t.RenewalRatePct}% ({t.CampaignsRenewed}/{t.CampaignsEnded}) new/mo {t.NewSponsorsPerMonth} recent/day {t.RecentDailyRate} earning/day {t.ContractedDailyRunRate}");
             }
 
+            foreach (var t in r.Tiers)
+            {
+                this.output.WriteLine($"EARLYTIER {t.Type} ended early in the renewal window: {t.CampaignsEndedEarly}");
+            }
+
+            foreach (var e in r.EndedEarly)
+            {
+                this.output.WriteLine($"EARLY inv {e.InvoiceId} entry {e.Name} {e.Type} stopped {e.StoppedUtc:yyyy-MM-dd} paid-until {e.PaidEndUtc:yyyy-MM-dd} paid {e.Paid:0} kept {e.Kept:0} resold-days {e.ResoldDays} paid-twice {e.PaidTwice:0} listed {e.StillListed}");
+            }
+
             var outDir = Environment.GetEnvironmentVariable("REVDATA_OUT");
             if (!string.IsNullOrEmpty(outDir))
             {

@@ -417,7 +417,71 @@
         </tbody>
     </table>
     </div>
-    <p class="text-muted">Renewal rate: of the campaigns that ended between 18 and 1.5 months ago, how many were followed by another campaign in the same slot.</p>
+    <p class="text-muted">Renewal rate: of the campaigns that ended between 18 and 1.5 months ago, how many were followed by another campaign in the same slot. Sponsorships that were ended early are left out (@r.Tiers.Sum(x => x.CampaignsEndedEarly) in that period): they never had the chance to renew.</p>
+
+    <h2 id="ended-early">Sponsorships that ended early</h2>
+    var early = r.EndedEarly;
+    var early12 = early.Where(x => x.StoppedUtc >= r.AsOfUtc.AddMonths(-12)).ToList();
+    if (early.Count == 0)
+    {
+        <p>None so far.</p>
+    }
+    else
+    {
+        <p>
+            Some sponsorships were stopped before the days they paid for ran out, for example scams that had to be pulled.
+            The money was kept, and the slot was usually sold again, so for those days the same slot was paid for twice.
+            Past revenue is therefore higher than the slots can earn on their own.
+        </p>
+        <ul>
+            <li><strong>Last 12 months:</strong> @early12.Count ended early, @early12.Sum(x => x.Kept).ToString("C0", usd) kept for unserved days, of which @early12.Sum(x => x.PaidTwice).ToString("C0", usd) covers @early12.Sum(x => x.ResoldDays) days when the slot was sold again.</li>
+            <li><strong>All time:</strong> @early.Count ended early, @early.Sum(x => x.Kept).ToString("C0", usd) kept, of which @early.Sum(x => x.PaidTwice).ToString("C0", usd) was paid twice.</li>
+            <li><strong>Pulled and no longer listed (last 12 months):</strong> @early12.Count(x => !x.StillListed), with @early12.Where(x => !x.StillListed).Sum(x => x.Kept).ToString("C0", usd) kept and @early12.Where(x => !x.StillListed).Sum(x => x.PaidTwice).ToString("C0", usd) paid twice. The rest are sponsors that are still listed.</li>
+        </ul>
+        <p><strong>How the forecast treats them:</strong></p>
+        <ul>
+            <li>The forecast is built from slots, prices and renewals, not from past revenue totals, so kept money and double-paid days are not projected forward.</li>
+            <li>A sponsorship that ended early frees its slot on the day it stopped, not on its paid end date.</li>
+            <li>It does not count as a failed renewal.</li>
+            <li>The history chart and the track record below show what was really earned, so they still include this money. The kept amount is counted on the day the sponsorship stopped.</li>
+        </ul>
+        <div class="u-overflowx-auto">
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Sponsor</th>
+                    <th>Tier</th>
+                    <th>Started</th>
+                    <th>Stopped</th>
+                    <th>Paid until</th>
+                    <th class="text-right">Paid</th>
+                    <th class="text-right">Unserved days</th>
+                    <th class="text-right">Kept</th>
+                    <th class="text-right">Days sold again</th>
+                    <th class="text-right">Paid twice</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in early)
+                {
+                    <tr>
+                        <td>@e.Name@(e.StillListed ? string.Empty : " (no longer listed)")</td>
+                        <td>@TierName(e.Type)</td>
+                        <td>@e.StartUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</td>
+                        <td>@e.StoppedUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</td>
+                        <td>@e.PaidEndUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</td>
+                        <td class="text-right">@e.Paid.ToString("C0", usd)</td>
+                        <td class="text-right">@e.UnservedDays</td>
+                        <td class="text-right">@e.Kept.ToString("C0", usd)</td>
+                        <td class="text-right">@e.ResoldDays</td>
+                        <td class="text-right">@e.PaidTwice.ToString("C0", usd)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+        <p class="text-muted">"Days sold again" counts the unserved days on which every other slot of that kind was also taken, so the freed slot had a new sponsor. A sponsor without "(no longer listed)" usually moved to a different placement.</p>
+    }
     }
 
     <h2>Track record by stream</h2>

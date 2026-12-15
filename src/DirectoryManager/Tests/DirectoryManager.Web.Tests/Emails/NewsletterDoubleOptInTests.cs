@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using DirectoryManager.Data.DbContextInfo;
 using DirectoryManager.Data.Enums;
 using DirectoryManager.Data.Models.Emails;
@@ -39,6 +39,33 @@ namespace DirectoryManager.Web.Tests.Emails
             Assert.Contains("TestSite", mail.Subject);
             Assert.Contains("https://app.example.test/newsletter/confirm?token=", mail.Text);
             Assert.Contains("https://app.example.test/newsletter/confirm?token=", mail.Html);
+        }
+
+        [Fact]
+        public async Task HomeBoxStart_OnlyShowsTheFormPrefilled_SendsAndStoresNothing()
+        {
+            using var h = new Harness();
+
+            var result = Assert.IsType<ViewResult>(await h.Controller.Start("  New@Example.com "));
+            Assert.Equal("Subscribe", result.ViewName);
+            var model = Assert.IsType<DirectoryManager.Web.Models.Emails.EmailSubscribeModel>(result.Model);
+            Assert.Equal("new@example.com", model.Email, ignoreCase: true);
+            Assert.True(h.Controller.ModelState.IsValid);
+
+            Assert.Empty(h.Mail.Sent);
+            Assert.Empty(h.Db.EmailSubscriptions);
+        }
+
+        [Fact]
+        public async Task HomeBoxStart_BadAddress_ShowsTheFormWithAnError_SendsNothing()
+        {
+            using var h = new Harness();
+
+            var result = Assert.IsType<ViewResult>(await h.Controller.Start("not-an-address"));
+            Assert.Equal("Subscribe", result.ViewName);
+            Assert.False(h.Controller.ModelState.IsValid);
+            Assert.Empty(h.Mail.Sent);
+            Assert.Empty(h.Db.EmailSubscriptions);
         }
 
         [Fact]

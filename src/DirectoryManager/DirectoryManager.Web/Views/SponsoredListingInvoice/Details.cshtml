@@ -94,8 +94,83 @@
 
         @if (hasStoredRate)
         {
-            <dt>Exchange Rate</dt>
-            <dd>@Model.PaymentRate.ToString("0.00") @Model.Currency / @rateCurrency</dd>
+            <dt>Exchange Rate When Paid</dt>
+            <dd>@Model.PaymentRate.ToString("0.00") @Model.Currency / @rateCurrency <small class="text-muted">(the rate BTCPay locked for this invoice, not today's price)</small></dd>
+        }
+
+        @{
+            // What the coins received are worth today, at the current BTCPay rate.
+            decimal? rateNow = ViewBag.CurrentUsdPerXmr as decimal?;
+            var usCulture = System.Globalization.CultureInfo.CreateSpecificCulture(StringConstants.EnglishUS);
+            var valueNow = DirectoryManager.Web.Models.Reports.PaymentValueRow.From(Model, rateNow);
+        }
+        <dt>Exchange Rate Now</dt>
+        <dd>
+            @if (rateNow.HasValue)
+            {
+                <text>@rateNow.Value.ToString("0.00") USD / XMR</text>
+            }
+            else
+            {
+                <span class="text-danger">The current Monero rate could not be loaded from BTCPay. Reload to try again.</span>
+            }
+        </dd>
+        @if (Model.PaymentStatus == DirectoryManager.Data.Enums.PaymentStatus.Paid
+            && valueNow.UsdNow.HasValue && valueNow.ChangeUsd.HasValue && valueNow.ChangePercent.HasValue)
+        {
+            var change = valueNow.ChangeUsd.Value;
+            var changeClass = change > 0m ? "history-new" : change < 0m ? "text-danger" : string.Empty;
+            <dt>Value Now</dt>
+            <dd>
+                <span class="u-fw-600 @changeClass">@valueNow.UsdNow.Value.ToString("C", usCulture)</span>
+                <span class="@changeClass">@((change >= 0m ? "+" : "-") + Math.Abs(change).ToString("C", usCulture)) (@valueNow.ChangePercent.Value.ToString("+0.0;-0.0;0.0")%)</span>
+                <small class="text-muted">compared with @valueNow.UsdWhenPaid.ToString("C", usCulture) when paid</small>
+            </dd>
+        }
+
+        @{
+            var advice = ViewBag.SellHold as DirectoryManager.Web.Revenue.SellHoldAdviceResult;
+        }
+        @if (advice != null)
+        {
+            var verdictText = advice.Verdict == DirectoryManager.Web.Revenue.SellHoldVerdict.Sell ? "Sell"
+                : advice.Verdict == DirectoryManager.Web.Revenue.SellHoldVerdict.Hold ? "Hold"
+                : "Sell some, hold the rest";
+            var verdictClass = advice.Verdict == DirectoryManager.Web.Revenue.SellHoldVerdict.Sell ? "history-new" : string.Empty;
+            var verdictWhy = advice.Verdict == DirectoryManager.Web.Revenue.SellHoldVerdict.Sell ? "The price is high against its own past year, so this is a good time to turn these coins into dollars."
+                : advice.Verdict == DirectoryManager.Web.Revenue.SellHoldVerdict.Hold ? "The price is low against its own past year, so selling now would be selling cheap. Hold what you do not need for bills."
+                : "The price is in the middle of its past year, so history gives no strong signal either way.";
+            <dt>Sell or Hold</dt>
+            <dd>
+                <span class="u-fw-600 @verdictClass">@verdictText</span>
+                <div>@verdictWhy</div>
+                <div>
+                    Monero is at @advice.RateNow.ToString("C", usCulture), which is @advice.RangePosition.ToString("0")% of the way from its 12-month low
+                    (@advice.YearLow.ToString("C", usCulture)) to its 12-month high (@advice.YearHigh.ToString("C", usCulture)),
+                    and @Math.Abs(advice.VsAverage90Percent).ToString("0.0")% @(advice.VsAverage90Percent >= 0m ? "above" : "below") its 90-day average
+                    (@advice.Average90.ToString("C", usCulture)). The 30-day average is @advice.Average30.ToString("C", usCulture).
+                </div>
+                @if (advice.RateWhenPaid.HasValue)
+                {
+                    var vsPaid = (advice.RateNow / advice.RateWhenPaid.Value - 1m) * 100m;
+                    <div>
+                        These coins came in at @advice.RateWhenPaid.Value.ToString("C", usCulture). Selling today would bring
+                        @Math.Abs(vsPaid).ToString("0.0")% @(vsPaid >= 0m ? "more" : "less") than the invoice's dollar price.
+                    </div>
+                }
+            </dd>
+
+            <dt>When to Sell</dt>
+            <dd>
+                <div>Sell when Monero is at or above <span class="u-fw-600">@advice.SellAtOrAbove.ToString("C", usCulture)</span>. That is the top 30% of its 12-month range or 15% above its 90-day average, whichever comes first.</div>
+                <div>Hold while it is at or below <span class="u-fw-600">@advice.HoldAtOrBelow.ToString("C", usCulture)</span>. Between the two prices, sell what you need and keep the rest.</div>
+                @if (advice.RateWhenPaid.HasValue)
+                {
+                    <div>Break-even for this payment is @advice.RateWhenPaid.Value.ToString("C", usCulture): any sale above that beats the invoice's dollar price.</div>
+                }
+                <div>General rule: on the day a payment arrives, sell enough to cover costs you owe in dollars, such as tax and servers. Only hold coins you can leave alone for a year or more, and sell in parts instead of all at once.</div>
+                <small class="text-muted">This is a fixed rule of thumb from @advice.DaysOfHistory days of past daily prices. It is not a forecast, and the price can keep falling after a Hold or keep rising after a Sell.</small>
+            </dd>
         }
 
         <dt>Payment Status</dt>

@@ -82,5 +82,12 @@ namespace DirectoryManager.Web.Models
         // Income broken down by advertiser country code (display-currency totals),
         // ordered highest-paying first. Respects the same window/sponsorship/subcategory filters.
         public List<DirectoryManager.Web.Models.Reports.CountryRevenueRow> CountryRevenueRows { get; set; } = new();
+
+        // One row per paid invoice in the window, newest first: USD when paid vs. the value of the
+        // XMR received at the current price.
+        public List<DirectoryManager.Web.Models.Reports.PaymentValueRow> PaymentRows { get; set; } = new();
+
+        // Current XMR price in USD used for PaymentRows; null when the price API could not be reached.
+        public decimal? CurrentUsdPerXmr { get; set; }
     }
 }

@@ -19,6 +19,11 @@
         @Html.Raw(this.ViewBag.NewsletterSummaryHtml)
     }
 
+    @if (this.ViewBag.NewsletterFromHomeBox == true)
+    {
+        <p class="u-callout"><strong>One more step.</strong> Check your email address, enter the code from the image and press Subscribe. We then send you a link to confirm.</p>
+    }
+
     <!-- Validation summary (server-side errors show here) -->
     <div class="text-danger">
         @Html.ValidationSummary(excludePropertyErrors: false)

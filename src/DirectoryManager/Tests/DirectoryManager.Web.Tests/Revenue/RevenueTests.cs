@@ -233,6 +233,66 @@ namespace DirectoryManager.Web.Tests.Revenue
         }
 
         [Fact]
+        public void EndedEarly_IsKnownOnlyFromTheDayItStopped()
+        {
+            var inv = Invoice(start: new DateTime(2026, 1, 1), days: 100, amount: 1000m);
+            inv.SponsoredListing = new SponsoredListing { CampaignEndDate = new DateTime(2026, 1, 31, 0, 0, 0, DateTimeKind.Utc) };
+
+            // Before it was stopped nobody knew: the paid end stands.
+            Assert.False(SponsorAccrual.EndedEarly(inv, new DateTime(2026, 1, 20)));
+            Assert.Equal(new DateTime(2026, 4, 11), SponsorAccrual.EndKnownAt(inv, new DateTime(2026, 1, 20)));
+
+            // Afterwards the slot was free from Jan 31 and $700 was kept for 70 unserved days.
+            Assert.True(SponsorAccrual.EndedEarly(inv, new DateTime(2026, 3, 1)));
+            Assert.Equal(new DateTime(2026, 1, 31), SponsorAccrual.EndKnownAt(inv, new DateTime(2026, 3, 1)));
+            Assert.Equal(700m, SponsorAccrual.KeptForUnservedDays(inv, new DateTime(2026, 3, 1)));
+        }
+
+        [Fact]
+        public void Forecast_ReportsSponsorshipsThatEndedEarly_AndTheDaysPaidTwice()
+        {
+            var asOf = new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc);
+
+            // A subcategory sponsor paid $1,000 for 100 days from Jan 1 and was pulled on Jan 31.
+            var pulled = Invoice(start: new DateTime(2026, 1, 1), days: 100, amount: 1000m, entryId: 1, status: DirectoryStatus.Scam);
+            pulled.SponsoredListingInvoiceId = 11;
+            pulled.SponsoredListing = new SponsoredListing { CampaignEndDate = new DateTime(2026, 1, 31, 0, 0, 0, DateTimeKind.Utc) };
+
+            // The same slot was sold to someone else from Feb 10 for 30 days: 30 of the 70 unserved days.
+            var replacement = Invoice(start: new DateTime(2026, 2, 10), days: 30, amount: 300m, entryId: 2);
+            replacement.SponsoredListingInvoiceId = 12;
+
+            var r = SponsorshipForecastModel.Run(new[] { pulled, replacement }, Array.Empty<RevenueItem>(), Options(asOf, 3), asOf);
+
+            var item = Assert.Single(r.EndedEarly);
+            Assert.Equal(11, item.InvoiceId);
+            Assert.Equal(new DateTime(2026, 1, 31), item.StoppedUtc);
+            Assert.Equal(70, item.UnservedDays);
+            Assert.Equal(700m, item.Kept);
+            Assert.Equal(30, item.ResoldDays);
+            Assert.Equal(300m, item.PaidTwice);
+            Assert.False(item.StillListed);
+        }
+
+        [Fact]
+        public void Forecast_EndedEarlySponsorship_IsNotAFailedRenewal()
+        {
+            var asOf = new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc);
+
+            // One sponsor ran its 30 days and did not renew; another was pulled after 5 of its 30 days.
+            var ranOut = Invoice(start: new DateTime(2026, 3, 1), days: 30, amount: 300m, entryId: 1);
+            var pulled = Invoice(start: new DateTime(2026, 3, 1), days: 30, amount: 300m, entryId: 2, status: DirectoryStatus.Scam);
+            pulled.SponsoredListing = new SponsoredListing { CampaignEndDate = new DateTime(2026, 3, 6, 0, 0, 0, DateTimeKind.Utc) };
+            pulled.SubCategoryId = 8;
+
+            var r = SponsorshipForecastModel.Run(new[] { ranOut, pulled }, Array.Empty<RevenueItem>(), Options(asOf, 3), asOf);
+
+            var tier = r.Tiers.Single(t => t.Type == SponsorshipType.SubcategorySponsor);
+            Assert.Equal(1, tier.CampaignsEnded);
+            Assert.Equal(1, tier.CampaignsEndedEarly);
+        }
+
+        [Fact]
         public void Forecast_EachStreamOnItsOwn_AddsUpToTheTotal()
         {
             var asOf = new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc);

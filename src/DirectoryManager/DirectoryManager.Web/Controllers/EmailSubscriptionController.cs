@@ -82,6 +82,46 @@ namespace DirectoryManager.Web.Controllers
             return this.View(new EmailSubscribeModel());
         }
 
+        // POST /newsletter/start  (the email box at the bottom of the home page)
+        // That box also sits on the static mirror, so it cannot carry a captcha or an antiforgery
+        // token. This action stores nothing and sends nothing: it only shows the normal subscribe
+        // form with the address filled in. The captcha there and the confirmation email still gate
+        // the list, so a forged post does no more than open a form.
+        [Route("newsletter/start")]
+        [HttpPost]
+        [IgnoreAntiforgeryToken]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> Start([FromForm] string? email)
+        {
+            this.ViewBag.NewsletterSummaryHtml =
+                await this.cacheService.GetSnippetAsync(DirectoryManager.Data.Enums.SiteConfigSetting.NewsletterSummaryHtml);
+            this.ViewBag.NewsletterFromHomeBox = true;
+            this.ModelState.Clear();
+
+            var model = new EmailSubscribeModel();
+            var typed = (email ?? string.Empty).Trim();
+            if (typed.Length > 0)
+            {
+                var (okEmail, normalizedEmail, emailError) = EmailValidationHelper.Validate(typed);
+                if (okEmail)
+                {
+                    model.Email = normalizedEmail!;
+                }
+                else
+                {
+                    model.Email = typed.Length > 100 ? typed[..100] : typed;
+                    this.ModelState.AddModelError("Email", emailError!);
+                }
+            }
+
+            return this.View("Subscribe", model);
+        }
+
+        // GET /newsletter/start  (reload or a shared link): the normal form.
+        [Route("newsletter/start")]
+        [HttpGet]
+        public IActionResult StartGet() => this.LocalRedirect("/newsletter");
+
         // POST /newsletter (or /subscribe)
         [Route("newsletter")]
         [Route("subscribe")]

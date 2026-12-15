@@ -73,8 +73,9 @@ namespace DirectoryManager.Web.Revenue
                 advice.Add(new ForecastAdvice
                 {
                     Kind = "info",
-                    Text = $"{analysis.CutShortUnearnedTotal.ToString("C0", usd)} was kept from sponsorships you cut short. That money " +
-                           "isn't assumed to recur.",
+                    Text = $"{analysis.CutShortUnearnedTotal.ToString("C0", usd)} was kept from sponsorships that ended early. That money " +
+                           "isn't assumed to recur, and past revenue includes days when a slot was paid for twice. " +
+                           "See \"Sponsorships that ended early\" below.",
                 });
             }
 

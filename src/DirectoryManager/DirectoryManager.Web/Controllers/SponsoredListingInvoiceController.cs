@@ -31,6 +31,8 @@ namespace DirectoryManager.Web.Controllers
         private readonly ICacheService cacheService;
         private readonly IChurnService churnService;
         private readonly ISponsoredListingActivator activator;
+        private readonly BtcPayServer.API.Interfaces.IBtcPayServerService btcPay;
+        private readonly DirectoryManager.Web.Services.Pricing.XmrPriceHistoryClient xmrPrices;
         private readonly ILogger<SponsoredListingInvoiceController> logger;
 
         public SponsoredListingInvoiceController(
@@ -41,6 +43,8 @@ namespace DirectoryManager.Web.Controllers
             ICacheService cacheService,
             IChurnService churnService,
             ISponsoredListingActivator activator,
+            BtcPayServer.API.Interfaces.IBtcPayServerService btcPay,
+            DirectoryManager.Web.Services.Pricing.XmrPriceHistoryClient xmrPrices,
             ILogger<SponsoredListingInvoiceController> logger)
         {
             this.invoiceRepository = invoiceRepository;
@@ -50,6 +54,8 @@ namespace DirectoryManager.Web.Controllers
             this.cacheService = cacheService;
             this.churnService = churnService ?? throw new ArgumentNullException(nameof(churnService));
             this.activator = activator;
+            this.btcPay = btcPay;
+            this.xmrPrices = xmrPrices;
             this.logger = logger;
         }
 
@@ -70,6 +76,7 @@ namespace DirectoryManager.Web.Controllers
             this.ViewBag.TotalItems = totalItems;
             this.ViewBag.TotalPages = totalPages;
             this.ViewBag.IsPaidOnly = false;
+            this.ViewBag.CurrentUsdPerXmr = await this.GetCurrentUsdPerXmrAsync().ConfigureAwait(false);
 
             return this.View(invoices);
         }
@@ -89,6 +96,7 @@ namespace DirectoryManager.Web.Controllers
             this.ViewBag.TotalItems = totalItems;
             this.ViewBag.TotalPages = totalPages;
             this.ViewBag.IsPaidOnly = true;
+            this.ViewBag.CurrentUsdPerXmr = await this.GetCurrentUsdPerXmrAsync().ConfigureAwait(false);
 
             return this.View("Index", invoices);
         }
@@ -139,6 +147,19 @@ namespace DirectoryManager.Web.Controllers
                                            .GetByIdAsync(invoice.CategoryId.Value)
                                            .ConfigureAwait(false);
                 this.ViewBag.Category = category;
+            }
+
+            // Current rate from BTCPay, so the page can show what the coins received are worth now.
+            var rateNow = await this.GetCurrentUsdPerXmrAsync().ConfigureAwait(false);
+            this.ViewBag.CurrentUsdPerXmr = rateNow;
+
+            // Sell-or-hold reading for the coins this payment brought in, from the past year of daily prices.
+            if (invoice.PaymentStatus == PaymentStatus.Paid && invoice.PaidInCurrency == Currency.XMR && rateNow.HasValue)
+            {
+                var today = DateTime.UtcNow.Date;
+                var history = await this.GetDailyCoinPricesAsync(
+                    today.AddDays(-(DirectoryManager.Web.Revenue.SellHoldAdvice.HistoryDays + 1)), today).ConfigureAwait(false);
+                this.ViewBag.SellHold = DirectoryManager.Web.Revenue.SellHoldAdvice.Build(rateNow, invoice.PaymentRate, history, today);
             }
 
             this.ViewBag.SelectedDirectoryEntry = new DirectoryEntryViewModel
@@ -238,6 +259,130 @@ namespace DirectoryManager.Web.Controllers
             }
 
             return this.RedirectToAction(nameof(this.Details), new { id });
+        }
+
+        /// <summary>
+        /// Admin page relating each paid invoice to the XMR price: when customers paid against the
+        /// price, how many coins came in, discounts, and what the coins are worth now.
+        /// </summary>
+        [HttpGet("sponsoredlistinginvoice/price-timing")]
+        public async Task<IActionResult> PriceTiming(DateTime? startDate, DateTime? endDate)
+        {
+            var (start, end) = await this.ResolvePriceTimingWindowAsync(startDate, endDate).ConfigureAwait(false);
+            var (data, pricesLoaded) = await this.BuildPriceTimingAsync(start, end).ConfigureAwait(false);
+
+            return this.View(new DirectoryManager.Web.Models.Reports.PriceTimingViewModel
+            {
+                StartDate = start,
+                EndDate = end,
+                Data = data,
+                PriceHistoryLoaded = pricesLoaded,
+            });
+        }
+
+        [HttpGet("sponsoredlistinginvoice/price-timing/chart")]
+        public async Task<IActionResult> PriceTimingChart(DateTime? startDate, DateTime? endDate, string? kind)
+        {
+            var (start, end) = await this.ResolvePriceTimingWindowAsync(startDate, endDate).ConfigureAwait(false);
+            var (data, _) = await this.BuildPriceTimingAsync(start, end).ConfigureAwait(false);
+
+            var png = string.Equals(kind, "amounts", StringComparison.OrdinalIgnoreCase)
+                ? DirectoryManager.Web.Charting.PriceTimingPlotting.PaymentAmounts(data, start, end)
+                : DirectoryManager.Web.Charting.PriceTimingPlotting.PriceWithPayments(data, "XMR", start, end);
+
+            return this.File(png, StringConstants.PngImage);
+        }
+
+        // With no start date given: the last year, or from 30 days before the first paid invoice when
+        // payments began more recently than that (so a young site's chart isn't mostly empty).
+        private async Task<(DateTime Start, DateTime End)> ResolvePriceTimingWindowAsync(DateTime? startDate, DateTime? endDate)
+        {
+            if (!startDate.HasValue)
+            {
+                var invoices = await this.invoiceRepository.GetAllAsync().ConfigureAwait(false);
+                var paid = invoices.Where(i => i.PaymentStatus == PaymentStatus.Paid).ToList();
+                if (paid.Count > 0)
+                {
+                    var firstMinus30 = paid.Min(i => i.CreateDate).Date.AddDays(-30);
+                    var yearAgo = DateTime.UtcNow.AddYears(-1).Date;
+                    startDate = firstMinus30 > yearAgo ? firstMinus30 : yearAgo;
+                }
+            }
+
+            return PriceTimingWindow(startDate, endDate);
+        }
+
+        private static (DateTime Start, DateTime End) PriceTimingWindow(DateTime? startDate, DateTime? endDate)
+        {
+            var now = DateTime.UtcNow;
+            var from = startDate?.Date ?? now.AddYears(-1).Date;
+            var to = endDate?.Date ?? now.Date;
+            if (to < from)
+            {
+                (from, to) = (to, from);
+            }
+
+            return (
+                new DateTime(from.Year, from.Month, from.Day, 0, 0, 0, DateTimeKind.Utc),
+                new DateTime(to.Year, to.Month, to.Day, 23, 59, 59, DateTimeKind.Utc));
+        }
+
+        private async Task<(DirectoryManager.Web.Revenue.PriceTimingResult Data, bool PricesLoaded)> BuildPriceTimingAsync(DateTime start, DateTime end)
+        {
+            var invoices = await this.invoiceRepository.GetAllAsync().ConfigureAwait(false);
+            var prices = await this.GetDailyCoinPricesAsync(
+                start.Date.AddDays(-(DirectoryManager.Web.Revenue.PriceTimingReport.LookbackDays + 1)), end.Date).ConfigureAwait(false);
+            var rateNow = await this.GetCurrentUsdPerXmrAsync().ConfigureAwait(false);
+
+            var data = DirectoryManager.Web.Revenue.PriceTimingReport.Build(invoices, prices, rateNow, start, end, Currency.XMR);
+            return (data, prices.Count > 0);
+        }
+
+        // Daily USD price per UTC day. Kept for ten minutes so the page and its two chart images share one lookup.
+        private async Task<IReadOnlyDictionary<DateTime, decimal>> GetDailyCoinPricesAsync(DateTime fromDay, DateTime toDay)
+        {
+            var cache = this.HttpContext.RequestServices.GetService<Microsoft.Extensions.Caching.Memory.IMemoryCache>();
+            var key = $"price-timing-daily:{fromDay:yyyyMMdd}:{toDay:yyyyMMdd}";
+            if (cache != null && cache.TryGetValue(key, out var cached) && cached is Dictionary<DateTime, decimal> hit)
+            {
+                return hit;
+            }
+
+            Dictionary<DateTime, decimal> prices;
+            try
+            {
+                prices = await this.xmrPrices.GetDailyAsync(fromDay, toDay).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                this.logger.LogWarning(ex, "Daily XMR price history could not be loaded");
+                prices = new Dictionary<DateTime, decimal>();
+            }
+
+            if (cache != null && prices.Count > 0)
+            {
+                Microsoft.Extensions.Caching.Memory.CacheExtensions.Set(cache, key, prices, TimeSpan.FromMinutes(10));
+            }
+
+            return prices;
+        }
+
+        /// <summary>
+        /// The current XMR/USD rate from our BTCPay store (the same rate source new invoices lock from).
+        /// Null when BTCPay can't be reached, so the pages still load without the "value now" figures.
+        /// </summary>
+        private async Task<decimal?> GetCurrentUsdPerXmrAsync()
+        {
+            try
+            {
+                var rate = await this.btcPay.GetXmrRateAsync("USD").ConfigureAwait(false);
+                return rate > 0m ? rate : null;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                this.logger.LogWarning(ex, "Current XMR/USD rate from BTCPay could not be loaded");
+                return null;
+            }
         }
 
         private static List<SelectListItem> BuildPaymentStatusOptions(PaymentStatus current) =>
@@ -477,6 +622,13 @@ namespace DirectoryManager.Web.Controllers
                     InvoiceCount = x.Count,
                     Percent = countryGrand > 0m ? (double)(x.Total / countryGrand) * 100.0 : 0.0
                 })
+                .ToList();
+
+            // ----- Per-payment value: USD when paid vs. the XMR received at today's price -----
+            model.CurrentUsdPerXmr = await this.GetCurrentUsdPerXmrAsync().ConfigureAwait(false);
+            model.PaymentRows = filtered
+                .OrderByDescending(inv => inv.CreateDate)
+                .Select(inv => DirectoryManager.Web.Models.Reports.PaymentValueRow.From(inv, model.CurrentUsdPerXmr))
                 .ToList();
 
             return this.View(model);

@@ -612,5 +612,23 @@
                 }
             </ul>
         }
+
+        @* Weekly email sign-up. A plain form with no captcha or token, so it also works on the static
+           mirror: it posts the address to the app, which shows the captcha and then sends the
+           confirmation email. Nothing is stored until that link is confirmed. *@
+        <hr />
+        <section class="u-callout" id="weekly-email" aria-labelledby="weekly-email-title">
+            <h3 id="weekly-email-title">Get the weekly @(await cacheHelper.GetSnippetAsync(SiteConfigSetting.SiteName)) email</h3>
+            <p>New Monero listings, status changes and new reviews, once a week. Free, and you can unsubscribe with one click.</p>
+            <form method="post" action="@UrlResolver.ResolveToApp("/newsletter/start")">
+                <label for="weekly-email-input" style="display:block;margin:0 0 4px;">Your email</label>
+                @* Inline styles on purpose (same approach as the member sign-up box): no stylesheet change needed. *@
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;">
+                    <input id="weekly-email-input" name="email" type="email" required maxlength="100" autocomplete="email" placeholder="yourname@email.com" class="form-control" style="flex:0 1 300px;width:300px;max-width:100%;min-height:40px;padding:8px 12px;font-size:1rem;" />
+                    <button type="submit" class="btn btn-primary" style="padding:6px 14px;font-size:0.9rem;">Subscribe</button>
+                </div>
+            </form>
+            <p style="margin:8px 0 0;"><small class="text-muted">Enter the captcha after clicking Subscribe.</small></p>
+        </section>
     </div>
 }
