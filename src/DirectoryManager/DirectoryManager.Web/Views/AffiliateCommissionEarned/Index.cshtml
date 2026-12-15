@@ -40,8 +40,10 @@
         <label>Quick range:</label>
         <select name="quickRange" class="form-control">
             <option value="" selected="@(string.IsNullOrEmpty(Model.QuickRange))">Custom (use dates below)</option>
-            <option value="currentyear" selected="@(Model.QuickRange == "currentyear")">Current year</option>
-            <option value="last1year" selected="@(Model.QuickRange == "last1year")">Last 1 year</option>
+            @foreach (var (key, label) in DirectoryManager.Web.Revenue.RevenuePeriods.Options.Where(o => o.Key != "custom"))
+            {
+                <option value="@key" selected="@(Model.QuickRange == key)">@label</option>
+            }
         </select>
 
         <label>Directory Entry:</label>
@@ -85,6 +87,21 @@
         }<text>)</text>
     }
 </p>
+@if (Model.DirectoryEntryId is int chartEntryId && chartEntryId > 0 && Model.TotalCount > 0)
+{
+    var chartName = Model.Items.FirstOrDefault()?.DirectoryEntry?.Name ?? $"#{chartEntryId}";
+    bool chartRanged = Model.StartDate.HasValue || Model.EndDate.HasValue;
+    var chartFrom = Model.StartDate ?? Model.Items.Min(i => i.CommissionDate);
+    var chartTo = Model.EndDate ?? DateTime.UtcNow;
+    var chartRange = chartRanged
+        ? $"range=custom&from={DirectoryManager.Web.Revenue.AffiliateCommissionMonthlyReport.MonthKey(chartFrom)}&to={DirectoryManager.Web.Revenue.AffiliateCommissionMonthlyReport.MonthKey(chartTo)}"
+        : "range=all";
+    var chartPeriod = chartRanged ? "the months covering the dates above" : "all time";
+    <h2>@chartName: commissions per month</h2>
+    <img class="u-maxw-100pct-h-auto-block-m-0-auto-pb-10px" alt="Affiliate commissions per month in USD for @chartName, @chartPeriod" src="~/affiliatecommissionearned/by-month.png?@Html.Raw(chartRange)&company=@chartEntryId&v=@Model.TotalCount-@((long)Model.TotalUsdValue)" width="1400" height="600" />
+    <p><small>USD value recorded with each commission, added up per month, @chartPeriod. <a href="~/affiliatecommissionearned/by-month?@Html.Raw(chartRange)&company=@chartEntryId">Change the months or see the monthly table &raquo;</a></small></p>
+}
+
     <div class="table-wrapper">
       
 <table class="table">
@@ -111,7 +128,7 @@
         {
             <tr>
                 <td>@c.CommissionDate.ToString(DirectoryManager.Common.Constants.StringConstants.DateTimeShortFormat)</td>
-                <td>@(c.DirectoryEntry?.Name ?? $"#{c.DirectoryEntryId}")</td>
+                <td><a asp-action="Index" asp-route-directoryEntryId="@c.DirectoryEntryId" title="This listing's commissions and chart over time">@(c.DirectoryEntry?.Name ?? $"#{c.DirectoryEntryId}")</a></td>
                 <td class="u-text-right">@c.UsdValue.ToString("C")</td>
                 <td>@c.PaymentCurrency.ToLabel()</td>
                 <td class="u-text-right">@c.PaymentCurrencyAmount.ToString("0.##################")</td>

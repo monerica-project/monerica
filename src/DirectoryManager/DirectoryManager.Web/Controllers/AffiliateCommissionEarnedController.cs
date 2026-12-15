@@ -58,41 +58,19 @@ namespace DirectoryManager.Web.Controllers
             // populates them, so the resolved dates also show in the date inputs.
             quickRange = ApplyQuickRange(quickRange, ref startDate, ref endDate);
 
-            IEnumerable<AffiliateCommissionEarned> items;
-            int totalCount;
-            decimal totalUsd;
-            IReadOnlyDictionary<Currency, decimal> currencyTotals;
+            // A listing, a date range, or both together: the table, the totals and the chart
+            // all use the same filter. A date typed without the other one still counts.
+            if (endDate.HasValue && endDate.Value.TimeOfDay == TimeSpan.Zero)
+            {
+                endDate = endDate.Value.Date.AddDays(1).AddSeconds(-1);
+            }
 
-            if (directoryEntryId.HasValue && directoryEntryId.Value > 0)
-            {
-                var result = await this.commissionRepo.GetPagedByDirectoryEntryAsync(
-                    directoryEntryId.Value, page, pageSize);
-                items = result.Items;
-                totalCount = result.TotalCount;
-                totalUsd = await this.commissionRepo
-                    .GetTotalUsdValueByDirectoryEntryAsync(directoryEntryId.Value);
-                currencyTotals = await this.commissionRepo
-                    .GetCurrencyTotalsByDirectoryEntryAsync(directoryEntryId.Value);
-            }
-            else if (startDate.HasValue && endDate.HasValue)
-            {
-                var result = await this.commissionRepo.GetPagedByDateRangeAsync(
-                    startDate.Value, endDate.Value, page, pageSize);
-                items = result.Items;
-                totalCount = result.TotalCount;
-                totalUsd = await this.commissionRepo
-                    .GetTotalUsdValueByDateRangeAsync(startDate.Value, endDate.Value);
-                currencyTotals = await this.commissionRepo
-                    .GetCurrencyTotalsByDateRangeAsync(startDate.Value, endDate.Value);
-            }
-            else
-            {
-                var result = await this.commissionRepo.GetPagedAsync(page, pageSize);
-                items = result.Items;
-                totalCount = result.TotalCount;
-                totalUsd = await this.commissionRepo.GetTotalUsdValueAsync();
-                currencyTotals = await this.commissionRepo.GetCurrencyTotalsAsync();
-            }
+            var filtered = await this.commissionRepo.GetPagedFilteredAsync(
+                directoryEntryId, UtcOrNull(startDate), UtcOrNull(endDate), page, pageSize);
+            var items = filtered.Items;
+            int totalCount = filtered.TotalCount;
+            decimal totalUsd = filtered.TotalUsd;
+            var currencyTotals = filtered.CurrencyTotals;
 
             var vm = new AffiliateCommissionEarnedListViewModel
             {
@@ -112,6 +90,9 @@ namespace DirectoryManager.Web.Controllers
             return this.View(vm);
         }
 
+        private static DateTime? UtcOrNull(DateTime? d) =>
+            d.HasValue ? DateTime.SpecifyKind(d.Value, DateTimeKind.Utc) : null;
+
         /// <summary>
         /// Resolves a quick date-range preset into concrete start/end dates. Returns the
         /// normalized preset key (empty for a custom range). End date is end-of-today so the
@@ -124,51 +105,49 @@ namespace DirectoryManager.Web.Controllers
                 return string.Empty;
             }
 
-            var today = DateTime.UtcNow.Date;
-            var endOfToday = today.AddDays(1).AddSeconds(-1);
-
-            switch (quickRange.Trim().ToLowerInvariant())
+            // The same named periods as /admin/revenue. Old links used two keys of their own.
+            var key = quickRange.Trim().ToLowerInvariant() switch
             {
-                case "currentyear":
-                    startDate = new DateTime(today.Year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-                    endDate = endOfToday;
-                    return "currentyear";
+                "currentyear" => "ytd",
+                "last1year" => "last-12",
+                var k => k,
+            };
 
-                case "last1year":
-                    startDate = today.AddYears(-1);
-                    endDate = endOfToday;
-                    return "last1year";
-
-                default:
-                    return string.Empty;
+            if (key == "custom" || !RevenuePeriods.Options.Any(o => o.Key == key))
+            {
+                return string.Empty;
             }
+
+            var range = RevenuePeriods.Resolve(key, null, null, DateTime.UtcNow);
+            startDate = range.From;
+            endDate = range.To.AddSeconds(-1);
+            return range.Key;
         }
 
         [HttpGet("totals")]
-        public async Task<IActionResult> Totals(DateTime? startDate = null, DateTime? endDate = null)
+        public async Task<IActionResult> Totals(string? period = null, DateTime? from = null, DateTime? to = null, DateTime? startDate = null, DateTime? endDate = null)
         {
-            IEnumerable<AffiliateCommissionEarnedTotal> totals;
-            decimal grandTotalUsd;
+            // Same period picker as /admin/revenue and the pie chart. Old links carried
+            // startDate/endDate; they still work as a custom range.
+            if (string.IsNullOrWhiteSpace(period) && startDate.HasValue && endDate.HasValue)
+            {
+                period = "custom";
+                from = startDate;
+                to = endDate;
+            }
 
-            if (startDate.HasValue && endDate.HasValue)
-            {
-                totals = await this.commissionRepo.GetTotalsByDirectoryEntryAsync(
-                    startDate.Value, endDate.Value);
-                grandTotalUsd = await this.commissionRepo
-                    .GetTotalUsdValueByDateRangeAsync(startDate.Value, endDate.Value);
-            }
-            else
-            {
-                totals = await this.commissionRepo.GetTotalsByDirectoryEntryAsync();
-                grandTotalUsd = await this.commissionRepo.GetTotalUsdValueAsync();
-            }
+            var (range, totals) = await this.LoadPieTotalsAsync(period, from, to);
+            bool allTime = range.Key == "all";
 
             var vm = new AffiliateCommissionEarnedTotalsViewModel
             {
-                Totals = totals.ToList(),
-                StartDate = startDate,
-                EndDate = endDate,
-                GrandTotalUsd = grandTotalUsd
+                Totals = totals,
+                Period = range.Key,
+                PeriodLabel = range.Label,
+                PeriodOptions = RevenuePeriods.Options,
+                StartDate = allTime ? null : range.From,
+                EndDate = allTime ? null : range.To.AddDays(-1),
+                GrandTotalUsd = totals.Sum(t => t.TotalUsdValue),
             };
 
             return this.View(vm);

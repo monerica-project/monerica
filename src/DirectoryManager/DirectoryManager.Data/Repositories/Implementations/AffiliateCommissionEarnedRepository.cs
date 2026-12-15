@@ -95,6 +95,44 @@ namespace DirectoryManager.Data.Repositories.Implementations
             return (items, total);
         }
 
+        public async Task<(List<AffiliateCommissionEarned> Items, int TotalCount, decimal TotalUsd, IReadOnlyDictionary<Currency, decimal> CurrencyTotals)> GetPagedFilteredAsync(
+            int? directoryEntryId,
+            DateTime? startDate,
+            DateTime? endDate,
+            int page,
+            int pageSize)
+        {
+            IQueryable<AffiliateCommissionEarned> query = this.context.AffiliateCommissionsEarned.AsNoTracking();
+
+            if (directoryEntryId.HasValue && directoryEntryId.Value > 0)
+            {
+                query = query.Where(c => c.DirectoryEntryId == directoryEntryId.Value);
+            }
+
+            if (startDate.HasValue)
+            {
+                query = query.Where(c => c.CommissionDate >= startDate.Value);
+            }
+
+            if (endDate.HasValue)
+            {
+                query = query.Where(c => c.CommissionDate <= endDate.Value);
+            }
+
+            var total = await query.CountAsync();
+            var totalUsd = await query.SumAsync(c => (decimal?)c.UsdValue) ?? 0m;
+            var currencyTotals = await this.CurrencyTotalsAsync(query);
+
+            var items = await query
+                .Include(c => c.DirectoryEntry)
+                .OrderByDescending(c => c.CommissionDate)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items, total, totalUsd, currencyTotals);
+        }
+
         public async Task<decimal> GetTotalUsdValueAsync()
         {
             return await this.context.AffiliateCommissionsEarned

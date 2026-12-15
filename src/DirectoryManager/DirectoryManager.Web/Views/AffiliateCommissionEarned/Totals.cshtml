@@ -16,24 +16,47 @@
     <small class="text-muted">Monthly totals for any range of months, and which listings earned them.</small>
 </p>
 
-<form method="get" asp-action="Totals">
-    <fieldset>
-        <legend>Date range (optional)</legend>
-
-        <label>Start:</label>
-        <input type="date" name="startDate"
-               value="@(Model.StartDate?.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat))" />
-
-        <label>End:</label>
-        <input type="date" name="endDate"
-               value="@(Model.EndDate?.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat))" />
-
-        <button type="submit" class="btn btn-primary">Apply</button>
-        <a asp-action="Totals" class="btn btn-secondary">Reset</a>
-    </fieldset>
+<form method="get" action="~/affiliatecommissionearned/totals">
+    <div class="form-row">
+        <div class="form-group col-md-3">
+            <label for="period">Period</label>
+            <select id="period" name="period" class="form-control">
+                @foreach (var (key, label) in Model.PeriodOptions)
+                {
+                    <option value="@key" selected="@(key == Model.Period)">@label</option>
+                }
+            </select>
+        </div>
+        <div class="form-group col-md-3">
+            <label for="from">From (custom)</label>
+            <input id="from" name="from" type="date" class="form-control" value="@(Model.Period == "custom" ? Model.StartDate?.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat) : "")" />
+        </div>
+        <div class="form-group col-md-3">
+            <label for="to">To (custom, inclusive)</label>
+            <input id="to" name="to" type="date" class="form-control" value="@(Model.Period == "custom" ? Model.EndDate?.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat) : "")" />
+        </div>
+        <div class="form-group col-md-3">
+            <label>&nbsp;</label>
+            <div>
+                <button type="submit" class="btn btn-primary">Apply</button>
+                <a asp-action="Totals" class="btn btn-secondary">Reset</a>
+            </div>
+        </div>
+    </div>
 </form>
 
-<p><strong>Grand total USD:</strong> @Model.GrandTotalUsd.ToString("C")</p>
+<p><strong>@Model.PeriodLabel:</strong> grand total @Model.GrandTotalUsd.ToString("C")@if (Model.StartDate.HasValue && Model.EndDate.HasValue) { <text> (@Model.StartDate.Value.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat) to @Model.EndDate.Value.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat))</text> }</p>
+
+@if (Model.Totals.Any())
+{
+    bool ranged = Model.StartDate.HasValue && Model.EndDate.HasValue;
+    var chartQuery = ranged
+        ? $"range=custom&from={DirectoryManager.Web.Revenue.AffiliateCommissionMonthlyReport.MonthKey(Model.StartDate!.Value)}&to={DirectoryManager.Web.Revenue.AffiliateCommissionMonthlyReport.MonthKey(Model.EndDate!.Value)}"
+        : "range=all";
+    <h2>Affiliate income per month</h2>
+    <img class="u-maxw-100pct-h-auto-block-m-0-auto-pb-10px" alt="Affiliate commissions per month in USD, @(ranged ? "selected dates" : "all time")" src="~/affiliatecommissionearned/by-month.png?@Html.Raw(chartQuery)&v=@((long)Model.GrandTotalUsd)-@Model.Totals.Sum(x => x.CommissionCount)" width="1400" height="600" />
+    <p><small>USD value recorded with each commission, added up per month@(ranged ? " (whole months covering the dates above)" : ", all time"). The biggest listings are stacked; the rest are grouped as "Other". <a href="~/affiliatecommissionearned/by-month?@Html.Raw(chartQuery)">Monthly table and other ranges &raquo;</a></small></p>
+}
 
     <div class="table-wrapper">
 <table class="table">

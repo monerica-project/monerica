@@ -25,6 +25,17 @@ namespace DirectoryManager.Data.Repositories.Interfaces
             int page,
             int pageSize);
 
+        /// <summary>
+        /// One page of commissions for any mix of filters (a listing, a date range, both or
+        /// neither), with the totals for everything that matches, not just the page.
+        /// </summary>
+        Task<(List<AffiliateCommissionEarned> Items, int TotalCount, decimal TotalUsd, IReadOnlyDictionary<Currency, decimal> CurrencyTotals)> GetPagedFilteredAsync(
+            int? directoryEntryId,
+            DateTime? startDate,
+            DateTime? endDate,
+            int page,
+            int pageSize);
+
         Task<decimal> GetTotalUsdValueAsync();
 
         Task<decimal> GetTotalUsdValueByDirectoryEntryAsync(int directoryEntryId);
