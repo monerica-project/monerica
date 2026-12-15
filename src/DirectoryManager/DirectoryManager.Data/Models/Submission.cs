@@ -254,6 +254,11 @@ namespace DirectoryManager.Data.Models
 
         public bool? ReviewBannedCategory { get; set; }
 
+        // Why it was rejected, only when the reason is one the submitter is told on the status
+        // page (e.g. "no-monero"). Null for every other reason, which stays internal.
+        [MaxLength(40)]
+        public string? RejectionReasonKey { get; set; }
+
         // Pre-filter outcome and reason (e.g. "AutoReject: URL unreachable (DNS)").
         [MaxLength(500)]
         public string? ReviewPrefilterReason { get; set; }

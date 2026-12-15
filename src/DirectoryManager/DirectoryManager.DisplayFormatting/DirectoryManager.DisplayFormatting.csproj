@@ -19,7 +19,7 @@
 	</ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="HtmlSanitizer" Version="11.0.75" />
+    <PackageReference Include="HtmlSanitizer" Version="11.0.88" />
     <PackageReference Include="Humanizer.Core" Version="3.0.10" />
   </ItemGroup>
 

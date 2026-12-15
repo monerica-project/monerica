@@ -1193,7 +1193,8 @@ namespace DirectoryManager.Web.Controllers
             var view = SubmissionPublicStatus.Describe(
                 submission.SubmissionStatus,
                 askedForRemoval: submission.DirectoryStatus == DirectoryStatus.Removed,
-                listingIsPublic: listingPath != null);
+                listingIsPublic: listingPath != null,
+                rejectionReasonKey: submission.RejectionReasonKey);
 
             this.Response.Headers["Cache-Control"] = "no-store";
 

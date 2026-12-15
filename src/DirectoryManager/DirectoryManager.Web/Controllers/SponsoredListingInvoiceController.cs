@@ -322,6 +322,12 @@ namespace DirectoryManager.Web.Controllers
                 (from, to) = (to, from);
             }
 
+            // Keep the window sane: nothing before 2015 or after today, so a typed-in date can
+            // neither underflow the lookback nor ask the price source for decades of data.
+            var earliest = new DateTime(2015, 1, 1);
+            from = from < earliest ? earliest : (from > now.Date ? now.Date : from);
+            to = to > now.Date ? now.Date : (to < from ? from : to);
+
             return (
                 new DateTime(from.Year, from.Month, from.Day, 0, 0, 0, DateTimeKind.Utc),
                 new DateTime(to.Year, to.Month, to.Day, 23, 59, 59, DateTimeKind.Utc));

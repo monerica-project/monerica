@@ -3,8 +3,10 @@ using DirectoryManager.Data.Enums;
 namespace DirectoryManager.Web.Helpers
 {
     /// <summary>
-    /// What a submitter is told about their submission on its status page. Only the outcome is
-    /// given: review notes, the reason for a refusal and whether it was treated as spam stay internal.
+    /// What a submitter is told about their submission on its status page. Only the outcome
+    /// is given, with one exception: a refusal because we could not confirm it accepts Monero says
+    /// so, since that is something the submitter can fix. Review notes, every other reason for a
+    /// refusal and whether it was treated as spam stay internal.
     /// </summary>
     public sealed record SubmissionPublicStatus(string Label, string Tone, string Message)
     {
@@ -12,7 +14,7 @@ namespace DirectoryManager.Web.Helpers
         public const string ToneGood = "good";
         public const string ToneBad = "bad";
 
-        public static SubmissionPublicStatus Describe(SubmissionStatus status, bool askedForRemoval, bool listingIsPublic)
+        public static SubmissionPublicStatus Describe(SubmissionStatus status, bool askedForRemoval, bool listingIsPublic, string? rejectionReasonKey = null)
         {
             switch (status)
             {
@@ -26,6 +28,8 @@ namespace DirectoryManager.Web.Helpers
                     return new("Approved", ToneGood, "Your submission was approved. It can take a few minutes for the change to show on every page.");
                 case SubmissionStatus.Approved:
                     return new("Approved", ToneGood, "Your submission was approved.");
+                case SubmissionStatus.Rejected when string.Equals(rejectionReasonKey, SubmissionDecision.NoMoneroReasonKey, StringComparison.OrdinalIgnoreCase):
+                    return new("Not accepted", ToneBad, "We could not confirm that this business accepts Monero. If it does, submit it again with a link to a page on its own site that shows Monero as a payment option without needing an account.");
                 case SubmissionStatus.Rejected:
                 case SubmissionStatus.Removed:
                 case SubmissionStatus.Spam:

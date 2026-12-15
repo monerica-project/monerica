@@ -36,5 +36,31 @@ namespace DirectoryManager.Web.Tests.Submissions
             Assert.Equal(SubmissionPublicStatus.ToneBad, s.Tone);
             Assert.DoesNotContain("spam", s.Message, StringComparison.OrdinalIgnoreCase);
         }
+    
+
+        [Fact]
+        public void RejectedForNotAcceptingMonero_TellsTheSubmitterWhy()
+        {
+            var s = SubmissionPublicStatus.Describe(SubmissionStatus.Rejected, false, false, "no-monero");
+            Assert.Equal("Not accepted", s.Label);
+            Assert.Equal(SubmissionPublicStatus.ToneBad, s.Tone);
+            Assert.Contains("accepts Monero", s.Message);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("scam")]
+        public void RejectedForAnyOtherReason_GivesNoReason(string? key)
+        {
+            var s = SubmissionPublicStatus.Describe(SubmissionStatus.Rejected, false, false, key);
+            Assert.DoesNotContain("Monero", s.Message);
+        }
+
+        [Fact]
+        public void SpamIsNeverGivenAReason()
+        {
+            var s = SubmissionPublicStatus.Describe(SubmissionStatus.Spam, false, false, "no-monero");
+            Assert.DoesNotContain("Monero", s.Message);
+        }
     }
 }

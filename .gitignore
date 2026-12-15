@@ -127,3 +127,7 @@ src/DirectoryManager/DirectoryManager.ReviewNotifier/appsettings.Production.json
 **/[Aa]ppsettings.[Pp]roduction*.json
 **/[Aa]ppsettings.*.[Pp]roduction.json
 **/deploy-config.sh*
+
+# Python bytecode
+__pycache__/
+*.pyc

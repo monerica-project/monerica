@@ -3,6 +3,7 @@
 @using DirectoryManager.Web.Helpers
 @*
     Approve / Reject bar on the submission review page (shown at the top and the bottom of the form).
+    "Reject: no Monero" rejects in one click and is the one reason the submitter is told.
     It sits INSIDE the review form, so Approve saves the fields as edited, through the same
     action as choosing "Approved" in the status dropdown. The first button is a plain Save, so
     pressing Enter in a field never approves by accident. Reject opens the reason page
@@ -21,6 +22,7 @@
             <button type="submit" class="btn" title="Save edits; the status comes from the Submission Status dropdown at the bottom">Save</button>
             <button type="submit" name="decision" value="approve" class="btn btn-primary btn-cta" title="Save the fields as shown and approve (publishes the listing)">&#10003; Approve</button>
             <a class="btn" href="@rejectHref" title="Choose a reason on the next page (edits here are not saved)">&#10007; Reject&hellip;</a>
+            <button type="submit" class="btn" formnovalidate formaction="@rejectHref" name="reason" value="@SubmissionDecision.NoMoneroReasonKey" title="Rejects right away, no reason page. The submitter sees this reason on their status page. Edits here are not saved.">&#10007; Reject: no Monero</button>
         </div>
         @if (hasSensitive)
         {

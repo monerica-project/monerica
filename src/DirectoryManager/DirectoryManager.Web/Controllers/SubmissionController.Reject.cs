@@ -59,6 +59,7 @@ namespace DirectoryManager.Web.Controllers
             submission.OriginalSnapshotJson ??= submission.CreateSnapshotJson();
             submission.SubmissionStatus = SubmissionDecision.StatusFor(reason);
             submission.ReviewState = SubmissionReviewState.Rejected;
+            submission.RejectionReasonKey = SubmissionDecision.PublicReasonKey(reason);
             submission.AppendReviewLog($"Admin {this.User?.Identity?.Name}: rejected ({reasonText}).");
             await this.submissionRepository.UpdateAsync(submission);
 

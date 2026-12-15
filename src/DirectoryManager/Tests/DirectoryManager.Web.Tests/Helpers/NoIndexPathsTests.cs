@@ -18,8 +18,8 @@ namespace DirectoryManager.Web.Tests.Helpers
         [InlineData("/sponsoredlisting/selectduration")]
         [InlineData("/sponsoredlistinginvoice")]
         [InlineData("/sponsoredlistingoffers")]
-        [InlineData("/submission/status/5e362d48-664e-427b-8b23-deada97235c3")]
-        [InlineData("/submission/pay/5e362d48-664e-427b-8b23-deada97235c3")]
+        [InlineData("/submission/status/00000000-1111-2222-3333-444444444444")]
+        [InlineData("/submission/pay/00000000-1111-2222-3333-444444444444")]
         [InlineData("/submission/preview/12")]
         public void Private_And_Checkout_Pages_Are_NoIndex(string path) => Assert.True(NoIndexPaths.Matches(path));
 

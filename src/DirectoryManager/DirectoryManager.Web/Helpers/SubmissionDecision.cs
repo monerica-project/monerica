@@ -11,6 +11,9 @@ namespace DirectoryManager.Web.Helpers
     {
         public const string OtherReasonKey = "other";
         public const string SpamReasonKey = "spam";
+
+        /// <summary>The one reason the submitter is told on the status page: no sign it accepts Monero.</summary>
+        public const string NoMoneroReasonKey = "no-monero";
         public const int OtherReasonMaxLength = 300;
 
         // Where the admin came from. Only these values are used, so "from" can never redirect off-site.
@@ -25,7 +28,7 @@ namespace DirectoryManager.Web.Helpers
         public static readonly IReadOnlyList<(string Key, string Label)> Reasons = new List<(string, string)>
         {
             ("duplicate", "Duplicate of an existing listing or submission"),
-            ("no-monero", "Does not clearly show it accepts Monero (verifiable without an account)"),
+            (NoMoneroReasonKey, "Does not clearly show it accepts Monero (verifiable without an account)"),
             ("not-own-site", "Link is a profile or listing on another platform, not the business's own site"),
             ("not-working", "Site is down, unreachable or not fully working (parked, \"coming soon\", broken shop)"),
             ("off-topic", "Not allowed in the directory (political party, hacker group, religion, sexual orientation)"),
@@ -102,6 +105,15 @@ namespace DirectoryManager.Web.Helpers
 
             return null;
         }
+
+        /// <summary>
+        /// The key to store on the submission when the chosen reason is one the submitter is told
+        /// (shown on the status page), or null when the reason stays internal.
+        /// </summary>
+        public static string? PublicReasonKey(string? reasonKey) =>
+            string.Equals((reasonKey ?? string.Empty).Trim(), NoMoneroReasonKey, StringComparison.OrdinalIgnoreCase)
+                ? NoMoneroReasonKey
+                : null;
 
         /// <summary>Spam is recorded with the Spam status; every other reason is Rejected.</summary>
         public static SubmissionStatus StatusFor(string? reasonKey) =>
