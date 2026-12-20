@@ -167,7 +167,11 @@ namespace DirectoryManager.SubmissionReviewer.Fetching
                     html = await ReadCappedAsync(resp.Content, cts.Token);
                 }
 
-                return new FetchResult(uri.ToString(), status is >= 200 and < 400, status, html, status is >= 200 and < 300 ? null : $"HTTP {status}", finalUri);
+                var onionLocation = resp.Headers.TryGetValues("Onion-Location", out var onionValues) ? onionValues.FirstOrDefault() : null;
+                return new FetchResult(uri.ToString(), status is >= 200 and < 400, status, html, status is >= 200 and < 300 ? null : $"HTTP {status}", finalUri)
+                {
+                    OnionLocation = onionLocation,
+                };
             }
             catch (HttpRequestException ex) when (ex.InnerException is SocketException se)
             {

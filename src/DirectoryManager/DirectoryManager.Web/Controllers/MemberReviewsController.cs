@@ -172,7 +172,17 @@ namespace DirectoryManager.Web.Controllers
                 return vm == null ? this.NotFound() : this.View(nameof(this.Reply), vm);
             }
 
-            this.TempData["MemberMessage"] = PendingMessage;
+            if (result.WasPublished)
+            {
+                this.ClearCachedItems();
+                await this.StaticPublish().EnqueueForReviewAsync(reviewId, "reply published (trusted author)", ct);
+                this.TempData["MemberMessage"] = "Your reply is published.";
+            }
+            else
+            {
+                this.TempData["MemberMessage"] = PendingMessage;
+            }
+
             return this.LocalRedirect(MemberAuth.MyReviewsPath);
         }
 

@@ -535,8 +535,6 @@ namespace DirectoryManager.Web.Controllers
                     .Any(fp => PgpFingerprintTools.Matches(replierFp, fp));
             }
 
-            bool hasLink = DirectoryManager.Utilities.Helpers.StringHelpers.ContainsHyperlink(bodyTrimmed);
-
             // The review's AUTHOR may adjust their own review's rating (applied now) and public tags
             // (applied when a moderator approves this reply; tags are trust signals and self-chosen
             // tags never publish unchecked). Nobody else can, including the listing owner.
@@ -556,20 +554,13 @@ namespace DirectoryManager.Web.Controllers
                 }
             }
 
-            // Hold for manual review only if the shared rules flag it AND it is NOT a link-free
-            // reply from a trusted author (thread owner or listing owner).
-            bool needsManualReview = mod.NeedsManualReview && !((ownThread || isListingOwner) && !hasLink);
+            // Replies publish right away only from the two trusted authors: the listing's own key and
+            // the author of the review being answered. Every other reply waits for a moderator
+            // (owner decision, 2026-12-18).
+            bool needsManualReview = !(ownThread || isListingOwner);
 
             // A requested tag change always waits for a moderator, together with this reply.
             if (requestedTagsCsv != null)
-            {
-                needsManualReview = true;
-            }
-
-            // A key with no approved review yet is unknown: its reply waits for a moderator, the
-            // same rule the review flow got on 2026-11-16. Thread and listing owners are exempt.
-            if (!ownThread && !isListingOwner
-                && !await this.reviewRepo.HasApprovedByAuthorFingerprintAsync(state.PgpFingerprint, ct))
             {
                 needsManualReview = true;
             }
@@ -624,9 +615,9 @@ namespace DirectoryManager.Web.Controllers
             this.TempData["ReplyMessage"] = requestedTagsCsv != null
                 ? "Thanks. Your reply and your tag changes will appear after a moderator checks them." +
                   (ratingChange.HasValue ? " Your new rating is already updated." : string.Empty)
-                : (!needsManualReview && mod.NeedsManualReview)
-                    ? "Thanks — your reply is posted." + (ratingChange.HasValue ? " Your rating is updated." : string.Empty)
-                    : mod.ThankYouMessage + (ratingChange.HasValue ? " Your new rating is already updated." : string.Empty);
+                : !needsManualReview
+                    ? "Thanks. Your reply is posted." + (ratingChange.HasValue ? " Your rating is updated." : string.Empty)
+                    : "Thanks. Your reply will appear after a moderator checks it." + (ratingChange.HasValue ? " Your new rating is already updated." : string.Empty);
 
             return this.RedirectToAction(nameof(this.Thanks));
         }

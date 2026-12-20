@@ -133,13 +133,18 @@
         }
         @if (advice != null)
         {
-            var verdictText = advice.Verdict == DirectoryManager.Web.Revenue.SellHoldVerdict.Sell ? "Sell"
-                : advice.Verdict == DirectoryManager.Web.Revenue.SellHoldVerdict.Hold ? "Hold"
-                : "Sell some, hold the rest";
-            var verdictClass = advice.Verdict == DirectoryManager.Web.Revenue.SellHoldVerdict.Sell ? "history-new" : string.Empty;
-            var verdictWhy = advice.Verdict == DirectoryManager.Web.Revenue.SellHoldVerdict.Sell ? "The price is high against its own past year, so this is a good time to turn these coins into dollars."
-                : advice.Verdict == DirectoryManager.Web.Revenue.SellHoldVerdict.Hold ? "The price is low against its own past year, so selling now would be selling cheap. Hold what you do not need for bills."
-                : "The price is in the middle of its past year, so history gives no strong signal either way.";
+            var isHold = advice.Verdict == DirectoryManager.Web.Revenue.SellHoldVerdict.Hold;
+            var verdictText = isHold ? "Hold" : "Sell";
+            var verdictClass = isHold ? string.Empty : "history-new";
+            var verdictWhy = advice.Reason switch
+            {
+                DirectoryManager.Web.Revenue.SellHoldReason.SellPriceHigh => "The price is high against its own past year, so this is a good time to turn these coins into dollars.",
+                DirectoryManager.Web.Revenue.SellHoldReason.HoldDeepDip => advice.RateWhenPaid.HasValue
+                    ? "The price has dipped far below the rate these coins came in at and is low against its own history. Selling now would lock in a loss at a cheap price, so hold what you do not need for bills."
+                    : "The price is very low against its own past year, so selling now would be selling cheap. Hold what you do not need for bills.",
+                DirectoryManager.Web.Revenue.SellHoldReason.HoldUptrend => "The price is in a clear uptrend and is not yet high against its past year. Hold only while the trend lasts.",
+                _ => "There is no strong reason to hold: no deep dip and no clear uptrend. Selling now keeps the dollars and removes the risk of the price falling.",
+            };
             <dt>Sell or Hold</dt>
             <dd>
                 <span class="u-fw-600 @verdictClass">@verdictText</span>
@@ -148,11 +153,11 @@
                     Monero is at @advice.RateNow.ToString("C", usCulture), which is @advice.RangePosition.ToString("0")% of the way from its 12-month low
                     (@advice.YearLow.ToString("C", usCulture)) to its 12-month high (@advice.YearHigh.ToString("C", usCulture)),
                     and @Math.Abs(advice.VsAverage90Percent).ToString("0.0")% @(advice.VsAverage90Percent >= 0m ? "above" : "below") its 90-day average
-                    (@advice.Average90.ToString("C", usCulture)). The 30-day average is @advice.Average30.ToString("C", usCulture).
+                    (@advice.Average90.ToString("C", usCulture)). The 30-day average is @advice.Average30.ToString("C", usCulture) and the 7-day average is @advice.Average7.ToString("C", usCulture).
                 </div>
-                @if (advice.RateWhenPaid.HasValue)
+                @if (advice.RateWhenPaid.HasValue && advice.VsPaidPercent.HasValue)
                 {
-                    var vsPaid = (advice.RateNow / advice.RateWhenPaid.Value - 1m) * 100m;
+                    var vsPaid = advice.VsPaidPercent.Value;
                     <div>
                         These coins came in at @advice.RateWhenPaid.Value.ToString("C", usCulture). Selling today would bring
                         @Math.Abs(vsPaid).ToString("0.0")% @(vsPaid >= 0m ? "more" : "less") than the invoice's dollar price.
@@ -162,14 +167,30 @@
 
             <dt>When to Sell</dt>
             <dd>
-                <div>Sell when Monero is at or above <span class="u-fw-600">@advice.SellAtOrAbove.ToString("C", usCulture)</span>. That is the top 30% of its 12-month range or 15% above its 90-day average, whichever comes first.</div>
-                <div>Hold while it is at or below <span class="u-fw-600">@advice.HoldAtOrBelow.ToString("C", usCulture)</span>. Between the two prices, sell what you need and keep the rest.</div>
+                @if (advice.Reason == DirectoryManager.Web.Revenue.SellHoldReason.HoldUptrend && advice.SellIfBelow.HasValue)
+                {
+                    <div>Sell as soon as Monero falls below <span class="u-fw-600">@advice.SellIfBelow.Value.ToString("C", usCulture)</span>@(advice.RateWhenPaid.HasValue && advice.SellIfBelow.Value == advice.RateWhenPaid.Value ? " (break-even for this payment)" : " (its 30-day average, where the uptrend is broken)"), or when it reaches <span class="u-fw-600">@advice.SellAtOrAbove.ToString("C", usCulture)</span>, where the price counts as high.</div>
+                }
+                else if (advice.Reason == DirectoryManager.Web.Revenue.SellHoldReason.HoldDeepDip)
+                {
+                    <div>
+                        Sell when Monero climbs back above <span class="u-fw-600">@advice.HoldAtOrBelow.ToString("C", usCulture)</span> and no uptrend has started.
+                        @if (advice.RateWhenPaid.HasValue)
+                        {
+                            <text>Selling at @advice.RateWhenPaid.Value.ToString("C", usCulture) or higher gets the full invoice price back.</text>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div>Sell now. Hold would only be shown if Monero fell to <span class="u-fw-600">@advice.HoldAtOrBelow.ToString("C", usCulture)</span> or lower@(advice.RateWhenPaid.HasValue ? " (at least 15% under the rate this payment came in at, and low against its history)" : " (very low against its history)"), or if a clear uptrend started while the price was still below <span class="u-fw-600">@advice.SellAtOrAbove.ToString("C", usCulture)</span>.</div>
+                }
                 @if (advice.RateWhenPaid.HasValue)
                 {
                     <div>Break-even for this payment is @advice.RateWhenPaid.Value.ToString("C", usCulture): any sale above that beats the invoice's dollar price.</div>
                 }
-                <div>General rule: on the day a payment arrives, sell enough to cover costs you owe in dollars, such as tax and servers. Only hold coins you can leave alone for a year or more, and sell in parts instead of all at once.</div>
-                <small class="text-muted">This is a fixed rule of thumb from @advice.DaysOfHistory days of past daily prices. It is not a forecast, and the price can keep falling after a Hold or keep rising after a Sell.</small>
+                <div>General rule: sell on the day a payment arrives unless this page says Hold. The only way to be sure of never getting fewer dollars than the invoice price is to sell at once.</div>
+                <small class="text-muted">This is a fixed rule of thumb from @advice.DaysOfHistory days of past daily prices, set to favor selling. It is not a forecast, and the price can keep falling after a Hold or keep rising after a Sell.</small>
             </dd>
         }
 

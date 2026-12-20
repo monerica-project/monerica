@@ -13,6 +13,29 @@ namespace DirectoryManager.Utilities.Validation
                 @"<\s*/?\s*[a-z][a-z0-9]*\b[^>]*>",
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
+        // The start of a tag, closed or not: "<b", "</div", "<img src=x onerror=...", "<!--", "<?xml".
+        // Stricter than HtmlTagRegex (no closing ">" needed); for plain-text fields such as reviews.
+        private static readonly Regex HtmlTagStartRegex =
+            new Regex(
+                @"<\s*(?:[a-z]|/\s*[a-z]|!|\?)",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+        /// <summary>
+        /// True when the text holds a complete HTML tag or only the start of one (an unclosed
+        /// fragment such as "&lt;img src=x onerror=..."), HTML-encoded variants included. Plain
+        /// comparisons such as "fees &lt; 1%" or "&lt;3" are not matched.
+        /// </summary>
+        /// <returns>True when a tag or the start of a tag is present.</returns>
+        public static bool ContainsHtmlTagOrFragment(string? input)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                return false;
+            }
+
+            return HtmlTagStartRegex.IsMatch(MultiDecode(input, 3));
+        }
+
         /// <summary>
         /// Checks a raw string for the presence of an HTML tag (including HTML-encoded variants).
         /// </summary>

@@ -7,6 +7,19 @@ namespace DirectoryManager.Data.Tests.Helpers
         private static readonly DateTime Now = new(2026, 11, 15, 18, 0, 0, DateTimeKind.Utc);
 
         [Fact]
+        public void WaitlistLine_GivesTheCount_OrSaysAnyoneCanBuy()
+        {
+            // Owner request 2026-12-19: reminders name how many are waiting; with nobody waiting they
+            // still say others can buy the spot.
+            Assert.StartsWith("1 other advertiser is on the waitlist", SponsorReminderPlan.WaitlistLine(1));
+            Assert.StartsWith("4 other advertisers are on the waitlist", SponsorReminderPlan.WaitlistLine(4));
+            Assert.Contains("first chance", SponsorReminderPlan.WaitlistLine(4));
+            var none = SponsorReminderPlan.WaitlistLine(0);
+            Assert.DoesNotContain("waitlist", none);
+            Assert.Contains("any other advertiser can buy it", none);
+        }
+
+        [Fact]
         public void MoreThan96HoursLeft_NothingIsDue()
         {
             Assert.Equal(SponsorReminderKind.None, SponsorReminderPlan.Due(Now, Now.AddHours(97), false, null, null));

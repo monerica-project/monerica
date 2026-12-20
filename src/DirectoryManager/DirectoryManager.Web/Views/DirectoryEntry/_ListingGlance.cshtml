@@ -33,12 +33,29 @@
     var gRel = "ugc nofollow noopener";
 }
 
-@if (verified > 0 || issueTotal > 0 || reviewCount > 0 || showKyc || showLiquidity || showRates || hasGuarantees || showRestrictions)
+@if (isScam || verified > 0 || issueTotal > 0 || reviewCount > 0 || showKyc || showLiquidity || showRates || hasGuarantees || showRestrictions)
 {
     <section class="glance@(isScam ? " glance--scam" : null)" aria-label="Trust and safety">
         <div class="glance-head">
             <span class="glance-title">Trust &amp; safety</span>
         </div>
+
+        @if (isScam)
+        {
+            @* Red alert first: the green facts below (verified orders, KYC policy, deposit guarantees) must not read as reassurance. *@
+            <div class="glance-alert" role="alert">
+                <strong class="glance-alert-title">Scam alert</strong>
+                <p>This listing is flagged as a scam. Do not send it funds.</p>
+                @if (!string.IsNullOrWhiteSpace(Model.Note))
+                {
+                    <p><b>Reason:</b> @Html.Raw(ContentSanitizer.Sanitize(Model.Note))</p>
+                }
+                @if (reviewCount > 0)
+                {
+                    <p><a href="#reviews">Read the reviews and reports</a></p>
+                }
+            </div>
+        }
 
         @if (verified > 0 || issueTotal > 0 || reviewCount > 0)
         {

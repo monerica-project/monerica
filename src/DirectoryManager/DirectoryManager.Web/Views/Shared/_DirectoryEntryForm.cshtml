@@ -404,3 +404,11 @@
         These reviews are always held for manual moderation.
     </small>
 </div>
+
+@* Private admin notes: saved on the listing, never shown on any public page. *@
+<div class="form-group">
+    <label asp-for="AdminNotes" class="control-label">Admin notes (private)</label>
+    <textarea asp-for="AdminNotes" class="form-control input-width" rows="5" maxlength="4000" autocomplete="off"></textarea>
+    <span asp-validation-for="AdminNotes" class="text-danger"></span>
+    <small class="form-text text-muted">Only admins can see this. It is not shown on the listing, in feeds or in the public history.</small>
+</div>

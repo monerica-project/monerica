@@ -16,6 +16,9 @@ namespace DirectoryManager.SubmissionReviewer.Fetching
         Uri? FinalUri)
     {
         /// <summary>The site answered but refuses bots (Cloudflare, rate limits): reachable, just unreadable.</summary>
+        /// <summary>The response's Onion-Location header, when the site sent one.</summary>
+        public string? OnionLocation { get; init; }
+
         public bool Blocked => this.StatusCode is 401 or 403 or 429 or 503;
     }
 }

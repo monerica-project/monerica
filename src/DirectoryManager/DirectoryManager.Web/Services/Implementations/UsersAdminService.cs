@@ -413,6 +413,21 @@ namespace DirectoryManager.Web.Services.Implementations
         /// With <paramref name="hidePosts"/> their published or waiting posts are set to Rejected.
         /// Never touches admin or deleted accounts.
         /// </summary>
+        /// <summary>The id of the account with exactly this username (case ignored), or null.</summary>
+        public async Task<string?> FindAccountIdByUsernameAsync(string? username, CancellationToken ct = default)
+        {
+            var name = (username ?? string.Empty).Trim().TrimStart('@').ToUpperInvariant();
+            if (name.Length == 0)
+            {
+                return null;
+            }
+
+            return await this.db.Users.AsNoTracking()
+                .Where(u => u.NormalizedUserName == name)
+                .Select(u => u.Id)
+                .FirstOrDefaultAsync(ct);
+        }
+
         public async Task<(bool Ok, List<int> ChangedReviewIds)> BlockAccountAsync(string userId, string? reason, string? admin, bool hidePosts, CancellationToken ct = default)
         {
             var changed = new List<int>();

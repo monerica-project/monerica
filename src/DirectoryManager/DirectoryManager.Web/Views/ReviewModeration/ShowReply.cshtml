@@ -48,6 +48,8 @@
 
         <dt class="col-sm-3">Author (PGP / Member)</dt>
         <dd class="col-sm-9"><code>@(DirectoryManager.Web.Helpers.MemberAuthor.ForAdmin(reply.AuthorFingerprint, reply.AuthorUserId, reply.AuthorUsername, await MemberKeys.FingerprintForAsync(reply.AuthorUserId)))</code></dd>
+        <dt class="col-sm-3">Block author</dt>
+        <dd class="col-sm-9">@await Html.PartialAsync("_BlockAuthor", (reply.AuthorFingerprint, reply.AuthorUserId, reply.AuthorUsername, (string?)null))</dd>
 
         <dt class="col-sm-3">Created (UTC)</dt>
         <dd class="col-sm-9">@reply.CreateDate.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat)</dd>

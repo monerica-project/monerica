@@ -49,11 +49,17 @@
     // Quiet "See profile" link on its own line under the description.
     vm.ShowProfileLink = true;
 
-    <div class="backed-section">
+    @* The paid spot as one slim card: the listing on the left, one clear button on the right
+       (below it on phones). The button goes straight to the sponsor's site. *@
+    <div class="backed-section backed-go">
         <p><b>Sponsored</b></p>
         <ul class="blank_list_item">
             @await Html.PartialAsync("_DirectoryEntryPartial", vm)
         </ul>
+        @if (!string.IsNullOrWhiteSpace(vm.Link))
+        {
+            <a class="backed-go__btn" rel="sponsored" target="_blank" href="@vm.Link" title="@vm.Link"><span class="backed-go__label">Visit @vm.Name</span><span class="backed-go__arrow" aria-hidden="true">&rarr;</span></a>
+        }
     </div>
 }
 else if (featured != null)

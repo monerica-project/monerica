@@ -366,9 +366,34 @@ namespace DirectoryManager.Web.Tests.Members
             var reply = await reviews.SaveReplyAsync(member, review.DirectoryEntryReviewId, new MemberReplyInputModel { Body = "Thanks, that matches my experience with them as well." });
             Assert.True(reply.Succeeded);
             var c = h.Db.DirectoryEntryReviewComments.Single(x => x.DirectoryEntryReviewCommentId == reply.Id);
-            Assert.Equal(ReviewModerationStatus.Pending, c.ModerationStatus);
+
+            // A reply under the member's OWN review publishes right away (2026-12-18 rule), but it
+            // is still a member post: never flagged as the listing owner.
+            Assert.Equal(ReviewModerationStatus.Approved, c.ModerationStatus);
+            Assert.True(reply.WasPublished);
+            Assert.False(c.IsOwner);
             Assert.StartsWith(MemberAuthor.KeyPrefix, c.AuthorFingerprint);
             Assert.DoesNotContain(PgpFingerprintTools.GetAllFingerprints(KeyA.Value.Armored), fp => PgpFingerprintTools.Matches(c.AuthorFingerprint, fp));
+
+            // Under someone else's review the same member (holding the listing's key) still waits.
+            var other = new DirectoryEntryReview
+            {
+                DirectoryEntryId = entry.DirectoryEntryId,
+                AuthorFingerprint = "AAAABBBBCCCCDDDDEEEEFFFF0000111122223333",
+                Body = ReviewTestData.GoodBody,
+                Rating = 4,
+                ModerationStatus = ReviewModerationStatus.Approved,
+                CreateDate = DateTime.UtcNow,
+                CreatedByUserId = "automated",
+            };
+            h.Db.DirectoryEntryReviews.Add(other);
+            await h.Db.SaveChangesAsync();
+            var reply2 = await reviews.SaveReplyAsync(member, other.DirectoryEntryReviewId, new MemberReplyInputModel { Body = "We are sorry to hear that, please contact our support desk." });
+            Assert.True(reply2.Succeeded);
+            Assert.False(reply2.WasPublished);
+            var c2 = h.Db.DirectoryEntryReviewComments.Single(x => x.DirectoryEntryReviewCommentId == reply2.Id);
+            Assert.Equal(ReviewModerationStatus.Pending, c2.ModerationStatus);
+            Assert.False(c2.IsOwner);
         }
 
         [Fact]

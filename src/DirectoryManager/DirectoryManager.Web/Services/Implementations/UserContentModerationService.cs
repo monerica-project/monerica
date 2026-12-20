@@ -102,13 +102,15 @@ namespace DirectoryManager.Web.Services.Implementations
             }
 
             // 2) Reject scripts or HTML outright (user must remove it)
-            if (ScriptValidation.ContainsScriptTag(trimmed) || HtmlValidation.ContainsHtmlTag(trimmed))
+            // Unclosed fragments count too ("<img src=x onerror=..." with no ">"): the 2026-12-18 bot
+            // used them to get past the complete-tag check.
+            if (ScriptValidation.ContainsScriptTag(trimmed) || HtmlValidation.ContainsHtmlTag(trimmed) || HtmlValidation.ContainsHtmlTagOrFragment(trimmed))
             {
                 return new UserContentModerationResult
                 {
                     IsValid = false,
                     NeedsManualReview = false,
-                    ValidationErrorMessage = "Please remove any HTML or scripts. This must be plain text.",
+                    ValidationErrorMessage = "HTML is not allowed. Please remove any HTML tags or code (anything that starts with \"<\" followed by a letter) and use plain text.",
                     ThankYouMessage = string.Empty
                 };
             }

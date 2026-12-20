@@ -183,12 +183,7 @@ foreach (var listing in expiringListings)
                 .Select(n => n.Email.ToLower())
                 .Distinct()
                 .CountAsync(e => e != sponsorEmail);
-            var waitlistLine = waiting switch
-            {
-                0 => string.Empty,
-                1 => "1 advertiser has asked to be notified when this spot opens.",
-                _ => $"{waiting} advertisers have asked to be notified when this spot opens.",
-            };
+            var waitlistLine = SponsorReminderPlan.WaitlistLine(waiting);
 
             string Fill(string text, bool html)
             {
@@ -199,7 +194,6 @@ foreach (var listing in expiringListings)
                     .Replace(Tokens.ExpiresAtToken, V(expiresAt))
                     .Replace(Tokens.HoursLeftToken, hoursLeft)
                     .Replace(Tokens.PlacementToken, V(placement))
-                    .Replace(" " + Tokens.WaitlistLineToken, waitlistLine.Length == 0 ? string.Empty : " " + V(waitlistLine))
                     .Replace(Tokens.WaitlistLineToken, V(waitlistLine));
             }
 

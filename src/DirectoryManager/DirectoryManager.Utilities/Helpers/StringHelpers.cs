@@ -120,7 +120,7 @@ namespace DirectoryManager.Utilities.Helpers
         private static readonly Regex EmailRegex = new(
             @"(?<![\w.%+-])([A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,})(?![\w.+-])",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
-            TimeSpan.FromMilliseconds(100));
+            TimeSpan.FromSeconds(2)); // as above: the first (compiling) match can exceed 100 ms on a busy machine
 
         // Combined URL or standard email matcher.
         private static readonly Regex UrlOrEmailRegex = new(

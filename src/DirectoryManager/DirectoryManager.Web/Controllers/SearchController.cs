@@ -63,6 +63,17 @@ public class SearchController : Controller
         this.blacklistCache = blacklistCache;
     }
 
+    /// <summary>The one warning page every blocked search lands on. It knows nothing about the search.</summary>
+    [HttpGet("search/blocked")]
+    public IActionResult Blocked()
+    {
+        this.Response.StatusCode = StatusCodes.Status403Forbidden;
+        this.Response.Headers["Cache-Control"] = "no-store";
+        this.Response.Headers["Referrer-Policy"] = "no-referrer";
+        this.Response.Headers["X-Robots-Tag"] = "noindex, nofollow, noarchive";
+        return this.View("Blocked");
+    }
+
     [HttpGet("search")]
     public async Task<IActionResult> Index(string q, int page = 1, int pageSize = 10, int debug = 0)
     {
@@ -100,10 +111,15 @@ public class SearchController : Controller
 
         if (hit is not null)
         {
-            var blackListUrl = await this.cacheService.GetSnippetAsync(SiteConfigSetting.SearchBlacklistRedirectUrl);
-            return !string.IsNullOrWhiteSpace(blackListUrl)
-                ? this.Redirect(blackListUrl)
-                : this.NotFound();
+            // A blocked search leaves no trace: it is sent to one fixed address (so neither the
+            // address bar nor the page repeats it), it is not written to the search log, the
+            // Onion-Location header that would echo the query is dropped, and X-Log-Skip tells
+            // nginx to keep this request out of its access log.
+            this.Response.Headers.Remove("Onion-Location");
+            this.Response.Headers["X-Log-Skip"] = "1";
+            this.Response.Headers["Referrer-Policy"] = "no-referrer";
+            this.Response.Headers["Cache-Control"] = "no-store";
+            return this.LocalRedirect("/search/blocked");
         }
 
         // 💜 Donate pin: only on first page, when query matches donate-family terms

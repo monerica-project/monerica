@@ -1,0 +1,51 @@
+@{
+    // Shown for every blacklisted search. Standalone on purpose (no site layout, no search box),
+    // and it never repeats what was searched for.
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Search blocked</title>
+    <style>
+        html, body { margin: 0; min-height: 100%; background: #000; color: #e8e8e8; }
+        body { font-family: "Courier New", Courier, monospace; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .wall { max-width: 720px; margin: 24px; padding: 40px 32px; border: 4px solid #d10000; background: #0a0000; box-shadow: 0 0 60px rgba(209, 0, 0, 0.55); }
+        .bar { height: 18px; margin: -40px -32px 32px; background: repeating-linear-gradient(135deg, #d10000 0 18px, #000 18px 36px); }
+        .bar.end { margin: 32px -32px -40px; }
+        .sign { font-size: 84px; line-height: 1; color: #ff1a1a; text-align: center; }
+        h1 { margin: 12px 0 8px; font-size: 64px; letter-spacing: 0.18em; text-align: center; color: #ff1a1a; text-shadow: 0 0 22px rgba(255, 0, 0, 0.8); }
+        h2 { margin: 0 0 28px; font-size: 20px; letter-spacing: 0.12em; text-align: center; text-transform: uppercase; color: #fff; }
+        p { font-size: 17px; line-height: 1.6; margin: 0 0 18px; }
+        .hard { color: #ff4d4d; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em; }
+        .help { margin-top: 28px; padding-top: 20px; border-top: 1px solid #5a0000; font-size: 15px; color: #bdbdbd; }
+        a { color: #fff; }
+        .leave { display: block; margin-top: 28px; padding: 14px; text-align: center; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; color: #000; background: #ff1a1a; }
+        .leave:hover, .leave:focus { background: #fff; }
+        @@media (max-width: 520px) { h1 { font-size: 44px; } .sign { font-size: 60px; } .wall { padding: 28px 20px; } .bar { margin: -28px -20px 24px; } .bar.end { margin: 24px -20px -28px; } }
+    </style>
+</head>
+<body>
+    <main class="wall" role="alert">
+        <div class="bar" aria-hidden="true"></div>
+        <div class="sign" aria-hidden="true">&#9888;</div>
+        <h1>STOP</h1>
+        <h2>This search is blocked</h2>
+        <p class="hard">Nothing was searched. Nothing will be shown.</p>
+        <p>What you typed matches content this directory refuses to list: material and services that exploit, abuse or kill people. It is not here, it has never been here, and no wording of the search will find it.</p>
+        <p>Seeking out that kind of content is a serious crime in almost every country. People who went looking for it have been identified, arrested and sent to prison for years, and hidden services, VPNs and cryptocurrency did not protect them. Every child and every victim in that material is a real person who was really harmed.</p>
+        <p class="hard">Close this page and do not try again.</p>
+        <div class="help">
+            <p>If you are worried about your own thoughts or behavior toward children, confidential help exists: <a rel="noopener noreferrer nofollow" href="https://www.stopitnow.org/">Stop It Now</a>.</p>
+            <p>To report child sexual abuse material: <a rel="noopener noreferrer nofollow" href="https://report.cybertip.org/">NCMEC CyberTipline</a> or the <a rel="noopener noreferrer nofollow" href="https://report.iwf.org.uk/">Internet Watch Foundation</a>.</p>
+            <p>If you got here by mistake, go back and search for something else.</p>
+        </div>
+        <a class="leave" href="/">Leave this page</a>
+        <div class="bar end" aria-hidden="true"></div>
+    </main>
+</body>
+</html>

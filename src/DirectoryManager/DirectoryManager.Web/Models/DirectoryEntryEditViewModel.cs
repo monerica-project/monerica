@@ -47,6 +47,11 @@ namespace DirectoryManager.Web.Models
         [Display(Name = "Other restrictions")]
         public string? OtherRestrictions { get; set; }
 
+        /// <summary>Private notes for admins only; never shown publicly.</summary>
+        [Display(Name = "Admin notes")]
+        [MaxLength(4000)]
+        public string? AdminNotes { get; set; }
+
         public List<DirectoryManager.Data.Models.GuaranteeItem> Guarantees { get; set; } = new();
 
         /// <summary>Contact methods (Telegram, SimpleX, a support page, ...), one per form row.</summary>

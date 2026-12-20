@@ -24,6 +24,9 @@ namespace DirectoryManager.Data.Repositories.Interfaces
         Task<IEnumerable<DirectoryEntry>> GetAllActiveEntries();
         Task CreateAsync(DirectoryEntry entry);
         Task UpdateAsync(DirectoryEntry entry);
+
+        /// <summary>Saves the private admin notes of one listing. Kept apart from UpdateAsync so no other save path can clear them.</summary>
+        Task SetAdminNotesAsync(int directoryEntryId, string? adminNotes);
         Task DeleteAsync(int directoryEntryId);
         DateTime GetLastRevisionDate();
         Task<IEnumerable<DirectoryEntry>> GetNewestRevisions(int count);

@@ -267,6 +267,29 @@ namespace DirectoryManager.Data.Repositories.Implementations
                 .AnyAsync(r => r.AuthorFingerprint == fingerprint && r.ModerationStatus == ReviewModerationStatus.Approved, ct);
         }
 
+        public Task<bool> HasWaitingByAuthorFingerprintAsync(string? fingerprint, CancellationToken ct = default)
+        {
+            fingerprint = (fingerprint ?? string.Empty).Trim();
+            if (fingerprint.Length == 0)
+            {
+                return Task.FromResult(false);
+            }
+
+            return this.Set.AsNoTracking()
+                .AnyAsync(
+                    r => r.AuthorFingerprint == fingerprint
+                      && (r.ModerationStatus == ReviewModerationStatus.Pending || r.ModerationStatus == ReviewModerationStatus.Flagged),
+                    ct);
+        }
+
+        public Task<int> CountWaitingForEntrySinceAsync(int directoryEntryId, DateTime sinceUtc, CancellationToken ct = default) =>
+            this.Set.AsNoTracking()
+                .CountAsync(
+                    r => r.DirectoryEntryId == directoryEntryId
+                      && r.CreateDate >= sinceUtc
+                      && (r.ModerationStatus == ReviewModerationStatus.Pending || r.ModerationStatus == ReviewModerationStatus.Flagged),
+                    ct);
+
         public Task<int> CountByAuthorFingerprintAsync(string fingerprint, CancellationToken ct = default)
         {
             fingerprint = (fingerprint ?? string.Empty).Trim();

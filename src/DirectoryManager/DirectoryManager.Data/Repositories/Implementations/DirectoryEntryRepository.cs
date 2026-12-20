@@ -289,6 +289,16 @@ namespace DirectoryManager.Data.Repositories.Implementations
             }
         }
 
+        public async Task SetAdminNotesAsync(int directoryEntryId, string? adminNotes)
+        {
+            var notes = string.IsNullOrWhiteSpace(adminNotes) ? null : adminNotes.Trim();
+
+            await this.context.DirectoryEntries
+                .Where(e => e.DirectoryEntryId == directoryEntryId)
+                .ExecuteUpdateAsync(s => s.SetProperty(e => e.AdminNotes, notes))
+                .ConfigureAwait(false);
+        }
+
         public async Task DeleteAsync(int directoryEntryId)
         {
             var toRemove = await this.context.DirectoryEntries

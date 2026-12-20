@@ -92,6 +92,18 @@ namespace DirectoryManager.ReviewOrderChecker.Tests
             Assert.Equal(expected, OrderLinkFacts.IsOnListingSite(OrderLinkFacts.ParseHttpUrl(order)!, new[] { listing, null }));
         }
 
+        [Theory]
+        [InlineData("http://192-238-239-104.152-53-225-73.sslip.io/p1", "https://152-53-225-73.sslip.io/swap/", false)]
+        [InlineData("https://203-0-113-9.sslip.io/order/1", "https://152-53-225-73.sslip.io/swap/", false)]
+        [InlineData("https://152-53-225-73.sslip.io/order/1", "https://152-53-225-73.sslip.io/swap/", true)]
+        [InlineData("https://attacker.github.io/order/1", "https://realshop.github.io/", false)]
+        [InlineData("https://fake.realshop.vercel.app/o/1", "https://realshop.vercel.app/", false)]
+        [InlineData("https://www.realshop.vercel.app/o/1", "https://realshop.vercel.app/", true)]
+        public void OnListingSite_SharedZonesNeedTheExactHost(string order, string listing, bool expected)
+        {
+            Assert.Equal(expected, OrderLinkFacts.IsOnListingSite(OrderLinkFacts.ParseHttpUrl(order)!, new[] { listing }));
+        }
+
         [Fact]
         public void OnionOrder_MatchesOnlyTheListingsOnion()
         {

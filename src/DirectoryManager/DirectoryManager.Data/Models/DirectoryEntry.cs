@@ -109,6 +109,14 @@ namespace DirectoryManager.Data.Models
         public string? OtherRestrictions { get; set; }
 
         /// <summary>
+        /// Private notes for admins only. Never shown on any public page, feed, API or in the audit history;
+        /// it is read and written only by the admin listing edit page.
+        /// </summary>
+        [MaxLength(4000)]
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string? AdminNotes { get; set; }
+
+        /// <summary>
         /// The two-letter ISO country code.
         /// </summary>
         [MaxLength(2)]

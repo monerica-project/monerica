@@ -69,7 +69,8 @@ namespace DirectoryManager.Web.Helpers
             var tags = links
                 .Select(x => x.ReviewTag)
                 .Where(t => t != null && t.IsEnabled)
-                .OrderBy(t => t!.Name)
+                .OrderBy(t => t!.Level) // green, then blue, then yellow and worse
+                .ThenBy(t => t!.Name)
                 .ToList();
 
             if (tags.Count == 0)

@@ -46,7 +46,8 @@
         .Select(rt => rt.ReviewTag!)
         .GroupBy(t => t.ReviewTagId)
         .Select(g => g.First())
-        .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
+        .OrderBy(t => t.Level)
+        .ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
         .ToList();
 
     if (tags.Count == 0)
@@ -396,11 +397,69 @@
             <div class="backer-sections">
                 <section>
                     <h2 class="section-title backer-section-title">Subcategory Sponsors</h2>
-                    @foreach (var sub in subs)
-                    {
-                        if (sponsorsBySubcategory.TryGetValue(sub.SubcategoryId, out var entries))
+                    @{
+                        // A listing that sponsors several subcategories with the same name and
+                        // description is shown once, under a heading naming all of them.
+                        string SponsorKey(DirectoryEntry d) =>
+                            d.DirectoryEntryId + "|" + (d.Name ?? string.Empty).Trim() + "|" + (d.Description ?? string.Empty).Trim();
+
+                        var subsOfSponsor = new Dictionary<string, List<int>>();
+                        foreach (var sub in subs)
                         {
-                            <h3 class="backer-group-heading u-fs-1rem-fw-700">@FormattingHelper.SubcategoryFormatting(sub.CategoryName, sub.Name)</h3>
+                            if (!sponsorsBySubcategory.TryGetValue(sub.SubcategoryId, out var subEntries))
+                            {
+                                continue;
+                            }
+
+                            foreach (var key in subEntries.Select(SponsorKey).Distinct())
+                            {
+                                if (!subsOfSponsor.TryGetValue(key, out var subIds))
+                                {
+                                    subsOfSponsor[key] = subIds = new List<int>();
+                                }
+
+                                subIds.Add(sub.SubcategoryId);
+                            }
+                        }
+
+                        var sponsorGroups = new List<(List<int> SubIds, List<DirectoryEntry> Entries)>();
+                        var groupIndex = new Dictionary<string, int>();
+                        var placed = new HashSet<string>();
+                        foreach (var sub in subs)
+                        {
+                            if (!sponsorsBySubcategory.TryGetValue(sub.SubcategoryId, out var subEntries))
+                            {
+                                continue;
+                            }
+
+                            foreach (var e in subEntries)
+                            {
+                                var key = SponsorKey(e);
+                                if (!placed.Add(key))
+                                {
+                                    continue;
+                                }
+
+                                var subIds = subsOfSponsor[key];
+                                var groupKey = string.Join(",", subIds);
+                                if (!groupIndex.TryGetValue(groupKey, out var gi))
+                                {
+                                    groupIndex[groupKey] = gi = sponsorGroups.Count;
+                                    sponsorGroups.Add((subIds, new List<DirectoryEntry>()));
+                                }
+
+                                sponsorGroups[gi].Entries.Add(e);
+                            }
+                        }
+                    }
+                    @foreach (var group in sponsorGroups)
+                    {
+                        var entries = group.Entries;
+                        var groupSubs = group.SubIds.Select(id => subById[id]).ToList();
+                        var heading = groupSubs.Select(g => g.CategoryId).Distinct().Count() == 1
+                            ? FormattingHelper.SubcategoryFormatting(groupSubs[0].CategoryName, string.Join(", ", groupSubs.Select(g => g.Name)))
+                            : string.Join(", ", groupSubs.Select(g => FormattingHelper.SubcategoryFormatting(g.CategoryName, g.Name)));
+                            <h3 class="backer-group-heading u-fs-1rem-fw-700">@heading</h3>
                             <ul class="blank_list_item">
                                 @foreach (var e in entries)
                                 {
@@ -425,7 +484,6 @@
                                     @await Html.PartialAsync("_DirectoryEntryPartial", vm)
                                 }
                             </ul>
-                        }
                     }
                 </section>
             </div>

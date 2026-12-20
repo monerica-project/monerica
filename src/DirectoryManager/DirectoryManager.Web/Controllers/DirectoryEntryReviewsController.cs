@@ -23,6 +23,9 @@ namespace DirectoryManager.Web.Controllers
     [Route("directory-entry-reviews")]
     public class DirectoryEntryReviewsController : BaseController
     {
+        /// <summary>Most reviews of one listing that may wait for a moderator at once, counted over 24 hours.</summary>
+        public const int MaxWaitingReviewsPerListingPerDay = 3;
+
         private const string SesssionExpiredMessage = "Session expired, your review message was not saved, please start over!";
         private const string FlowKind = "review";
         private static readonly char[] CodeAlphabet = StringConstants.CodeAlphabet.ToCharArray();
@@ -488,6 +491,19 @@ namespace DirectoryManager.Web.Controllers
                 return this.View("Compose", input);
             }
 
+            // Plain text only in the verification details, as in the review text.
+            var detailsAreTestText = DirectoryManager.Utilities.Validation.ProbeContentRules.LooksLikeTestText(input.OrderProofContext);
+            if (detailsAreTestText || DirectoryManager.Utilities.Validation.HtmlValidation.ContainsHtmlTagOrFragment(input.OrderProofContext))
+            {
+                this.ModelState.AddModelError(
+                    nameof(input.OrderProofContext),
+                    detailsAreTestText ? "This looks like test or placeholder text. Please give your real order details." : HtmlNotAllowedMessage);
+                this.ViewBag.DirectoryEntryName = gateEntry.Name ?? "Listing";
+                this.ViewBag.FlowId = flowId;
+                this.ViewBag.PgpFingerprint = flow.PgpFingerprint;
+                return this.View("Compose", input);
+            }
+
             // When the listing requires verification details, the details box is mandatory.
             if (requireDetails && string.IsNullOrWhiteSpace(input.OrderProofContext))
             {
@@ -576,6 +592,31 @@ namespace DirectoryManager.Web.Controllers
                 return this.View("Compose", input);
             }
 
+            // Queue-flood limits (the 2026-12-18 bot posted 20 templated reviews on one listing in
+            // 20 minutes, rotating throwaway keys). A key gets one review in the moderation queue at
+            // a time, and a listing takes only a few waiting reviews per day; past that the form
+            // asks the reviewer to come back later. Nothing is saved.
+            string? floodMessage = null;
+            if (await this.directoryEntryReviewRepository.HasWaitingByAuthorFingerprintAsync(flow.PgpFingerprint, ct))
+            {
+                floodMessage = "This key already has a review waiting for a moderator. Please wait until it is checked before posting another.";
+            }
+            else if (await this.directoryEntryReviewRepository.CountWaitingForEntrySinceAsync(
+                flow.DirectoryEntryId, DateTime.UtcNow.AddHours(-24), ct) >= MaxWaitingReviewsPerListingPerDay)
+            {
+                floodMessage = "This listing already has several reviews waiting for a moderator. Please try again later.";
+            }
+
+            if (floodMessage != null)
+            {
+                this.ModelState.AddModelError(string.Empty, floodMessage);
+                var floodEntry = await this.directoryEntryRepository.GetByIdAsync(flow.DirectoryEntryId);
+                this.ViewBag.DirectoryEntryName = floodEntry?.Name ?? "Listing";
+                this.ViewBag.FlowId = flowId;
+                this.ViewBag.PgpFingerprint = flow.PgpFingerprint;
+                return this.View("Compose", input);
+            }
+
             var mod = await this.moderation.EvaluateReviewAsync(input.Body, ct);
 
             var entity = new DirectoryEntryReview
@@ -613,34 +654,12 @@ namespace DirectoryManager.Web.Controllers
             entity.ProcessingMinutes = showSwapFacts ? ReviewSwapFacts.CleanMinutes(input.ProcessingMinutes) : null;
             entity.Confirmations = showSwapFacts ? ReviewSwapFacts.CleanConfirmations(input.Confirmations) : null;
 
-            // Verification subcategories always go to manual moderation. Otherwise, auto-publish
-            // clean reviews: a review goes live immediately when it has neither a blacklist term
-            // nor a hyperlink in the body (mod.NeedsManualReview is exactly hasBlacklistTerm ||
-            // hasLink). Anything that trips either trigger is held for manual moderation.
-            // Suggested tags are trust signals ("Valid Order", "Funds held", etc.), so a review that
-            // carries any reviewer-selected tag is always held for manual moderation — the admin must
-            // approve or modify the tag selection before it (and the review) go live. This never
-            // auto-publishes a self-applied tag.
+            // Every review waits for a moderator (owner decision, 2026-12-18, after a bot flooded one
+            // listing with templated reviews from throwaway keys). Nothing publishes on its own here,
+            // whatever the key's history; the order-check approver is a separate, later step.
+            entity.ModerationStatus = ReviewModerationStatus.Pending;
+
             var hasSuggestedTags = input.SelectedReviewTagIds is { Count: > 0 };
-
-            // Reviews carrying an order URL are ALWAYS manually reviewed (the order proof must be
-            // checked by a person), whatever the listing's verification settings are.
-            var hasOrderUrl = !string.IsNullOrWhiteSpace(entity.OrderUrl);
-
-            // A key with no approved review yet is unknown: its first review waits for a moderator.
-            // Without this, anyone could generate a fresh key and put text live with no approval
-            // (the 2026-11-16 probes did exactly that). Once one review is approved, later clean
-            // reviews from the same key publish right away as before.
-            var isNewReviewerKey = !await this.directoryEntryReviewRepository.HasApprovedByAuthorFingerprintAsync(flow.PgpFingerprint, ct);
-            if (requireVerification || requireDetails || mod.NeedsManualReview || hasSuggestedTags || hasOrderUrl || isNewReviewerKey)
-            {
-                entity.ModerationStatus = ReviewModerationStatus.Pending;
-            }
-            else
-            {
-                entity.ModerationStatus = ReviewModerationStatus.Approved;
-                entity.UpdatedByUserId = "automated";
-            }
 
             await this.directoryEntryReviewRepository.AddAsync(entity, ct);
             markSaved();
@@ -681,9 +700,7 @@ namespace DirectoryManager.Web.Controllers
                 : (hasSuggestedTags && !mod.NeedsManualReview)
                     ? "Thanks! Because you selected tags, your review is not published yet — a moderator will review " +
                       "your tag selection (and may adjust it) before your review is approved and published."
-                    : (entity.ModerationStatus == ReviewModerationStatus.Pending && !mod.NeedsManualReview)
-                        ? "Thanks for your review! It has been received and will be checked before it appears."
-                        : mod.ThankYouMessage;
+                    : "Thanks for your review! It has been received and will be checked before it appears.";
 
             this.ClearCachedItems();
             this.cache.Remove(CacheKey(flowId));
@@ -1030,6 +1047,8 @@ namespace DirectoryManager.Web.Controllers
 
         // Trims the optional verification-context free-text; null when empty so the column
         // stays NULL rather than holding an empty string.
+        internal const string HtmlNotAllowedMessage = "HTML is not allowed here. Please remove any HTML tags or code and use plain text.";
+
         internal static string? NormalizeOrderProofContext(string? context)
         {
             var s = (context ?? string.Empty).Trim();

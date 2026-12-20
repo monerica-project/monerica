@@ -69,6 +69,17 @@ namespace DirectoryManager.Data.Repositories.Interfaces
         /// <returns>True when an approved review exists.</returns>
         Task<bool> HasApprovedByAuthorFingerprintAsync(string? fingerprint, CancellationToken ct = default);
 
+        /// <summary>True when this PGP fingerprint has a review still waiting for a moderator (pending or flagged).</summary>
+        /// <returns>True when a waiting review exists.</returns>
+        Task<bool> HasWaitingByAuthorFingerprintAsync(string? fingerprint, CancellationToken ct = default);
+
+        /// <summary>
+        /// How many reviews of one listing, created since <paramref name="sinceUtc"/>, are still
+        /// waiting for a moderator (pending or flagged).
+        /// </summary>
+        /// <returns>The number of waiting reviews.</returns>
+        Task<int> CountWaitingForEntrySinceAsync(int directoryEntryId, DateTime sinceUtc, CancellationToken ct = default);
+
         Task<bool> DeleteOwnedAsync(int reviewId, string fingerprint, CancellationToken ct = default);
 
         Task<Dictionary<string, int>> GetApprovedReviewCountsByAuthorAsync(CancellationToken ct = default);

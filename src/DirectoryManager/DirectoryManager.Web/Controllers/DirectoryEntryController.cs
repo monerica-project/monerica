@@ -275,6 +275,7 @@ namespace DirectoryManager.Web.Controllers
             };
 
             await this.directoryEntryRepository.CreateAsync(model);
+            await this.directoryEntryRepository.SetAdminNotesAsync(model.DirectoryEntryId, vm.AdminNotes);
             await this.SyncAdditionalLinksAsync(model.DirectoryEntryId, normalizedAdditional);
             await this.SyncGuaranteesAsync(model.DirectoryEntryId, vm.Guarantees);
             await this.SaveContactsAsync(model.DirectoryEntryId, cleanContacts);
@@ -351,6 +352,7 @@ namespace DirectoryManager.Web.Controllers
                 RestrictedCountries = DirectoryManager.Data.Helpers.ListingRestrictions.ToInputText(entry.RestrictedCountries),
                 VpnPolicy = entry.VpnPolicy,
                 TorPolicy = entry.TorPolicy,
+                AdminNotes = entry.AdminNotes,
                 OtherRestrictions = entry.OtherRestrictions,
                 Processor = entry.Processor,
                 Email = entry.Email,
@@ -491,7 +493,9 @@ namespace DirectoryManager.Web.Controllers
             existingEntry.ReviewsDisabled = vm.ReviewsDisabled;
             existingEntry.RequireReviewVerificationDetails = vm.RequireReviewVerificationDetails;
 
+            existingEntry.AdminNotes = string.IsNullOrWhiteSpace(vm.AdminNotes) ? null : vm.AdminNotes.Trim();
             await this.directoryEntryRepository.UpdateAsync(existingEntry);
+            await this.directoryEntryRepository.SetAdminNotesAsync(existingEntry.DirectoryEntryId, vm.AdminNotes);
             await this.SyncAdditionalLinksAsync(id, normalizedAdditional);
             await this.SyncGuaranteesAsync(id, vm.Guarantees);
             await this.SaveContactsAsync(id, cleanContacts);

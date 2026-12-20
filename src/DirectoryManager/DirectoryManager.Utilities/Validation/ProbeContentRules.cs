@@ -48,6 +48,13 @@ namespace DirectoryManager.Utilities.Validation
             RegexOptions.CultureInvariant | RegexOptions.Singleline,
             RegexTimeout);
 
+        // Tracking markers and self-descriptions from the 2026-12-18 fake-review bot:
+        // "Marker WS4340A-7K2M9", "an unclosed fragment ... for parser checking", "TestWallet".
+        private static readonly Regex MarkerText = new(
+            @"(?<![a-z0-9])marker\s+[a-z]{1,4}\d{3,}[a-z0-9-]*|(?-i:(?<![A-Za-z0-9])[A-Z]{1,4}\d{4}[A-Z]?-(?=[A-Z0-9]*\d)[A-Z0-9]{5}(?![A-Za-z0-9]))|parser\s+(check|checking|validation|test)|unclosed\s+(fragment|tag)|closing\s+bracket|test\s*wallet",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+            RegexTimeout);
+
         private static readonly Regex PlaceholderName = new(
             @"^\s*(test|testing|tester|probe|asdf+|qwerty|foo|bar|zz+.*|x{3,}|\W*)\s*$",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
@@ -67,7 +74,8 @@ namespace DirectoryManager.Utilities.Validation
                 return TesterWords.IsMatch(text)
                     || TestOfThing.IsMatch(text)
                     || RunTag.IsMatch(text)
-                    || TemplateInjection.IsMatch(text);
+                    || TemplateInjection.IsMatch(text)
+                    || MarkerText.IsMatch(text);
             }
             catch (RegexMatchTimeoutException)
             {
@@ -135,6 +143,28 @@ namespace DirectoryManager.Utilities.Validation
             "loca.lt", "localhost.run", "r3dir.me", "pinggy.io", "pinggy.link", "devtunnels.ms", "bore.pub",
             "httpbin.org", "httpbingo.org", "postman-echo.com", "mockbin.org", "mocky.io", "smee.io", "hookdeck.com",
         ];
+
+        // Link shorteners hide where a link goes. Four listings were submitted through tinyurl.com
+        // on 2026-12-19 to aim the link check at hidden addresses.
+        private static readonly string[] LinkShorteners =
+        [
+            "tinyurl.com", "bit.ly", "bitly.com", "t.co", "goo.gl", "is.gd", "v.gd", "cutt.ly", "rb.gy", "shorturl.at",
+            "ow.ly", "buff.ly", "t.ly", "tiny.cc", "rebrand.ly", "short.io", "shorturl.com", "lnkd.in", "s.id", "qr.ae",
+            "tr.ee", "urlz.fr", "clck.ru", "da.gd", "x.gd", "dub.sh", "dub.co", "t2m.io", "bl.ink", "soo.gd", "u.to",
+        ];
+
+        /// <summary>True for a link-shortening service.</summary>
+        /// <returns>True for a shortener host.</returns>
+        public static bool IsLinkShortener(string? host)
+        {
+            var h = (host ?? string.Empty).Trim().TrimEnd('.').ToLowerInvariant();
+            if (h.StartsWith("www.", StringComparison.Ordinal))
+            {
+                h = h[4..];
+            }
+
+            return h.Length > 0 && LinkShorteners.Contains(h);
+        }
 
         private static readonly Regex IpInHost = new(
             @"(^|[.\-])(\d{1,3})[.\-](\d{1,3})[.\-](\d{1,3})[.\-](\d{1,3})([.\-]|$)",
@@ -220,6 +250,11 @@ namespace DirectoryManager.Utilities.Validation
             if (IsTestingHost(host))
             {
                 return "This address belongs to a testing service, not a real website.";
+            }
+
+            if (IsLinkShortener(host))
+            {
+                return "Link shorteners are not accepted. Enter the site's own web address.";
             }
 
             if (uri.Host.EndsWith('.') || url.Trim().Contains("\\", StringComparison.Ordinal))

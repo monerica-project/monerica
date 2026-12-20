@@ -156,7 +156,7 @@
                     var problemTags = r.ReviewTags
                         .Select(t => t.ReviewTag)
                         .Where(t => ProblemTagRule.IsProblemTag(t))
-                        .OrderByDescending(t => t!.Level)
+                        .OrderBy(t => t!.Level)
                         .ThenBy(t => t!.Name)
                         .ToList();
 
@@ -165,13 +165,13 @@
                             <i>@D(r.CreateDate)</i>
                             @Html.Raw(DisplayMarkUpHelper.GetDirectoryStausIcon(e.DirectoryStatus))<a class="no-app-link" href="@ListingUrl(e.DirectoryEntryKey)">@e.Name</a>
                             <span class="review-tags">
-                                @foreach (var t in problemTags)
-                                {
-                                    <span class="badge @ReviewTagUiHelper.BadgeClass(t!.Level)" title="@t.Description">@t.Name</span>
-                                }
                                 @if (r.ReviewTags.Any(t => t.ReviewTag != null && t.ReviewTag.IsEnabled && t.ReviewTag.Slug == DirectoryManager.Data.Constants.ReviewTagSlugs.ValidOrder))
                                 {
                                     <span class="badge @ReviewTagUiHelper.BadgeClass(ReviewTagLevel.Verified)">Valid Order</span>
+                                }
+                                @foreach (var t in problemTags)
+                                {
+                                    <span class="badge @ReviewTagUiHelper.BadgeClass(t!.Level)" title="@t.Description">@t.Name</span>
                                 }
                             </span>
                             @if (r.Rating.HasValue)

@@ -309,7 +309,8 @@ namespace DirectoryManager.SubmissionReviewer.Review
             IReadOnlyList<string>? kycStatements = null,
             IReadOnlyList<string>? apiLinks = null,
             IReadOnlyList<string>? moneroLogos = null,
-            IReadOnlyList<string>? companyStatements = null)
+            IReadOnlyList<string>? companyStatements = null,
+            IReadOnlyList<string>? onionCheck = null)
         {
             var sb = new StringBuilder();
             if (current == null && LinkOnlySubmission.IsLinkOnly(s))
@@ -380,6 +381,20 @@ namespace DirectoryManager.SubmissionReviewer.Review
                 {
                     sb.AppendLine("- " + line);
                 }
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("## Onion address check (is the submitted .onion published by the site itself: Onion-Location header, onion-location meta tag, or anywhere on its clearnet pages)");
+            if (onionCheck is { Count: > 0 })
+            {
+                foreach (var line in onionCheck)
+                {
+                    sb.AppendLine("- " + Trim(line, 500));
+                }
+            }
+            else
+            {
+                sb.AppendLine("(no onion address in the submission or on the pages read)");
             }
 
             sb.AppendLine();

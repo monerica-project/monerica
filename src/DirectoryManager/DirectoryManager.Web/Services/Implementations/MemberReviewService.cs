@@ -176,6 +176,15 @@ namespace DirectoryManager.Web.Services.Implementations
             }
 
             var details = DirectoryEntryReviewsController.NormalizeOrderProofContext(input.OrderProofContext);
+            if (ProbeContentRules.LooksLikeTestText(details))
+            {
+                result.Error(nameof(input.OrderProofContext), "This looks like test or placeholder text. Please give your real order details.");
+            }
+            else if (HtmlValidation.ContainsHtmlTagOrFragment(details))
+            {
+                result.Error(nameof(input.OrderProofContext), DirectoryEntryReviewsController.HtmlNotAllowedMessage);
+            }
+
             if (requireProof || requireDetails)
             {
                 // Swap listings: the reviewer's own order link and the destination wallet address.
@@ -300,6 +309,11 @@ namespace DirectoryManager.Web.Services.Implementations
                 parentId = SiteOwnerAdminController.IsValidParentComment(parent, directoryEntryReviewId) ? pid : null;
             }
 
+            // The author of the review being answered publishes right away; every other member reply
+            // waits for a moderator. A linked PGP key never makes a member the listing owner here:
+            // owner replies go through the PGP flow, where the key is proven per reply.
+            bool trusted = review.AuthorUserId == member.Id;
+
             var reply = new DirectoryEntryReviewComment
             {
                 DirectoryEntryReviewId = directoryEntryReviewId,
@@ -308,13 +322,14 @@ namespace DirectoryManager.Web.Services.Implementations
                 AuthorFingerprint = MemberAuthor.AuthorKey(member.Id),
                 AuthorUserId = member.Id,
                 AuthorUsername = member.UserName,
-                ModerationStatus = ReviewModerationStatus.Pending,
+                ModerationStatus = trusted ? ReviewModerationStatus.Approved : ReviewModerationStatus.Pending,
                 CreateDate = this.NowUtc,
                 CreatedByUserId = MemberUserMarker,
             };
             this.db.DirectoryEntryReviewComments.Add(reply);
             await this.db.SaveChangesAsync(ct);
             result.Id = reply.DirectoryEntryReviewCommentId;
+            result.WasPublished = trusted;
             return result;
         }
 

@@ -62,16 +62,40 @@ namespace DirectoryManager.ReviewOrderChecker.Check
         public static bool IsOnListingSite(Uri orderUrl, IEnumerable<string?> listingLinks)
         {
             var key = SiteKey(orderUrl.Host);
+            var orderHost = ExactHost(orderUrl.Host);
+            var orderShared = DirectoryManager.Web.Helpers.UrlHelper.IsSharedHostZone(orderHost);
             foreach (var link in listingLinks)
             {
                 var uri = ParseHttpUrl(link);
-                if (uri != null && SiteKey(uri.Host) == key)
+                if (uri == null)
+                {
+                    continue;
+                }
+
+                // In a shared zone (sslip.io, github.io, ...) every name is a different owner, so
+                // only the exact same host is the listing's own site. Elsewhere the registered
+                // domain decides ("app.baltex.io" and "baltex.io" are one site).
+                var listingHost = ExactHost(uri.Host);
+                if (orderShared || DirectoryManager.Web.Helpers.UrlHelper.IsSharedHostZone(listingHost))
+                {
+                    if (listingHost == orderHost)
+                    {
+                        return true;
+                    }
+                }
+                else if (SiteKey(uri.Host) == key)
                 {
                     return true;
                 }
             }
 
             return false;
+        }
+
+        private static string ExactHost(string host)
+        {
+            host = (host ?? string.Empty).Trim().TrimEnd('.').ToLowerInvariant();
+            return host.StartsWith("www.", StringComparison.Ordinal) ? host[4..] : host;
         }
 
         /// <summary>Same order link written two ways compares equal (case of host, trailing slash, fragment, www).</summary>

@@ -298,9 +298,47 @@ namespace DirectoryManager.Web.Helpers
                 return false;
             }
 
+            // On a shared zone (wildcard-IP DNS such as sslip.io, free hosting such as github.io) a
+            // "subdomain" belongs to whoever asks for it, so only the exact same host counts.
+            // On 2026-12-19 a fake order page on "<attacker-ip>.<listing-host>.sslip.io" passed as
+            // the listing's own site.
+            if (IsSharedHostZone(a) || IsSharedHostZone(b))
+            {
+                return a == b;
+            }
+
             return a == b
                 || a.EndsWith("." + b, StringComparison.Ordinal)
                 || b.EndsWith("." + a, StringComparison.Ordinal);
+        }
+
+        // Zones where anyone can get a name: wildcard-IP DNS, tunnels, dynamic DNS and free hosting.
+        private static readonly string[] SharedHostZones =
+        [
+            "github.io", "gitlab.io", "pages.dev", "workers.dev", "vercel.app", "netlify.app", "web.app", "firebaseapp.com",
+            "herokuapp.com", "onrender.com", "fly.dev", "railway.app", "up.railway.app", "neocities.org", "blogspot.com",
+            "wordpress.com", "wixsite.com", "weebly.com", "webflow.io", "carrd.co", "glitch.me", "replit.app", "repl.co",
+            "surge.sh", "azurewebsites.net", "cloudfront.net", "amazonaws.com", "appspot.com", "duckdns.org", "ddns.net",
+            "no-ip.org", "hopto.org", "dynu.net", "freeddns.org", "myshopify.com", "bigcartel.com", "itch.io",
+            "substack.com", "notion.site", "codeberg.page", "sourcehut.org", "srht.site", "deno.dev", "nekoweb.org",
+        ];
+
+        /// <summary>
+        /// True when the host sits in a zone where anyone can get a name of their own (free hosting,
+        /// dynamic DNS, tunnels, wildcard-IP DNS such as sslip.io). Two different hosts in such a
+        /// zone are different sites, even when one name ends with the other.
+        /// </summary>
+        /// <returns>True for a host in a shared zone.</returns>
+        public static bool IsSharedHostZone(string? host)
+        {
+            var h = (host ?? string.Empty).Trim().TrimEnd('.').ToLowerInvariant();
+            if (h.Length == 0)
+            {
+                return false;
+            }
+
+            return DirectoryManager.Utilities.Validation.ProbeContentRules.IsTestingHost(h)
+                || SharedHostZones.Any(z => h == z || h.EndsWith("." + z, StringComparison.Ordinal));
         }
             // File types a listing link must never point at: programs, scripts, installers, disk
         // images and archives. A business links to its website, not to a file to download.

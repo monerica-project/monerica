@@ -539,7 +539,12 @@
                     var altLink2A = EffA(alt.Link2, alt.Link2A, Model.Link2A);
                     var altLink3 = Eff(alt.Link3, Model.Link3);
                     var altLink3A = EffA(alt.Link3, alt.Link3A, Model.Link3A);
-                    var altDesc = Eff(alt.Description, Model.Description);
+                    // Only an alternative's OWN description is shown, and only when it differs from the main
+                    // one: repeating the main description under every subcategory is duplicate text.
+                    var altDesc = string.IsNullOrWhiteSpace(alt.Description)
+                        || string.Equals(alt.Description.Trim(), (Model.Description ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase)
+                        ? null
+                        : alt.Description.Trim();
 
                     string Href(string? link, string? linkA) => (!string.IsNullOrEmpty(linkA) && !Model.IsSponsored) ? linkA! : link!;
                     string Rel(string? linkA) => string.Join(" ", new[]

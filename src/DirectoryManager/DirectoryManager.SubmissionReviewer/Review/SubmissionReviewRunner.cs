@@ -174,6 +174,13 @@ namespace DirectoryManager.SubmissionReviewer.Review
                         s.AppendReviewLog($"Monero logo found in the page markup ({moneroLogos.Count}): {Truncate(moneroLogos[0], 300)}");
                     }
 
+                    // Onion address: is the submitted .onion one the site itself publishes (header, meta tag, page)?
+                    var onion = OnionScan.Check(new[] { s.Link, s.Link2, s.Link3, s.ProofLink }, new[] { pages.Value.Main, pages.Value.Second });
+                    foreach (var line in onion.Lines)
+                    {
+                        s.AppendReviewLog("Onion check: " + Truncate(line, 400));
+                    }
+
                     // PGP key: suggested only when the submitter gave none and the live listing has none.
                     // It never replaces a key (keys gate the owner portal), and the admin approves it.
                     s.ProposedPgpKey = null;
@@ -205,7 +212,8 @@ namespace DirectoryManager.SubmissionReviewer.Review
                         kycStatements,
                         apiLinks,
                         moneroLogos,
-                        companyStatements);
+                        companyStatements,
+                        onion.Lines);
                     s.ReviewDossier = dossier;
                     s.ReviewAttempts++;
                     processed++;

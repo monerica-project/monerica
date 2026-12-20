@@ -141,6 +141,40 @@ namespace DirectoryManager.Utilities.Tests.Validation
             Assert.Null(ProbeContentRules.CheckLink(url));
 
         [Theory]
+        [InlineData("Console is responsive and the network speed is decent for the price. Marker WS4340A-7K2M9.")]
+        [InlineData("uptime has been solid. Marker WS4340B-3P8Q1 followed by an unclosed fragment here for parser checking.")]
+        [InlineData("then an unclosed fragment with no closing bracket for parser validation.")]
+        [InlineData("4Adr4355TestWalletAbCdEfGhIjKlMnOpQrStUvWxYz12")]
+        [InlineData("Good service overall, tag ZT2973C-AB12Z noted.")]
+        public void December_bot_markers_are_caught(string text) =>
+            Assert.True(ProbeContentRules.LooksLikeTestText(text));
+
+        [Theory]
+        [InlineData("Order 408892 arrived in 20 minutes, ref 741334.")]
+        [InlineData("Bought the KVM-2 plan in NL-AMS1, model EPYC-7543 works fine.")]
+        [InlineData("Paid to my wallet and it showed up after 10 confirmations.")]
+        [InlineData("The market was moving fast but the rate held.")]
+        [InlineData("Ordered plan kvm2024-large and vps2025-small2, both fine.")]
+        public void Real_text_with_numbers_and_codes_passes(string text) =>
+            Assert.False(ProbeContentRules.LooksLikeTestText(text));
+
+        [Theory]
+        [InlineData("https://tinyurl.com/26ur8s7h")]
+        [InlineData("https://www.bit.ly/abc")]
+        [InlineData("https://is.gd/x")]
+        public void Link_shorteners_are_refused(string url) =>
+            Assert.NotNull(ProbeContentRules.CheckLink(url));
+
+        [Theory]
+        [InlineData("http://192-238-239-104.152-53-225-73.sslip.io/p1", "https://152-53-225-73.sslip.io/swap/", false)]
+        [InlineData("https://152-53-225-73.sslip.io/p1", "https://152-53-225-73.sslip.io/swap/", true)]
+        [InlineData("https://evil.shop.github.io/x", "https://shop.github.io", false)]
+        [InlineData("https://pay.example-shop.com/x", "https://example-shop.com", true)]
+        [InlineData("https://example-shop.com/x", "https://pay.example-shop.com", true)]
+        public void HostsRelated_SharedZonesNeedTheExactHost(string a, string b, bool expected) =>
+            Assert.Equal(expected, DirectoryManager.Web.Helpers.UrlHelper.HostsRelated(a, b));
+
+        [Theory]
         [InlineData("Canary Audit p80")]
         [InlineData("canary")]
         public void CanaryWording_IsRefused(string text) =>

@@ -94,6 +94,29 @@ namespace DirectoryManager.Web.Controllers
             return vm == null ? this.NotFound() : this.View(vm);
         }
 
+        /// <summary>
+        /// Block by typing: a full PGP fingerprint blocks that key, anything else is taken as a member
+        /// username. Used by the box on the Users page.
+        /// </summary>
+        [HttpPost("quick-block")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> QuickBlock(string? who, string? reason, bool hidePosts, bool confirm, CancellationToken ct)
+        {
+            var fp = UsersAdminService.NormalizeFullFingerprint(who);
+            if (fp != null)
+            {
+                return await this.BlockKey(fp, reason, hidePosts, confirm, ct);
+            }
+
+            var id = await this.users.FindAccountIdByUsernameAsync(who, ct);
+            if (id == null)
+            {
+                return this.Back("/admin/users", "No member account has that username, and it is not a full PGP fingerprint (40 or 64 hex characters).", error: true);
+            }
+
+            return await this.BlockAccount(id, reason, hidePosts, confirm, ct);
+        }
+
         [HttpPost("account/{id}/block")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BlockAccount(string id, string? reason, bool hidePosts, bool confirm, CancellationToken ct)

@@ -27,6 +27,16 @@
     <div class="alert alert-danger">@err</div>
 }
 
+<form method="post" action="/admin/users/quick-block" class="u-mb-16px">
+    @Html.AntiForgeryToken()
+    <strong>Block from posting</strong><br />
+    <input name="who" maxlength="256" class="form-control input-width" placeholder="Username or full PGP fingerprint" required />
+    <input name="reason" maxlength="200" class="form-control input-width" placeholder="Reason (admin-only, optional)" />
+    <label><input type="checkbox" name="hidePosts" value="true" /> also reject their published and waiting posts</label><br />
+    <label><input type="checkbox" name="confirm" value="true" /> I confirm</label><br />
+    <button type="submit" class="btn btn-sm btn-danger">Block</button>
+</form>
+
 @if (!isKeys)
 {
     <p class="text-muted">

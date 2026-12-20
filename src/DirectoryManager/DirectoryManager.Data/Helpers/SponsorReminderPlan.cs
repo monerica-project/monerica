@@ -65,6 +65,17 @@ namespace DirectoryManager.Data.Helpers
             return SponsorReminderKind.None;
         }
 
+        /// <summary>
+        /// The sentence in a reminder email about who else wants the spot. With a waitlist it gives the
+        /// number waiting; with none it says any other advertiser can buy the spot. Never empty.
+        /// </summary>
+        public static string WaitlistLine(int waiting) => waiting switch
+        {
+            <= 0 => "As the current sponsor you have the first chance to keep this spot. Once it ends, any other advertiser can buy it, and you lose your position until it opens again.",
+            1 => "1 other advertiser is on the waitlist for this spot. As the current sponsor you have the first chance to keep it. If you do not renew before it ends, the spot is offered to them.",
+            _ => $"{waiting} other advertisers are on the waitlist for this spot. As the current sponsor you have the first chance to keep it. If you do not renew before it ends, the spot is offered to them.",
+        };
+
         /// <summary>Whole hours left, rounded to nearest, never below 1 (for "ends in about N hours").</summary>
         public static int HoursLeft(DateTime nowUtc, DateTime campaignEndUtc) =>
             Math.Max(1, (int)Math.Round((campaignEndUtc - nowUtc).TotalHours, MidpointRounding.AwayFromZero));

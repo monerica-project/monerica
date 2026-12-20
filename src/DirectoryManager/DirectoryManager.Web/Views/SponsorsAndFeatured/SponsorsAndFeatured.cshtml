@@ -69,6 +69,9 @@
     <style>
         .sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin: 8px 0 22px; }
         .sp-card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--orange-line, rgba(255,106,19,.45)); border-radius: 10px; background: var(--bg-card, #15151a); }
+        /* Same faint orange hover as listing rows on the home page. */
+        .sp-card { transition: background-color .12s ease; }
+        .sp-card:hover { background-image: linear-gradient(rgba(255, 102, 0, 0.07), rgba(255, 102, 0, 0.07)); }
         .sp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
         .sp-name { font-size: 1.15rem; font-weight: 700; }
         .sp-country { font-size: .85rem; color: var(--fg-dim, #9aa3af); white-space: nowrap; }

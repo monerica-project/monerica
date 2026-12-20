@@ -1,0 +1,63 @@
+@using DirectoryManager.Web.Helpers
+@using DirectoryManager.Web.Controllers
+@using Microsoft.EntityFrameworkCore
+@model (string? Fingerprint, string? UserId, string? Username, string? Listing)
+@inject DirectoryManager.Data.DbContextInfo.ApplicationDbContext Db
+@*
+    Admin: one-click block of the author of a review or reply, shown on its moderation page.
+    A member post blocks the account from posting; a PGP post blocks the key. Posts to the
+    same endpoints as the Users pages.
+*@
+@{
+    var isMember = MemberAuthor.IsMember(Model.UserId);
+    var fp = DirectoryManager.Web.Services.Implementations.UsersAdminService.NormalizeFullFingerprint(Model.Fingerprint);
+    var reason = string.IsNullOrWhiteSpace(Model.Listing) ? "Fake or abusive posts" : "Fake or abusive posts on " + Model.Listing;
+    if (reason.Length > 200)
+    {
+        reason = reason[..200];
+    }
+}
+@if (isMember)
+{
+    var blocked = await Db.Users.AsNoTracking().AnyAsync(u => u.Id == Model.UserId && u.PostingBlockedUtc != null);
+    var url = UsersAdminController.AccountUrl(Model.UserId!);
+    <div class="u-mb-16px">
+        @if (blocked)
+        {
+            <strong class="text-danger">This member is blocked from posting.</strong> <a href="@url">Open account</a>
+        }
+        else
+        {
+            <form method="post" action="@url/block">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="confirm" value="true" />
+                <input name="reason" maxlength="200" value="@reason" class="form-control input-width" placeholder="Reason (admin-only)" />
+                <label><input type="checkbox" name="hidePosts" value="true" checked /> also reject this member's published and waiting posts</label><br />
+                <button type="submit" class="btn btn-sm btn-danger">Block member @Model.Username</button>
+                <a href="@url">Open account</a>
+            </form>
+        }
+    </div>
+}
+else if (fp != null)
+{
+    var blocked = await ReviewerBlocks.IsKeyBlockedAsync(Db, fp);
+    var url = UsersAdminController.KeyUrl(fp);
+    <div class="u-mb-16px">
+        @if (blocked)
+        {
+            <strong class="text-danger">This key is blocked.</strong> <a href="@url">Open key</a>
+        }
+        else
+        {
+            <form method="post" action="@url/block">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="confirm" value="true" />
+                <input name="reason" maxlength="200" value="@reason" class="form-control input-width" placeholder="Reason (admin-only)" />
+                <label><input type="checkbox" name="hidePosts" value="true" checked /> also reject this key's published and waiting posts</label><br />
+                <button type="submit" class="btn btn-sm btn-danger">Block this key</button>
+                <a href="@url">Open key</a>
+            </form>
+        }
+    </div>
+}
