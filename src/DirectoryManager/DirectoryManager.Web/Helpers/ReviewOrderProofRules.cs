@@ -16,6 +16,27 @@ namespace DirectoryManager.Web.Helpers
         public const string AddressMissingMessage =
             "Please paste the destination wallet address you entered for this order (the address where you received, or were due to receive, your coins). Without it a moderator cannot open and confirm the order. You can add other notes below it.";
 
+        public const string TestingHostMessage =
+            "This order link is on a temporary or IP-based address (for example sslip.io or a bare IP number), which cannot serve as order proof. Leave the order proof blank, or paste the order link from the service's real domain.";
+
+        /// <summary>
+        /// True when the link sits on an address that proves nothing: a bare IP number, or a name
+        /// from a wildcard-IP / tunnel / request-catcher service (sslip.io, nip.io ...). Anyone can
+        /// put any page there, so an "order page" on one is not evidence, even when the listing
+        /// itself uses that address. On 2026-12-20 fake reviews were posted this way.
+        /// </summary>
+        /// <returns>True for a link that must not be taken as order proof.</returns>
+        public static bool IsOnTestingHost(string? url)
+        {
+            if (string.IsNullOrWhiteSpace(url) || !Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri))
+            {
+                return false;
+            }
+
+            return uri.HostNameType is UriHostNameType.IPv4 or UriHostNameType.IPv6
+                || DirectoryManager.Utilities.Validation.ProbeContentRules.IsTestingHost(uri.Host);
+        }
+
         private static readonly HashSet<string> PageWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "exchange", "exchanges", "orders", "checkout", "transaction", "transactions", "status",

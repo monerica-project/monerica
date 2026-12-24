@@ -41,5 +41,18 @@ namespace DirectoryManager.Web.Tests.Validation
         {
             Assert.Equal(expected, ReviewOrderProofRules.ContainsWalletAddress(text));
         }
+
+        [Theory]
+        [InlineData("http://152-53-225-73.sslip.io/order/A4637Z2", true)]
+        [InlineData("http://127-0-0-1.152-53-225-73.sslip.io/order/4356", true)]
+        [InlineData("https://10.0.0.1.nip.io/order/1", true)]
+        [InlineData("http://152.53.225.73/order/A4637Z2", true)]
+        [InlineData("https://exchange.example.com/order/AB12-CD34", false)]
+        [InlineData("http://abcdefghijklmnopqrstuvwxyz234567abcdefghijklmnopqrstuvwx.onion/order/1", false)]
+        [InlineData("", false)]
+        public void IsOnTestingHost_RefusesIpAndWildcardDnsAddresses(string url, bool expected)
+        {
+            Assert.Equal(expected, ReviewOrderProofRules.IsOnTestingHost(url));
+        }
     }
 }

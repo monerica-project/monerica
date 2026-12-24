@@ -164,7 +164,11 @@ namespace DirectoryManager.Web.Services.Implementations
             else if (!string.IsNullOrWhiteSpace(proofUrl))
             {
                 var links = new[] { entry.Link, entry.Link2, entry.Link3 }.Where(l => !string.IsNullOrWhiteSpace(l));
-                if (!links.Any(l => UrlHelper.HostsRelated(proofUrl, l)))
+                if (ReviewOrderProofRules.IsOnTestingHost(proofUrl))
+                {
+                    result.Error(nameof(input.OrderProof), ReviewOrderProofRules.TestingHostMessage);
+                }
+                else if (!links.Any(l => UrlHelper.HostsRelated(proofUrl, l)))
                 {
                     var host = UrlHelper.TryGetHost(entry.Link);
                     result.Error(

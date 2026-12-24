@@ -18,6 +18,20 @@
     <p class="u-m-0"><b>Your listing has NOT been sent yet.</b> Check the preview below. If anything is wrong, press <b>Edit submission</b>. When it looks right, do the spam check at the bottom and press <b>Submit listing</b>.</p>
 </div>
 
+@if (Model.DirectoryEntryViewModel.DirectoryStatus != DirectoryManager.Data.Enums.DirectoryStatus.Removed && Model.ListingPath.Length > "/site/".Length)
+{
+    if (Model.ListingPathChanges)
+    {
+        <div class="alert-warning" role="alert">
+            <p class="u-m-0"><b>Changing the name changes the address of your listing page.</b> It is <b>@Model.CurrentListingPath</b> today and will become <b>@Model.ListingPath</b> once approved. The old address will stop working, so update any links you have published. To keep the current address, press <b>Edit submission</b> and put the name back.</p>
+        </div>
+    }
+    else
+    {
+        <p><b>Your listing page address:</b> @Model.ListingPath <small>(it is built from the name)</small></p>
+    }
+}
+
 <h3>Preview of your listing</h3>
  
 @if (Model.DirectoryEntryViewModel.DirectoryStatus == DirectoryManager.Data.Enums.DirectoryStatus.Removed)

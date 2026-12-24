@@ -563,6 +563,15 @@ namespace DirectoryManager.Web.Controllers
                 var listingLinks = new[] { gateEntry.Link, gateEntry.Link2, gateEntry.Link3 }
                     .Where(l => !string.IsNullOrWhiteSpace(l));
 
+                if (ReviewOrderProofRules.IsOnTestingHost(normalizedProof))
+                {
+                    this.ModelState.AddModelError(nameof(input.OrderProof), ReviewOrderProofRules.TestingHostMessage);
+                    this.ViewBag.DirectoryEntryName = gateEntry.Name ?? "Listing";
+                    this.ViewBag.FlowId = flowId;
+                    this.ViewBag.PgpFingerprint = flow.PgpFingerprint;
+                    return this.View("Compose", input);
+                }
+
                 if (!listingLinks.Any(l => UrlHelper.HostsRelated(normalizedProof, l)))
                 {
                     var listingHost = UrlHelper.TryGetHost(gateEntry.Link);
@@ -793,6 +802,12 @@ namespace DirectoryManager.Web.Controllers
                 var createLinks = createEntry is null
                     ? Enumerable.Empty<string?>()
                     : new[] { createEntry.Link, createEntry.Link2, createEntry.Link3 }.Where(l => !string.IsNullOrWhiteSpace(l));
+
+                if (ReviewOrderProofRules.IsOnTestingHost(normalizedProof))
+                {
+                    this.ModelState.AddModelError(nameof(input.OrderProof), ReviewOrderProofRules.TestingHostMessage);
+                    return this.View(input);
+                }
 
                 if (!createLinks.Any(l => UrlHelper.HostsRelated(normalizedProof, l)))
                 {

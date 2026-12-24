@@ -2253,8 +2253,20 @@ namespace DirectoryManager.Web.Controllers
                 ? CategoryFormatter.Format(submission.SubCategory.Category?.Name, submission.SubCategory.Name)
                 : "No Subcategory Assigned";
 
+            string? currentListingPath = null;
+            if (submission.DirectoryEntryId is int existingId && existingId > 0)
+            {
+                var existing = await this.directoryEntryRepository.GetByIdAsync(existingId);
+                if (existing != null && !string.IsNullOrWhiteSpace(existing.DirectoryEntryKey))
+                {
+                    currentListingPath = "/site/" + existing.DirectoryEntryKey;
+                }
+            }
+
             return new SubmissionPreviewModel
             {
+                ListingPath = "/site/" + StringHelpers.UrlKey(submission.Name ?? string.Empty),
+                CurrentListingPath = currentListingPath,
                 DirectoryEntryViewModel = new DirectoryEntryViewModel
                 {
                     DateOption = DisplayFormatting.Enums.DateDisplayOption.NotDisplayed,
