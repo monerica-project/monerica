@@ -23,8 +23,9 @@
 
     @if (Model.Daily.Count > 0)
     {
-        <details open>
-            <summary><b>Last 30 days</b> (@Model.Daily.Sum(d => d.Calls) calls, @Model.Daily.Sum(d => d.Errors) errors, @Model.Daily.Sum(d => d.InputTokens).ToString("N0") in / @Model.Daily.Sum(d => d.OutputTokens).ToString("N0") out tokens)</summary>
+        @* Closed by default: open, its 30 rows pushed the list of calls far down the page. *@
+        <details>
+            <summary><b>Daily totals, last 30 days</b> (@Model.Daily.Sum(d => d.Calls) calls, @Model.Daily.Sum(d => d.Errors) errors, @Model.Daily.Sum(d => d.InputTokens).ToString("N0") in / @Model.Daily.Sum(d => d.OutputTokens).ToString("N0") out tokens)</summary>
             <div class="table-wrapper">
             <table class="table table-sm">
                 <thead><tr><th>Day (UTC)</th><th>Calls</th><th>Errors</th><th>Tokens in</th><th>Tokens out</th></tr></thead>
@@ -39,7 +40,8 @@
         </details>
     }
 
-    <p><b>@Model.Total</b> call(s)@(Model.ErrorsOnly ? " with errors" : string.Empty).</p>
+    <h2 id="calls">Calls</h2>
+    <p><b>@Model.Total</b> call(s)@(Model.ErrorsOnly ? " with errors" : string.Empty). Choose <b>Details</b> on a row to read the exact text sent to the AI and its answer.</p>
 
     @if (Model.Items.Count == 0)
     {
@@ -88,7 +90,7 @@
                         </td>
                         <td class="u-fs-085em">@x.Outcome</td>
                         <td class="u-fs-085em">@x.Model<br />@x.InputTokens.ToString("N0") in / @x.OutputTokens.ToString("N0") out<br />@((x.DurationMs / 1000.0).ToString("0.0"))s@(x.Attempts > 1 ? $", {x.Attempts} tries" : string.Empty)</td>
-                        <td><a href="~/admin/ai-log/@x.Id">Details</a></td>
+                        <td><a class="btn btn-sm" href="~/admin/ai-log/@x.Id">Details</a></td>
                     </tr>
                 }
             </tbody>

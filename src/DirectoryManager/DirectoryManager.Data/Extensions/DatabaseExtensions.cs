@@ -56,6 +56,7 @@ namespace DirectoryManager.Data.Extensions
             services.AddScoped<IVerificationRequestRepository, VerificationRequestRepository>();
             services.AddScoped<IProblemReportRepository, ProblemReportRepository>();
             services.AddScoped<ISiteActivityRepository, SiteActivityRepository>();
+            services.AddScoped<IProcessingTimeRepository, ProcessingTimeRepository>();
             services.AddScoped<IVideoSponsorshipRepository, VideoSponsorshipRepository>();
             services.AddScoped<IReviewerKeyRepository, ReviewerKeyRepository>();
 

@@ -1,0 +1,155 @@
+@model DirectoryManager.Web.Models.Reports.ProcessingTimeReportViewModel
+@using DirectoryManager.Web.Constants
+@using DirectoryManager.Web.Activity
+@using System.Globalization
+@{
+    PageMeta.Title = "Processing times";
+    PageMeta.MetaContent = StringConstants.MetaTagNoIndex;
+    Layout = "_CenteredLayout";
+
+    var dateFormat = DirectoryManager.Common.Constants.StringConstants.DateFormat;
+    var monthFormat = DirectoryManager.Common.Constants.StringConstants.MonthYearFormat;
+    string N(int n) => n.ToString("N0", CultureInfo.InvariantCulture);
+    string D(TimeSpan? t) => ProcessingTimeReportBuilder.Format(t);
+    string P(double? p) => p.HasValue ? p.Value.ToString("0", CultureInfo.InvariantCulture) + "%" : "-";
+}
+
+@section PageContent {
+    <h1>@PageMeta.Title</h1>
+    @await Html.PartialAsync("_AdminMenu")
+
+    <p class="text-muted">
+        How long each kind of submission waited between being sent and an admin acting on it (approved,
+        rejected, reviewed or dismissed). The range picks submissions by the date they were sent. Reviews
+        and replies that went live at once with no moderation step are counted in their own column and
+        left out of the times. Drafts that were never sent and the site checkers' automated submissions
+        aren't counted. The handled time is the last change to the record, so an item edited again long
+        after it was decided shows a longer wait than it really had. Times are UTC.
+        See also the <a href="~/admin/activity">activity report</a>.
+    </p>
+    <hr />
+
+    <form method="get" action="~/admin/processing-times">
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label for="period">Period</label>
+                <select id="period" name="period" class="form-control">
+                    @foreach (var (key, label) in Model.PeriodOptions)
+                    {
+                        <option value="@key" selected="@(key == Model.Period)">@label</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group col-md-4">
+                <label for="from">From (custom)</label>
+                <input id="from" name="from" type="date" class="form-control" value="@(Model.Period == "custom" ? Model.From.ToString(dateFormat, CultureInfo.InvariantCulture) : "")" />
+            </div>
+            <div class="form-group col-md-4">
+                <label for="to">To (custom, inclusive)</label>
+                <input id="to" name="to" type="date" class="form-control" value="@(Model.Period == "custom" ? Model.To.AddDays(-1).ToString(dateFormat, CultureInfo.InvariantCulture) : "")" />
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Show</button>
+        <span class="text-muted">For custom dates, choose "Custom dates" in Period.</span>
+    </form>
+
+    <h2 class="u-mt-4px">@Model.PeriodLabel: average wait @D(Model.Overall.Average), typical wait @D(Model.Overall.Median)</h2>
+    <p class="text-muted">
+        @Model.From.ToString(dateFormat, CultureInfo.InvariantCulture) to @Model.To.AddDays(-1).ToString(dateFormat, CultureInfo.InvariantCulture).
+        @N(Model.Overall.Submitted) submitted, @N(Model.Overall.Handled) handled by an admin, @N(Model.Overall.Waiting) still waiting.
+    </p>
+
+    <h3>By type</h3>
+    <div class="u-overflowx-auto">
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th class="text-right">Submitted</th>
+                    <th class="text-right">Handled</th>
+                    <th class="text-right">Average wait</th>
+                    <th class="text-right">Typical (median)</th>
+                    <th class="text-right">9 in 10 within</th>
+                    <th class="text-right">Longest</th>
+                    <th class="text-right">Within 24 h</th>
+                    <th class="text-right">Live without review</th>
+                    <th class="text-right">Still waiting</th>
+                    <th class="text-right">Oldest waiting</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in ActivityReportBuilder.Types)
+                {
+                    var s = Model.ByType[t];
+                    <tr>
+                        <td>@ActivityReportBuilder.Label(t)</td>
+                        <td class="text-right">@N(s.Submitted)</td>
+                        <td class="text-right">@N(s.Handled)</td>
+                        <td class="text-right">@D(s.Average)</td>
+                        <td class="text-right">@D(s.Median)</td>
+                        <td class="text-right">@D(s.Percentile90)</td>
+                        <td class="text-right">@D(s.Longest)</td>
+                        <td class="text-right">@P(s.WithinDayShare)</td>
+                        <td class="text-right">@N(s.PublishedWithoutReview)</td>
+                        <td class="text-right">@N(s.Waiting)</td>
+                        <td class="text-right">@D(s.OldestWaiting)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th>All types</th>
+                    <th class="text-right">@N(Model.Overall.Submitted)</th>
+                    <th class="text-right">@N(Model.Overall.Handled)</th>
+                    <th class="text-right">@D(Model.Overall.Average)</th>
+                    <th class="text-right">@D(Model.Overall.Median)</th>
+                    <th class="text-right">@D(Model.Overall.Percentile90)</th>
+                    <th class="text-right">@D(Model.Overall.Longest)</th>
+                    <th class="text-right">@P(Model.Overall.WithinDayShare)</th>
+                    <th class="text-right">@N(Model.Overall.PublishedWithoutReview)</th>
+                    <th class="text-right">@N(Model.Overall.Waiting)</th>
+                    <th class="text-right">@D(Model.Overall.OldestWaiting)</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <small class="u-color-888"><i>Average is pulled up by a few slow items; the typical (median) wait is the one half of submissions beat. "9 in 10 within" is the wait that 90% of handled items came in under.</i></small>
+
+    <h3 class="u-mt-4px">By month submitted (all types)</h3>
+    <div class="u-overflowx-auto">
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th class="text-right">Submitted</th>
+                    <th class="text-right">Handled</th>
+                    <th class="text-right">Average wait</th>
+                    <th class="text-right">Typical (median)</th>
+                    <th class="text-right">9 in 10 within</th>
+                    <th class="text-right">Within 24 h</th>
+                    <th class="text-right">Still waiting</th>
+                </tr>
+            </thead>
+            <tbody>
+                @* Newest first. *@
+                @foreach (var (month, s) in Enumerable.Reverse(Model.ByMonth))
+                {
+                    <tr>
+                        <td>@month.ToString(monthFormat, CultureInfo.InvariantCulture)</td>
+                        <td class="text-right">@N(s.Submitted)</td>
+                        <td class="text-right">@N(s.Handled)</td>
+                        <td class="text-right">@D(s.Average)</td>
+                        <td class="text-right">@D(s.Median)</td>
+                        <td class="text-right">@D(s.Percentile90)</td>
+                        <td class="text-right">@P(s.WithinDayShare)</td>
+                        <td class="text-right">@N(s.Waiting)</td>
+                    </tr>
+                }
+                @if (Model.ByMonth.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-muted">Nothing was submitted in this period.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

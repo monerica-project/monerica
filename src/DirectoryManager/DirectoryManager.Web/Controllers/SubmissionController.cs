@@ -1564,16 +1564,17 @@ namespace DirectoryManager.Web.Controllers
         }
 
         /// <summary>Best-effort founded date from a listing's links; null when nothing gives one.</summary>
-        private async Task<DateOnly?> LookupFoundedDateAsync(IEnumerable<string?> links, CancellationToken ct)
+        private async Task<DateOnly?> LookupFoundedDateAsync(IEnumerable<string?> links, CancellationToken ct, int budgetSeconds = 20)
         {
             if (this.foundedDateLookup is null)
             {
                 return null;
             }
 
-            // Never hold a submitter's request for long: give up after 20 seconds in total.
+            // Never hold a request for long: give up after the budget (20 seconds for a submitter,
+            // less when an admin is approving, where a slow answer makes the CDN drop the request).
             using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            budget.CancelAfter(TimeSpan.FromSeconds(20));
+            budget.CancelAfter(TimeSpan.FromSeconds(budgetSeconds));
             try
             {
                 return (await this.foundedDateLookup.LookupAsync(links, budget.Token).ConfigureAwait(false))?.Date;
@@ -2677,6 +2678,12 @@ namespace DirectoryManager.Web.Controllers
                 return;
             }
 
+            // An approval that has started must finish. The admin's browser or the CDN can drop a
+            // slow request; with the request's token the listing was updated and the remaining
+            // steps were then cancelled, so the submission stayed Pending and every retry repeated
+            // it (submission 10423, 2026-12-25). Nothing below is tied to the request any more.
+            ct = CancellationToken.None;
+
             if (postedModel.SubCategoryId == null || postedModel.SubCategoryId == 0)
             {
                 // keep same behavior you had
@@ -2904,7 +2911,7 @@ namespace DirectoryManager.Web.Controllers
                 VideoLink = model.VideoLink?.Trim(),
                 SourceCodeLink = model.SourceCodeLink?.Trim(),
                 FoundedDate = model.FoundedDate
-                    ?? await this.LookupFoundedDateAsync(new[] { model.Link, model.Link2, model.Link3, model.SourceCodeLink }, CancellationToken.None),
+                    ?? await this.LookupFoundedDateAsync(new[] { model.Link, model.Link2, model.Link3, model.SourceCodeLink }, CancellationToken.None, budgetSeconds: 4),
             };
 
             await this.directoryEntryRepository.CreateAsync(entry);
@@ -2955,7 +2962,7 @@ namespace DirectoryManager.Web.Controllers
             existing.SourceCodeLink = model.SourceCodeLink?.Trim();
             existing.VideoLink = model.VideoLink?.Trim();
             existing.FoundedDate = model.FoundedDate ?? existing.FoundedDate
-                ?? await this.LookupFoundedDateAsync(new[] { existing.Link, existing.Link2, existing.Link3, existing.SourceCodeLink }, CancellationToken.None);
+                ?? await this.LookupFoundedDateAsync(new[] { existing.Link, existing.Link2, existing.Link3, existing.SourceCodeLink }, CancellationToken.None, budgetSeconds: 4);
 
             if (model.DirectoryStatus != null)
             {

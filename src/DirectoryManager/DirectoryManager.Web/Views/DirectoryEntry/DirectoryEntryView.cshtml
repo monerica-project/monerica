@@ -526,19 +526,17 @@
                 <h3>Additional Subcategories</h3>
                 @foreach (var alt in additionalSubcats)
                 {
-                    // Blank fields fall back to the main listing; an alternative's own link never
-                    // inherits the main affiliate link.
-                    string? Eff(string? own, string? main) => string.IsNullOrWhiteSpace(own) ? main : own.Trim();
-                    string? EffA(string? own, string? ownA, string? mainA) =>
-                        !string.IsNullOrWhiteSpace(ownA) ? ownA.Trim() : (string.IsNullOrWhiteSpace(own) ? mainA : null);
+                    // A link (website, Tor or I2P) is shown only when it differs from the main listing's
+                    // links, which are already at the top of the page.
+                    string? Own(string? link) => AdditionalSubcategoryLinks.OwnOrNull(link, Model.Link, Model.Link2, Model.Link3);
 
-                    var altName = Eff(alt.Name, Model.Name);
-                    var altLink = Eff(alt.Link, Model.Link);
-                    var altLinkA = EffA(alt.Link, alt.LinkA, Model.LinkA);
-                    var altLink2 = Eff(alt.Link2, Model.Link2);
-                    var altLink2A = EffA(alt.Link2, alt.Link2A, Model.Link2A);
-                    var altLink3 = Eff(alt.Link3, Model.Link3);
-                    var altLink3A = EffA(alt.Link3, alt.Link3A, Model.Link3A);
+                    var altName = string.IsNullOrWhiteSpace(alt.Name) ? Model.Name : alt.Name.Trim();
+                    var altLink = Own(alt.Link);
+                    var altLinkA = alt.LinkA?.Trim();
+                    var altLink2 = Own(alt.Link2);
+                    var altLink2A = alt.Link2A?.Trim();
+                    var altLink3 = Own(alt.Link3);
+                    var altLink3A = alt.Link3A?.Trim();
                     // Only an alternative's OWN description is shown, and only when it differs from the main
                     // one: repeating the main description under every subcategory is duplicate text.
                     var altDesc = string.IsNullOrWhiteSpace(alt.Description)
@@ -574,53 +572,56 @@
                                 <span> &mdash; <b>@altName</b></span>
                             }
                         </p>
-                        <ul class="mb-0">
-                            @if (!string.IsNullOrWhiteSpace(altLink))
-                            {
-                                <li>
-                                    Website:
-                                    @if (isScam)
-                                    {
-                                        <span class="multi-line-text">@altLink</span>
-                                    }
-                                    else
-                                    {
-                                        var rel = Rel(altLinkA);
-                                        <a class="multi-line-text" href="@Href(altLink, altLinkA)" target="_blank" rel="@(rel.Length == 0 ? null : rel)">@altLink</a>
-                                    }
-                                </li>
-                            }
-                            @if (!string.IsNullOrWhiteSpace(altLink2))
-                            {
-                                <li>
-                                    @Model.Link2Name:
-                                    @if (isScam)
-                                    {
-                                        <span class="multi-line-text">@altLink2</span>
-                                    }
-                                    else
-                                    {
-                                        var rel2 = Rel(altLink2A);
-                                        <a class="multi-line-text" href="@Href(altLink2, altLink2A)" target="_blank" rel="@(rel2.Length == 0 ? null : rel2)">@altLink2</a>
-                                    }
-                                </li>
-                            }
-                            @if (!string.IsNullOrWhiteSpace(altLink3))
-                            {
-                                <li>
-                                    @Model.Link3Name:
-                                    @if (isScam)
-                                    {
-                                        <span class="multi-line-text">@altLink3</span>
-                                    }
-                                    else
-                                    {
-                                        var rel3 = Rel(altLink3A);
-                                        <a class="multi-line-text" href="@Href(altLink3, altLink3A)" target="_blank" rel="@(rel3.Length == 0 ? null : rel3)">@altLink3</a>
-                                    }
-                                </li>
-                            }
-                        </ul>
+                        @if (altLink != null || altLink2 != null || altLink3 != null)
+                        {
+                            <ul class="mb-0">
+                                @if (!string.IsNullOrWhiteSpace(altLink))
+                                {
+                                    <li>
+                                        Website:
+                                        @if (isScam)
+                                        {
+                                            <span class="multi-line-text">@altLink</span>
+                                        }
+                                        else
+                                        {
+                                            var rel = Rel(altLinkA);
+                                            <a class="multi-line-text" href="@Href(altLink, altLinkA)" target="_blank" rel="@(rel.Length == 0 ? null : rel)">@altLink</a>
+                                        }
+                                    </li>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(altLink2))
+                                {
+                                    <li>
+                                        @Model.Link2Name:
+                                        @if (isScam)
+                                        {
+                                            <span class="multi-line-text">@altLink2</span>
+                                        }
+                                        else
+                                        {
+                                            var rel2 = Rel(altLink2A);
+                                            <a class="multi-line-text" href="@Href(altLink2, altLink2A)" target="_blank" rel="@(rel2.Length == 0 ? null : rel2)">@altLink2</a>
+                                        }
+                                    </li>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(altLink3))
+                                {
+                                    <li>
+                                        @Model.Link3Name:
+                                        @if (isScam)
+                                        {
+                                            <span class="multi-line-text">@altLink3</span>
+                                        }
+                                        else
+                                        {
+                                            var rel3 = Rel(altLink3A);
+                                            <a class="multi-line-text" href="@Href(altLink3, altLink3A)" target="_blank" rel="@(rel3.Length == 0 ? null : rel3)">@altLink3</a>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
                         @if (!string.IsNullOrWhiteSpace(altDesc))
                         {
                             <p class="mb-0">@altDesc</p>
