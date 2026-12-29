@@ -18,6 +18,8 @@ namespace DirectoryManager.Data.Models
 
         public const string FeatureTermsWatch = "terms-watch";
 
+        public const string FeatureNewsletterWatch = "newsletter-watch";
+
         public int Id { get; set; }
 
         public DateTime CreatedUtc { get; set; }

@@ -32,6 +32,9 @@ namespace DirectoryManager.Web.Models.Sponsorship
         // Subcategory-sponsor options for the listing's ADDITIONAL subcategories.
         public List<AdditionalSubcategoryOptionVm> AdditionalSubcategories { get; set; } = new();
 
+        // Sponsorship is off for the main subcategory: only the options above may be offered.
+        public bool OnlyAdditionalSubcategories { get; set; }
+
         public WaitlistBoardVm WaitlistBoard { get; set; } = new();
         public RecentPaidVm RecentPaid { get; set; } = new();
     }

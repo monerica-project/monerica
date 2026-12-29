@@ -56,7 +56,7 @@
         <dd class="col-sm-9">@((r.UpdateDate?.ToString(DirectoryManager.Common.Constants.StringConstants.DateFormat)) ?? "-")</dd>
 
         <dt class="col-sm-3">Order Proof</dt>
-        <dd class="col-sm-9">
+        <dd class="col-sm-9 u-valign-top-ws-normal-wordbreak-break-word">
             @if (!string.IsNullOrWhiteSpace(r.OrderUrl))
             {
                 <a href="@r.OrderUrl" target="_blank" rel="noopener noreferrer nofollow">@r.OrderUrl</a>
@@ -80,7 +80,7 @@
         <dd class="col-sm-9">
             @if (!string.IsNullOrWhiteSpace(r.OrderProofContext))
             {
-                <pre class="mb-0 u-ws-pre-wrap">@r.OrderProofContext</pre>
+                <pre class="mb-0 u-prewrap-break">@r.OrderProofContext</pre>
             }
             else
             {

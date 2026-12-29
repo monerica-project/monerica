@@ -13,6 +13,34 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         private static readonly DateTime Now = new(2026, 10, 2, 0, 0, 0, DateTimeKind.Utc);
         private const int MinDays = 180;
 
+        [Fact] // Main subcategory switched off, another one on: that other spot only.
+        public void MainSubcategoryOff_AnotherOn_OnlyViaAdditional()
+        {
+            var on = new DirectoryManager.Data.Models.Subcategory { SponsorshipDisabled = false };
+            var off = new DirectoryManager.Data.Models.Subcategory { SponsorshipDisabled = true };
+
+            Assert.True(SponsorshipEligibilityHelper.OnlyViaAdditionalSubcategory(true, new[] { off, on }));
+            Assert.False(SponsorshipEligibilityHelper.OnlyViaAdditionalSubcategory(true, new[] { off, null }));
+            Assert.False(SponsorshipEligibilityHelper.OnlyViaAdditionalSubcategory(true, Array.Empty<DirectoryManager.Data.Models.Subcategory>()));
+            Assert.False(SponsorshipEligibilityHelper.OnlyViaAdditionalSubcategory(false, new[] { on }));
+        }
+
+        [Fact] // The offered spot passes the shared placement rule; bigger and main-subcategory spots do not.
+        public void MainSubcategoryOff_PlacementRule_AllowsOnlyTheAdditionalSpot()
+        {
+            const int medical = 42;
+            const int food = 33;
+            const int businesses = 5;
+            bool Can(SponsorshipType type, int? id) => SponsorshipEligibilityHelper.ForPlacement(
+                type, id, DirectoryStatus.Verified, Now.AddDays(-200), medical, businesses, mainSponsorshipDisabled: true,
+                new[] { (food, false) }, isActiveSponsor: false, MinDays, Now).Eligible;
+
+            Assert.True(Can(SponsorshipType.SubcategorySponsor, food));
+            Assert.False(Can(SponsorshipType.SubcategorySponsor, medical));
+            Assert.False(Can(SponsorshipType.CategorySponsor, businesses));
+            Assert.False(Can(SponsorshipType.MainSponsor, null));
+        }
+
         [Fact] // HAPPY: verified + old enough → eligible, no reasons.
         public void VerifiedAndOldEnough_IsEligible()
         {

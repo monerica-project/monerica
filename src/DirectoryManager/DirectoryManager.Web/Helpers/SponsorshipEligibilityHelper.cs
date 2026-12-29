@@ -1,4 +1,5 @@
 using DirectoryManager.Data.Enums;
+using DirectoryManager.Data.Models;
 
 namespace DirectoryManager.Web.Helpers
 {
@@ -125,6 +126,13 @@ namespace DirectoryManager.Web.Helpers
                     return (false, "Unknown placement");
             }
         }
+
+        /// <summary>
+        /// True when sponsorship is off for the listing's main subcategory but on for at least one of
+        /// its additional subcategories: it may then buy that subcategory's spot, and nothing else.
+        /// </summary>
+        public static bool OnlyViaAdditionalSubcategory(bool mainSponsorshipDisabled, IEnumerable<Subcategory?> additionalSubcategories) =>
+            mainSponsorshipDisabled && additionalSubcategories.Any(s => s is { SponsorshipDisabled: false });
 
         /// <summary>
         /// Returns whether the listing may advertise, plus the human-readable reasons it can't.

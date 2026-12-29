@@ -199,7 +199,11 @@
                 </ul>
             }
             <div class="u-mt-8px-opacity-9">
-                You can still join waitlists below. Once your status/age is fixed, come back here and you will be elgible to advertise.
+                @if (!Model.OnlyAdditionalSubcategories)
+                {
+                    <text>You can still join waitlists below. </text>
+                }
+                Once your status/age is fixed, come back here and you will be eligible to advertise.
             </div>
         </div>
     }
@@ -252,6 +256,15 @@
         </div>
     }
 
+    @if (Model.OnlyAdditionalSubcategories)
+    {
+        <div class="alert alert-info u-mt-14px-rounded-10px">
+            Sponsorship is not available for @Model.CategoryName &raquo; @Model.SubcategoryName, the main subcategory of this listing.
+            It can only sponsor the @(Model.AdditionalSubcategories.Count == 1 ? "subcategory" : "subcategories") shown below.
+        </div>
+    }
+    else
+    {
     <hr class="u-m-18px-0" />
 
     <h2>Join the waitlist (get notified)</h2>
@@ -261,7 +274,6 @@
         First come, first serve.
     </p>
 
-    @{
         bool IsOpenNow(SponsorshipTypeOptionVm? opt)
         {
             if (opt == null) return false;
@@ -294,7 +306,6 @@
 
         var waitlistError = TempData["WaitlistError"] as string;
         var waitlistEmail = TempData["WaitlistEmail"] as string;
-    }
 
     <form method="post"
  action="@Url.Action("Subscribe", "Sponsorship")"
@@ -405,6 +416,7 @@
 
         <button type="submit" class="btn btn-primary btn-cta u-mt-12px">Join the waitlist &rarr;</button>
     </form>
+    }
 
     <hr class="u-m-18px-0" />
 
@@ -412,7 +424,7 @@
 
     <div class="u-grid-gridcols-repeat-auto-fit-minmax-320px-1fr-gap-14px">
 
-        @if (Model.Main != null)
+        @if (Model.Main != null && !Model.OnlyAdditionalSubcategories)
         {
             @await Html.PartialAsync("_TypeOptionCard", new TypeOptionCardVm
             {
@@ -425,7 +437,7 @@
             })
         }
 
-        @if (Model.Category != null)
+        @if (Model.Category != null && !Model.OnlyAdditionalSubcategories)
         {
             @await Html.PartialAsync("_TypeOptionCard", new TypeOptionCardVm
             {
@@ -438,7 +450,7 @@
             })
         }
 
-        @if (Model.Subcategory != null)
+        @if (Model.Subcategory != null && !Model.OnlyAdditionalSubcategories)
         {
             @await Html.PartialAsync("_TypeOptionCard", new TypeOptionCardVm
             {

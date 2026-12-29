@@ -14,8 +14,14 @@ namespace DirectoryManager.Data.Helpers
 
         public const string NoteText = Marker + " Only the link was given: the name, description, category, tags and other details are to be drafted from the site.";
 
+        /// <summary>First words of the note on a submission the newsletter watcher job created from a link.</summary>
+        public const string NewsletterMarker = "Link-only submission from the newsletter watcher.";
+
         public static bool IsLinkOnly(Submission s) =>
-            s.NoteToAdmin != null && s.NoteToAdmin.StartsWith(Marker, StringComparison.Ordinal);
+            (s.NoteToAdmin != null && s.NoteToAdmin.StartsWith(Marker, StringComparison.Ordinal)) || IsFromNewsletter(s);
+
+        public static bool IsFromNewsletter(Submission s) =>
+            s.NoteToAdmin != null && s.NoteToAdmin.StartsWith(NewsletterMarker, StringComparison.Ordinal);
 
         /// <summary>
         /// Checks a pasted address and splits it into the listing link and, when a deeper page was

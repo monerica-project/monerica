@@ -160,7 +160,9 @@ namespace DirectoryManager.Web.Controllers
                 }
 
                 var activelySponsored = await this.sponsoredListingRepo.GetActivelySponsoredDirectoryEntryIdsAsync();
-                vm.Results = result.Items.Select(e => this.ToSearchItem(e, activelySponsored)).ToList();
+                var viaAdditional = await this.IdsWithOpenAdditionalSubcategoryAsync(result.Items);
+                vm.Results = result.Items
+                    .Select(e => this.ToSearchItem(e, activelySponsored, viaAdditional.Contains(e.DirectoryEntryId))).ToList();
             }
 
             return this.View("Search", vm);
@@ -543,8 +545,10 @@ namespace DirectoryManager.Web.Controllers
             }
 
             // Subcategory sponsorship kill-switch: show "not available" instead of prices and
-            // the waitlist form (checkout already refuses these listings).
-            if (entry.SubCategory?.SponsorshipDisabled == true)
+            // the waitlist form (checkout already refuses these listings). A listing that is also in
+            // a subcategory where sponsorship is on may still sponsor there, and only there.
+            if (entry.SubCategory?.SponsorshipDisabled == true
+                && !(await this.IdsWithOpenAdditionalSubcategoryAsync(new[] { entry })).Contains(entry.DirectoryEntryId))
             {
                 return this.SponsorshipNotAvailable(entry);
             }
@@ -831,7 +835,7 @@ namespace DirectoryManager.Web.Controllers
         // per-subcategory kill-switch (Subcategory.SponsorshipDisabled), which wins over
         // everything — including the grandfather clause — exactly as checkout enforces it.
         private static (bool CanAdvertise, List<string> Reasons)
-            CheckEligibility(DirectoryEntry e, bool grandfathered)
+            CheckEligibility(DirectoryEntry e, bool grandfathered, bool viaAdditionalSubcategory = false)
         {
             var (ok, reasons) = SponsorshipEligibilityHelper.CheckEligibility(
                 e.DirectoryStatus,
@@ -840,7 +844,8 @@ namespace DirectoryManager.Web.Controllers
                 CommonConstants.MinimumDaysListedBeforeSponsoring,
                 DateTime.UtcNow);
 
-            if (e.SubCategory?.SponsorshipDisabled == true)
+            // viaAdditionalSubcategory: only a subcategory sponsorship in another subcategory is offered.
+            if (e.SubCategory?.SponsorshipDisabled == true && !viaAdditionalSubcategory)
             {
                 reasons = new List<string>(reasons) { SponsorshipDisabledReason };
                 ok = false;
@@ -1002,11 +1007,28 @@ namespace DirectoryManager.Web.Controllers
             return this.View("~/Views/SponsoredListingCheckout/SponsorshipNotAllowed.cshtml");
         }
 
+        // Of these listings, the ones whose main subcategory has sponsorship switched off but that are
+        // also in an additional subcategory where it is on. They may buy that subcategory's spot only.
+        private async Task<HashSet<int>> IdsWithOpenAdditionalSubcategoryAsync(IEnumerable<DirectoryEntry> entries)
+        {
+            var ids = new HashSet<int>();
+            foreach (var e in entries.Where(e => e.SubCategory?.SponsorshipDisabled == true))
+            {
+                var additional = await this.additionalSubcategoryRepo.GetByDirectoryEntryIdAsync(e.DirectoryEntryId);
+                if (SponsorshipEligibilityHelper.OnlyViaAdditionalSubcategory(true, additional.Select(a => a.SubCategory)))
+                {
+                    ids.Add(e.DirectoryEntryId);
+                }
+            }
+
+            return ids;
+        }
+
         private SponsorshipSearchItemVm ToSearchItem(
-            DirectoryEntry e, HashSet<int> activelySponsored)
+            DirectoryEntry e, HashSet<int> activelySponsored, bool viaAdditionalSubcategory = false)
         {
             var (ok, reasons) = CheckEligibility(
-                e, activelySponsored.Contains(e.DirectoryEntryId));
+                e, activelySponsored.Contains(e.DirectoryEntryId), viaAdditionalSubcategory);
             var cat = e.SubCategory?.Category?.Name ?? "";
             var sub = e.SubCategory?.Name ?? "";
 
@@ -1074,7 +1096,10 @@ namespace DirectoryManager.Web.Controllers
             var subName = entry.SubCategory?.Name;
             var grandfathered = await this.sponsoredListingRepo
                 .HasActiveSponsorshipAsync(entry.DirectoryEntryId);
-            var (canAdvertise, reasons) = CheckEligibility(entry, grandfathered);
+            var additionalRows = await this.additionalSubcategoryRepo.GetByDirectoryEntryIdAsync(entry.DirectoryEntryId);
+            var onlyAdditional = SponsorshipEligibilityHelper.OnlyViaAdditionalSubcategory(
+                entry.SubCategory?.SponsorshipDisabled == true, additionalRows.Select(a => a.SubCategory));
+            var (canAdvertise, reasons) = CheckEligibility(entry, grandfathered, onlyAdditional);
 
             var main = await this.BuildTypeOptionAsync(
                 entry,
@@ -1136,7 +1161,7 @@ namespace DirectoryManager.Web.Controllers
             // One more subcategory-sponsor option per ADDITIONAL subcategory, each with that
             // subcategory's own slots, prices and waitlist (skipping ones with sponsorship off).
             var additional = new List<AdditionalSubcategoryOptionVm>();
-            foreach (var alt in await this.additionalSubcategoryRepo.GetByDirectoryEntryIdAsync(entry.DirectoryEntryId))
+            foreach (var alt in additionalRows)
             {
                 if (alt.SubCategory == null || alt.SubCategory.SponsorshipDisabled)
                 {
@@ -1167,6 +1192,7 @@ namespace DirectoryManager.Web.Controllers
             return new SponsorshipOptionsVm
             {
                 AdditionalSubcategories = additional,
+                OnlyAdditionalSubcategories = onlyAdditional,
                 DirectoryEntryId = entry.DirectoryEntryId,
                 ListingName =
                     entry.Name ?? StringConstants.DefaultName,
