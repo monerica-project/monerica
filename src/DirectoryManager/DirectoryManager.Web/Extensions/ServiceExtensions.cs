@@ -214,6 +214,7 @@ namespace DirectoryManager.Web.Extensions
             // (webhook + a 5-minute pass) so the owner does not have to mark them settled by hand.
             services.AddScoped<ISponsorLatePaymentService, SponsorLatePaymentService>();
             services.AddHostedService<SponsorLatePaymentSweeper>();
+            services.AddHostedService<PaidExpiredInvoiceCloser>();
 
             services.AddScoped<ISearchBlacklistRepository, SearchBlacklistRepository>();
             services.AddScoped<IMarketingEmailContactRepository, MarketingEmailContactRepository>();

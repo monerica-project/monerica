@@ -36,6 +36,31 @@ namespace DirectoryManager.Web.Tests.Submissions
             Assert.Equal("ai-review", vm.From);
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void PostedKycLabel_CountsOnlyFromAnAdmin(bool admin)
+        {
+            using var h = new Harness();
+            if (!admin)
+            {
+                h.Controller.ControllerContext.HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity());
+            }
+
+            var format = typeof(SubmissionController).GetMethod("FormatSubmissionRequest", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var sub = (Submission)format.Invoke(h.Controller, new object[]
+            {
+                new DirectoryManager.Web.Models.SubmissionRequest
+                {
+                    Name = "Swap", Link = "https://swap.example", Description = "Swaps.",
+                    KycPolicy = KycPolicy.GuaranteedNoKyc, KycPolicyUrl = " https://swap.example/terms ",
+                },
+            })!;
+
+            Assert.Equal(admin ? KycPolicy.GuaranteedNoKyc : null, sub.KycPolicy);
+            Assert.Equal("https://swap.example/terms", sub.KycPolicyUrl);
+        }
+
         [Fact]
         public async Task Reject_WithListedReason_RecordsIt_AndReturnsToPendingList()
         {

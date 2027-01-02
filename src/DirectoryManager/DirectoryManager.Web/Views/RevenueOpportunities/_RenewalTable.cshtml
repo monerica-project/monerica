@@ -11,7 +11,7 @@ else
     <div class="table-wrapper">
         <table class="table table-striped table-sm">
             <thead>
-                <tr><th>Listing</th><th>Spot</th><th>Ends</th><th>Bought (6 mo)</th><th>Paid (USD)</th><th>Email</th><th>Waiting</th></tr>
+                <tr><th>Listing</th><th>Last invoice</th><th>Spot</th><th>Ends</th><th>Bought (6 mo)</th><th>Paid (USD)</th><th>Email</th><th>Waitlist</th></tr>
             </thead>
             <tbody>
                 @foreach (var r in Model)
@@ -22,6 +22,17 @@ else
                             <br /><small><a href="/sponsorship/options/@r.DirectoryEntryId">options</a></small>
                             @if (r.HasOtherActiveSponsorship) { <small>· also sponsoring elsewhere</small> }
                         </td>
+                        <td style="white-space:nowrap;">
+                            @if (r.LastInvoiceId is int invoiceId)
+                            {
+                                <a class="btn btn-sm btn-primary" href="/sponsoredlistinginvoice/details?id=@invoiceId">Invoice #@invoiceId</a>
+                                <br /><small>@r.LastInvoiceUtc?.ToString(df)</small>
+                            }
+                            else
+                            {
+                                <i>none</i>
+                            }
+                        </td>
                         <td>@r.Placement</td>
                         <td style="white-space:nowrap;">
                             @r.EndsUtc.ToString(df)
@@ -30,7 +41,7 @@ else
                         <td>@r.TimesBought×</td>
                         <td>@(r.TotalPaidUsd > 0 ? "$" + r.TotalPaidUsd.ToString("N0") : "")</td>
                         <td>@if (!string.IsNullOrWhiteSpace(r.Email)) { <a href="mailto:@r.Email">@r.Email</a> } else { <i>none</i> }</td>
-                        <td>@(r.WaitlistCount > 0 ? r.WaitlistCount.ToString() : "")</td>
+                        <td style="white-space:nowrap;"><a href="@r.WaitlistPath">@(r.WaitlistCount > 0 ? $"{r.WaitlistCount} waiting" : "Waitlist (0)")</a></td>
                     </tr>
                 }
             </tbody>

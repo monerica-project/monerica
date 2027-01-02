@@ -150,17 +150,17 @@ namespace DirectoryManager.Web.Helpers
                 AddDifference("Note", entry.Note, submission.Note);
             }
 
-            if (NotEqualTrimmed(entry.Email, submission.Email))
+            if (!SubmissionProtectedFields.SameContactColumn(entry.Email, submission.Email, entryContacts, submission))
             {
                 AddDifference("Email", entry.Email, submission.Email);
             }
 
-            if (NotEqualTrimmed(entry.Messenger, submission.Messenger))
+            if (!SubmissionProtectedFields.SameContactColumn(entry.Messenger, submission.Messenger, entryContacts, submission))
             {
                 AddDifference("Messenger", entry.Messenger, submission.Messenger);
             }
 
-            if (NotEqualTrimmed(entry.Social, submission.Social))
+            if (!SubmissionProtectedFields.SameContactColumn(entry.Social, submission.Social, entryContacts, submission))
             {
                 AddDifference("Social", entry.Social, submission.Social);
             }

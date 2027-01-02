@@ -19,6 +19,9 @@
         /// days before it is eligible to become a sponsor.</summary>
         public const int MinimumDaysListedBeforeSponsoring = 180;
 
+        /// <summary>A listing with rated reviews must average at least this (out of 5) to sponsor.</summary>
+        public const int MinimumRatingToSponsor = 3;
+
         // A sponsored video is delivered within this many days of payment.
         public const int VideoSponsorDeliveryDays = 30;
 

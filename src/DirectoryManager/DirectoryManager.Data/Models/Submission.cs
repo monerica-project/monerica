@@ -96,6 +96,13 @@ namespace DirectoryManager.Data.Models
 
         public KycPolicy? KycPolicy { get; set; }
 
+        /// <summary>
+        /// Page where the site states its KYC policy, given by the submitter. The label itself
+        /// (<see cref="KycPolicy"/>) is set by the directory from what that page says.
+        /// </summary>
+        [MaxLength(500)]
+        public string? KycPolicyUrl { get; set; }
+
         public Liquidity Liquidity { get; set; }
 
         public RateType RateType { get; set; }
@@ -317,6 +324,7 @@ namespace DirectoryManager.Data.Models
             this.DirectoryEntryId,
             DirectoryStatus = this.DirectoryStatus?.ToString(),
             KycPolicy = this.KycPolicy?.ToString(),
+            this.KycPolicyUrl,
             Liquidity = this.Liquidity.ToString(),
             RateType = this.RateType.ToString(),
             SiteJavaScript = this.SiteJavaScript.ToString(),

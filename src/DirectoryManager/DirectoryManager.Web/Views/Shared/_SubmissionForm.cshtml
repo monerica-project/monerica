@@ -312,28 +312,47 @@
     <summary><b>KYC policy and JavaScript</b> <span class="text-muted">(optional)</span></summary>
 
     <div class="form-group">
-        <label for="KycPolicy" class="control-label">KYC Policy</label>
-        <select class="form-control select-fit" id="KycPolicy" name="KycPolicy" aria-describedby="KycPolicyHint">
-            <option value="" selected="@(Model.KycPolicy == null)">Not Stated</option>
-            @foreach (var kp in Enum.GetValues<KycPolicy>())
-            {
-                if (kp == KycPolicy.NotStated || kp == KycPolicy.Unknown) { continue; }
-                <option value="@((int)kp)" selected="@(Model.KycPolicy == kp)">@EnumHelper.GetDescription(kp)</option>
-            }
-        </select>
-        <div id="KycPolicyHint" class="form-text text-muted">
-            Whether customers must prove who they are (KYC = "know your customer").
-            <ul class="u-m-0">
-                <li><b>Not Stated</b>: @SubmissionFormLayout.OptionHelp(KycPolicy.NotStated)</li>
+        <label asp-for="KycPolicyUrl">KYC policy page</label>
+        <input autocomplete="off" asp-for="KycPolicyUrl" class="form-control input-width" aria-describedby="KycPolicyUrlHint" />
+        <small id="KycPolicyUrlHint" class="form-text text-muted">
+            The page <strong>on the site itself</strong> that says whether customers must prove who they are
+            (KYC = "know your customer"), such as its terms, FAQ or AML/KYC page. We read that page and set the
+            KYC label from what it says. Without a page, the listing shows "Not Stated".
+            Example: https://example.com/terms
+        </small>
+        <span asp-validation-for="KycPolicyUrl" class="text-danger"></span>
+        @if (!User.IsAdmin() && Model.KycPolicy is KycPolicy currentKyc && currentKyc != KycPolicy.Unknown)
+        {
+            <small class="form-text text-muted">Label on the listing now: <b>@EnumHelper.GetDescription(currentKyc)</b></small>
+        }
+    </div>
+
+    @if (User.IsAdmin())
+    {
+        <div class="form-group">
+            <label for="KycPolicy" class="control-label">KYC Policy</label>
+            <select class="form-control select-fit" id="KycPolicy" name="KycPolicy" aria-describedby="KycPolicyHint">
+                <option value="" selected="@(Model.KycPolicy == null)">Not Stated</option>
                 @foreach (var kp in Enum.GetValues<KycPolicy>())
                 {
                     if (kp == KycPolicy.NotStated || kp == KycPolicy.Unknown) { continue; }
-                    <li><b>@EnumHelper.GetDescription(kp)</b>: @SubmissionFormLayout.OptionHelp(kp)</li>
+                    <option value="@((int)kp)" selected="@(Model.KycPolicy == kp)">@EnumHelper.GetDescription(kp)</option>
                 }
-            </ul>
+            </select>
+            <div id="KycPolicyHint" class="form-text text-muted">
+                Whether customers must prove who they are (KYC = "know your customer").
+                <ul class="u-m-0">
+                    <li><b>Not Stated</b>: @SubmissionFormLayout.OptionHelp(KycPolicy.NotStated)</li>
+                    @foreach (var kp in Enum.GetValues<KycPolicy>())
+                    {
+                        if (kp == KycPolicy.NotStated || kp == KycPolicy.Unknown) { continue; }
+                        <li><b>@EnumHelper.GetDescription(kp)</b>: @SubmissionFormLayout.OptionHelp(kp)</li>
+                    }
+                </ul>
+            </div>
+            <span asp-validation-for="KycPolicy" class="text-danger"></span>
         </div>
-        <span asp-validation-for="KycPolicy" class="text-danger"></span>
-    </div>
+    }
 
     @* Does the website need JavaScript? Default "Not Stated". *@
     <div class="form-group">
@@ -408,7 +427,7 @@
     @* Deposit guarantees: up to MaxGuarantees rows (link + amount + currency). Each row needs both a
        link and an amount to count; empty rows are ignored. *@
     <h4 id="GuaranteesHeading">Deposit guarantees</h4>
-    <p id="GuaranteesHint" class="text-muted">Links to public posts showing a deposit the exchange has put up as a guarantee, so people feel safe exchanging. Up to @maxGuarantees. The link must be on a third-party site (a forum or a guarantor), not on the listing's own domain. Each one needs both a link and an amount; leave unused rows empty. Example: https://bitcointalk.org/index.php?topic=123 with 30000 USD.</p>
+    <p id="GuaranteesHint" class="text-muted">Links to public posts showing a deposit the exchange has put up as a guarantee, so people feel safe exchanging. Up to @maxGuarantees. The link must be on a third-party site (a forum or a guarantor), not on the listing's own domain. Blockchain explorer links (transactions or wallet addresses) are not accepted. Each one needs both a link and an amount; leave unused rows empty. Example: https://bitcointalk.org/index.php?topic=123 with 30000 USD.</p>
     @for (int gi = 0; gi < maxGuarantees; gi++)
     {
         var g = Model.Guarantees != null && gi < Model.Guarantees.Count ? Model.Guarantees[gi] : new DirectoryManager.Data.Models.GuaranteeItem();

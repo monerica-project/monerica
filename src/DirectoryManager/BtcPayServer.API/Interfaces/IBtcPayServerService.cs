@@ -22,6 +22,18 @@ namespace BtcPayServer.API.Interfaces
         Task<BtcPayPaymentMethod?> GetXmrPaymentMethodOnStoreAsync(string storeId, string invoiceId);
         Task<BtcPayPaymentMethod?> GetXmrPaymentMethodAsync(string invoiceId);
 
+        /// <summary>
+        /// Expired invoices that did receive money ("PaidLate" or "PaidPartial"), newest first.
+        /// A null <paramref name="storeId"/> means the main (sponsorship) store.
+        /// </summary>
+        Task<List<BtcPayInvoiceResponse>> GetExpiredInvoicesWithPaymentsAsync(string? storeId, DateTime? createdSinceUtc);
+
+        /// <summary>
+        /// Marks an expired invoice as settled in BTCPay (same as "Mark as settled" on its invoice page).
+        /// False when BTCPay refuses because the API key lacks "btcpay.store.canmanageinvoicestatus".
+        /// </summary>
+        Task<bool> MarkInvoiceSettledAsync(string? storeId, string invoiceId);
+
         Task<BtcPayStoreRateResponse?> GetStoreRateAsync(
             string baseCurrency,
             string quoteCurrency);

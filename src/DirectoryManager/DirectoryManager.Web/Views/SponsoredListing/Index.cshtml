@@ -46,6 +46,8 @@
         (no duplicates) and keep your original “joined” date.
     </p>
 
+    @await Html.PartialAsync("_TrustRules", "buyer")
+
     <h3>Sponsorship Types</h3>
     <ul>
         <li><a href="#main-sponsor-section">@EnumHelper.GetDescription(SponsorshipType.MainSponsor)</a></li>

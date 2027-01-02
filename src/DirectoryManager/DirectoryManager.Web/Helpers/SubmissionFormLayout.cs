@@ -63,8 +63,9 @@ namespace DirectoryManager.Web.Helpers
 
         public static readonly FormGroup KycAndJavaScript = new(
             "kyc-javascript",
-            new[] { nameof(SubmissionRequest.KycPolicy), nameof(SubmissionRequest.SiteJavaScript) },
-            m => (m.KycPolicy != null && m.KycPolicy != KycPolicy.Unknown && m.KycPolicy != KycPolicy.NotStated)
+            new[] { nameof(SubmissionRequest.KycPolicy), nameof(SubmissionRequest.KycPolicyUrl), nameof(SubmissionRequest.SiteJavaScript) },
+            m => Any(m.KycPolicyUrl)
+                || (m.KycPolicy != null && m.KycPolicy != KycPolicy.Unknown && m.KycPolicy != KycPolicy.NotStated)
                 || m.SiteJavaScript != SiteJavaScript.Unknown);
 
         /// <summary>

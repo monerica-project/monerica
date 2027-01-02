@@ -408,7 +408,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
             var invoice = await h.ReloadInvoiceAsync();
             await h.WebhookAsync("InvoiceExpired", invoice.ProcessorInvoiceId!);
 
-            h.BtcPay.SetPaidLate(minutesAfterExpiry: 180, settled: true);
+            h.BtcPay.SetPaidLate(minutesAfterExpiry: 25 * 60, settled: true);
             await h.WebhookAsync("InvoicePaymentSettled", invoice.ProcessorInvoiceId!);
 
             var after = await h.ReloadInvoiceAsync();
@@ -502,6 +502,69 @@ namespace DirectoryManager.Web.Tests.Sponsorship
             Assert.Equal(1, accepted);
             Assert.Equal(PaymentStatus.Paid, (await h.ReloadInvoiceAsync()).PaymentStatus);
             Assert.Single(h.Db.SponsoredListings);
+        }
+
+        [Fact]
+        public async Task LatePayment_JustOverAnHourLate_IsStillAccepted()
+        {
+            using var h = new Harness();
+            await h.ConfirmCheckoutAsync();
+            var invoice = await h.ReloadInvoiceAsync();
+            await h.WebhookAsync("InvoiceExpired", invoice.ProcessorInvoiceId!);
+
+            h.BtcPay.SetPaidLate(minutesAfterExpiry: 71, settled: true);
+            await h.WebhookAsync("InvoicePaymentSettled", invoice.ProcessorInvoiceId!);
+
+            Assert.Equal(PaymentStatus.Paid, (await h.ReloadInvoiceAsync()).PaymentStatus);
+            Assert.Single(h.Db.SponsoredListings);
+        }
+
+        [Theory]
+        [InlineData("1.43", true)]
+        [InlineData("1.36", false)]
+        public async Task SlightlyShortPayment_IsAccepted_ButNotAClearlyShortOne(string paid, bool accepted)
+        {
+            using var h = new Harness();
+            await h.ConfirmCheckoutAsync();
+            var invoice = await h.ReloadInvoiceAsync();
+            h.BtcPay.SetPaidLate(minutesAfterExpiry: -5, settled: true, paid: paid);
+            h.BtcPay.SetExpired("PaidPartial");
+            h.Db.ChangeTracker.Clear();
+
+            var outcome = await h.LatePayments.TryAcceptAsync(invoice.SponsoredListingInvoiceId);
+
+            Assert.Equal(accepted ? LatePaymentOutcome.Accepted : LatePaymentOutcome.NotApplicable, outcome);
+            Assert.Equal(accepted ? 1 : 0, h.Db.SponsoredListings.Count());
+        }
+
+        [Fact]
+        public async Task Closer_SettlesOnlyInvoicesRecordedAsPaid_AndConfirmed()
+        {
+            using var h = new Harness();
+            await h.ConfirmCheckoutAsync();
+            var invoice = await h.ReloadInvoiceAsync();
+            var id = invoice.ProcessorInvoiceId!;
+            h.BtcPay.ExpiredPaidIds.AddRange(new[] { id, "unknownInvoice" });
+
+            // Paid late but not accepted on our side yet: left alone.
+            h.BtcPay.SetPaidLate(minutesAfterExpiry: 1, settled: false);
+            Assert.Equal(0, (await h.CloseAsync()).Closed);
+
+            h.BtcPay.SetPaidLate(minutesAfterExpiry: 1, settled: true);
+            h.Db.ChangeTracker.Clear();
+            Assert.Equal(LatePaymentOutcome.Accepted, await h.LatePayments.TryAcceptAsync(invoice.SponsoredListingInvoiceId));
+
+            h.BtcPay.RefuseMarking = true;
+            Assert.True((await h.CloseAsync()).Refused);
+
+            h.BtcPay.RefuseMarking = false;
+            Assert.Equal(1, (await h.CloseAsync()).Closed);
+            Assert.Equal(id, Assert.Single(h.BtcPay.MarkedSettled));
+
+            // BTCPay then reports "InvoiceSettled": the same order must not be counted twice.
+            var end = h.Db.SponsoredListings.AsNoTracking().Single().CampaignEndDate;
+            await h.WebhookAsync("InvoiceSettled", id);
+            Assert.Equal(end, h.Db.SponsoredListings.AsNoTracking().Single().CampaignEndDate);
         }
 
         // ---- Slot holds: an invoice only exists for a buyer holding (or just taking) a free slot ----
@@ -800,6 +863,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
                     null!, // cache service: only for confirm-page error re-renders
                     this.Activator,
                     NullLogger<SponsoredListingCheckoutController>.Instance,
+                    new DirectoryEntryReviewRepository(this.Db),
                     latePayments: this.LatePayments);
                 this.NewRequest();
             }
@@ -815,6 +879,9 @@ namespace DirectoryManager.Web.Tests.Sponsorship
             public SponsorLatePaymentService LatePayments { get; }
 
             public ISponsoredListingInvoiceRepository Invoices { get; }
+
+            public Task<PaidExpiredInvoiceCloser.Result> CloseAsync() =>
+                PaidExpiredInvoiceCloser.CloseAsync(this.BtcPay, this.Db, null, NullLogger.Instance, CancellationToken.None);
 
             public IServiceProvider SweepServices() => new ServiceCollection()
                 .AddSingleton(this.Invoices)
@@ -1004,6 +1071,27 @@ namespace DirectoryManager.Web.Tests.Sponsorship
                     AdditionalStatus = this.additionalStatus,
                     ExpirationTime = this.expiration.ToUnixTimeSeconds(),
                 });
+
+            // Invoices this fake lists as "expired but paid", and the ones it was told to settle.
+            public List<string> ExpiredPaidIds { get; } = new();
+
+            public List<string> MarkedSettled { get; } = new();
+
+            public bool RefuseMarking { get; set; }
+
+            public Task<List<BtcPayInvoiceResponse>> GetExpiredInvoicesWithPaymentsAsync(string? storeId, DateTime? createdSinceUtc) =>
+                Task.FromResult(this.ExpiredPaidIds.Select(id => new BtcPayInvoiceResponse { Id = id, Status = "Expired", AdditionalStatus = "PaidLate" }).ToList());
+
+            public Task<bool> MarkInvoiceSettledAsync(string? storeId, string invoiceId)
+            {
+                if (this.RefuseMarking)
+                {
+                    return Task.FromResult(false);
+                }
+
+                this.MarkedSettled.Add(invoiceId);
+                return Task.FromResult(true);
+            }
 
             // BTCPay's record of an invoice paid in full after its timer ran out.
             public void SetPaidLate(int minutesAfterExpiry, bool settled, string paid = "1.5")

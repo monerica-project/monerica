@@ -210,7 +210,7 @@ namespace DirectoryManager.SubmissionReviewer.Review
 
         /// <summary>
         /// KYC evidence beyond the two fetched pages: the site's own terms / FAQ / AML-KYC pages
-        /// (Link 2/3 first, then legal links on the page) and the KYC/ID sentences on all of them,
+        /// (the submitted KYC policy page, then Link 2/3, then legal links on the page) and the KYC/ID sentences on all of them,
         /// so a "No KYC" line or a "we may freeze funds and ask for ID" clause is never cut off by
         /// the body-text budget. Returns dossier lines.
         /// </summary>
@@ -250,7 +250,7 @@ namespace DirectoryManager.SubmissionReviewer.Review
 
             var already = new[] { main.FinalUri?.ToString(), second?.FinalUri?.ToString(), second?.Url }
                 .Where(u => u != null).Select(UrlNormalizer.Normalize).ToHashSet(StringComparer.Ordinal);
-            foreach (var url in SiteSignalScan.LegalPages(main.Html, main.FinalUri, new[] { s.Link2, s.Link3 }))
+            foreach (var url in SiteSignalScan.LegalPages(main.Html, main.FinalUri, new[] { s.KycPolicyUrl, s.Link2, s.Link3 }, max: 3))
             {
                 if (already.Contains(UrlNormalizer.Normalize(url)))
                 {
@@ -340,7 +340,8 @@ namespace DirectoryManager.SubmissionReviewer.Review
             Field(sb, "State/Region", s.StateRegion);
             Field(sb, "Postal code", s.PostalCode);
             Field(sb, "Country code", s.CountryCode);
-            Field(sb, "KYC policy", s.KycPolicy?.ToString());
+            Field(sb, current == null ? "KYC policy" : "KYC policy (the listing's current label)", s.KycPolicy?.ToString());
+            Field(sb, "KYC policy page (from the submitter)", s.KycPolicyUrl);
             Field(sb, "Liquidity", s.Liquidity.ToString());
             Field(sb, "Rate type", s.RateType.ToString());
             Field(sb, "JavaScript", s.SiteJavaScript.ToString());

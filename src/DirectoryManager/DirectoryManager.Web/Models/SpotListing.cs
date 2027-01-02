@@ -32,6 +32,9 @@ namespace DirectoryManager.Web.Models
 
         public int? FoundedYear { get; set; }
 
+        /// <summary>When it was added to this directory (sponsors must have been here a minimum time).</summary>
+        public DateTime ListedSince { get; set; }
+
         public string? WebsiteUrl { get; set; }
 
         public string? TorUrl { get; set; }

@@ -40,6 +40,8 @@
         <strong>@Model.CurrentUtc.ToString(DirectoryManager.Common.Constants.StringConstants.DateTimeFormat4) (UTC)</strong>
     </p>
 
+    @await Html.PartialAsync("_TrustRules", "visitor")
+
     @if (sponsors.Any())
     {
         <div class="table-wrapper">

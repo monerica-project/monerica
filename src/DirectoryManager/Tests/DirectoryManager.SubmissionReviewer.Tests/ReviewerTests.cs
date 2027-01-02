@@ -287,6 +287,20 @@ namespace DirectoryManager.SubmissionReviewer.Tests
             Assert.Equal(SubmissionReviewState.AiApproveCandidate, s.ReviewState);
         }
 
+        [Theory]
+        [InlineData(5, "NotStated", KycPolicy.ShotgunKyc)] // an edit: no evidence never erases the label
+        [InlineData(5, "MandatoryKyc", KycPolicy.MandatoryKyc)]
+        [InlineData(null, "NotStated", KycPolicy.NotStated)] // a new listing: the submitted claim is dropped
+        public void Mapper_KycLabel_NeedsEvidence(int? entryId, string proposed, KycPolicy expected)
+        {
+            var s = Sub();
+            s.DirectoryEntryId = entryId;
+            s.KycPolicy = KycPolicy.ShotgunKyc;
+            var v = VerdictParser.TryParse(ValidJson("approve_candidate").Replace("GuaranteedNoKyc", proposed), out _)!;
+            ProposalMapper.Apply(s, v, new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase));
+            Assert.Equal(expected, s.ProposedKycPolicy);
+        }
+
         [Fact]
         public void Mapper_UnknownSubcategory_KeepsSubmittedOneWithIssue()
         {
@@ -349,10 +363,13 @@ namespace DirectoryManager.SubmissionReviewer.Tests
             Assert.Contains("under \"Exchanges\"", p);
             Assert.Contains("IS the product or subject", p);
             Assert.Contains("Mixers and tumblers", p);
-            // Owner correction 2026-11-10 (SwapDusk, submission 9403): an on-site "No KYC" statement
-            // is evidence; an API docs link → "API Available"; American spelling only.
-            Assert.Contains("IS the evidence for GuaranteedNoKyc", p);
-            Assert.Contains("never a reason to downgrade a clear on-site statement", p);
+            // Owner rule 2026-12-29 (replaces the 2026-11-10 one): the KYC label comes from the site's
+            // policy, terms or FAQ pages; a home-page "No KYC" slogan alone is not enough.
+            Assert.Contains("the directory sets this label, never the submitter", p);
+            Assert.Contains("is NOT enough on its own", p);
+            Assert.Contains("must quote the deciding sentence", p);
+
+            // Owner correction 2026-11-10 (SwapDusk, submission 9403): an API docs link → "API Available"; American spelling only.
             Assert.Contains("\"API Available\" tag", p);
             Assert.Contains("American English spelling only", p);
             Assert.Contains("Shopping > Gifts", p);

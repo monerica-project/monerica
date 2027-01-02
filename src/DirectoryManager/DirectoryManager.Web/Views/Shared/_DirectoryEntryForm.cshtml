@@ -145,7 +145,7 @@
 @* Deposit guarantees — up to @DirectoryManager.Web.Constants.IntegerConstants.MaxGuarantees (link + USD amount). *@
 <div class="form-group">
     <label class="control-label">Deposit Guarantees</label>
-    <p class="text-muted"><i>Links to deposits evidencing a liquidity guarantee. Each row needs a link and a USD amount. Up to @DirectoryManager.Web.Constants.IntegerConstants.MaxGuarantees.</i></p>
+    <p class="text-muted"><i>Links to a third-party page (a forum or a guarantor) confirming the deposit. Blockchain explorer links are not accepted. Each row needs a link and a USD amount. Up to @DirectoryManager.Web.Constants.IntegerConstants.MaxGuarantees.</i></p>
     @for (int gi = 0; gi < DirectoryManager.Web.Constants.IntegerConstants.MaxGuarantees; gi++)
     {
         var g = Model.Guarantees != null && gi < Model.Guarantees.Count ? Model.Guarantees[gi] : new DirectoryManager.Data.Models.GuaranteeItem();

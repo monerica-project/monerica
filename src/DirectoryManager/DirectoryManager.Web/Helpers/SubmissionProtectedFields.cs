@@ -7,7 +7,7 @@ namespace DirectoryManager.Web.Helpers
     /// Fields of an existing listing that a public "suggest an edit" must never change, and the
     /// changes an admin must look at twice before approving. A listing's PGP key is its owner's
     /// identity (owner replies signed with it publish automatically), and its status (Verified,
-    /// Scam, ...) is an admin decision, so public edits keep both as they are.
+    /// Scam, ...) and KYC policy label are the directory's decisions, so public edits keep them as they are.
     /// </summary>
     public static class SubmissionProtectedFields
     {
@@ -16,10 +16,11 @@ namespace DirectoryManager.Web.Helpers
         public static bool ShouldReadmit(DirectoryEntry? entry) =>
             entry != null && entry.DirectoryStatus == DirectoryStatus.Removed;
 
-        /// <summary>Keep the listing's current status and (if it has one) its PGP key.</summary>
+        /// <summary>Keep the listing's current status, KYC policy label and (if it has one) its PGP key.</summary>
         public static void KeepProtected(Submission submission, DirectoryEntry entry)
         {
             submission.DirectoryStatus = entry.DirectoryStatus;
+            submission.KycPolicy = entry.KycPolicy;
             if (!string.IsNullOrWhiteSpace(entry.PgpKey))
             {
                 submission.PgpKey = entry.PgpKey;
@@ -53,7 +54,7 @@ namespace DirectoryManager.Web.Helpers
                 changes.Add($"Main link changes from {entry.Link} to {submission.Link}");
             }
 
-            if (!string.Equals((entry.Email ?? string.Empty).Trim(), (submission.Email ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase))
+            if (!SameContactColumn(entry.Email, submission.Email, entryContacts, submission))
             {
                 changes.Add("Contact email changes");
             }
@@ -66,8 +67,15 @@ namespace DirectoryManager.Web.Helpers
             AddIfChanged(changes, "Proof link", entry.ProofLink, submission.ProofLink, url: true);
             AddIfChanged(changes, "Video link", entry.VideoLink, submission.VideoLink, url: true);
             AddIfChanged(changes, "Source code link", entry.SourceCodeLink, submission.SourceCodeLink, url: true);
-            AddIfChanged(changes, "Messenger contact", entry.Messenger, submission.Messenger, url: false);
-            AddIfChanged(changes, "Social contact", entry.Social, submission.Social, url: false);
+            if (!SameContactColumn(entry.Messenger, submission.Messenger, entryContacts, submission))
+            {
+                AddIfChanged(changes, "Messenger contact", entry.Messenger, submission.Messenger, url: false);
+            }
+
+            if (!SameContactColumn(entry.Social, submission.Social, entryContacts, submission))
+            {
+                AddIfChanged(changes, "Social contact", entry.Social, submission.Social, url: false);
+            }
 
             var oldKey = NormalizeKey(entry.PgpKey);
             var newKey = NormalizeKey(submission.PgpKey);
@@ -87,6 +95,38 @@ namespace DirectoryManager.Web.Helpers
 
             return changes;
         }
+
+        /// <summary>
+        /// True when an old Email / Messenger / Social column would not change who can be contacted.
+        /// Those columns are a copy of the contact list and can be out of date, so a copy that only
+        /// catches up with the listing's own list is not a change. Any address that is new to the
+        /// listing, or that the submission no longer has, still counts as one.
+        /// </summary>
+        /// <param name="entryContacts">The listing's contact list; null compares the two columns as text.</param>
+        public static bool SameContactColumn(string? current, string? proposed, IReadOnlyList<ContactItem>? entryContacts, Submission submission)
+        {
+            if (string.Equals((current ?? string.Empty).Trim(), (proposed ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            if (entryContacts == null)
+            {
+                return false;
+            }
+
+            var currentAddresses = Addresses(current);
+            var proposedAddresses = Addresses(proposed);
+            var onListing = currentAddresses.Concat(entryContacts.SelectMany(c => Addresses(c.Value))).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var inSubmission = proposedAddresses.Concat(submission.Contacts.SelectMany(c => Addresses(c.Value))).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return proposedAddresses.All(onListing.Contains) && currentAddresses.All(inSubmission.Contains);
+        }
+
+        private static List<string> Addresses(string? text) =>
+            (text ?? string.Empty)
+                .Split(new[] { ' ', ',', ';', '\n', '\r', '\t', '|' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(t => t.TrimEnd('/'))
+                .ToList();
 
         private static void AddIfChanged(List<string> changes, string label, string? current, string? proposed, bool url)
         {

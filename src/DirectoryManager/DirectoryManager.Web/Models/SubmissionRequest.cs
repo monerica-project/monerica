@@ -168,8 +168,14 @@ namespace DirectoryManager.Web.Models
         // default "Keep current status" option and is never written to a listing.
         public DirectoryStatus? CurrentDirectoryStatus { get; set; }
 
+        /// <summary>The label. Only a signed-in admin's value is used; see <see cref="KycPolicyUrl"/>.</summary>
         [Display(Name = "KYC Policy")]
         public KycPolicy? KycPolicy { get; set; }
+
+        /// <summary>Page on the site that states its KYC policy; the directory sets the label from it.</summary>
+        [MaxLength(500)]
+        [Display(Name = "KYC policy page", Prompt = "https://example.com/terms")]
+        public string? KycPolicyUrl { get; set; }
 
         // Liquidity + deposit guarantees — primarily for instant-swap exchanges; all optional.
         // Liquidity defaults to NotApplicable (most listings). Guarantees is a list (up to 4) of

@@ -41,6 +41,8 @@
             </p>
         }
 
+        @await Html.PartialAsync("_TrustRules", "buyer")
+
        <form asp-action="Subscribe" method="post">
             <input type="hidden" asp-for="SponsorshipType" />
             <input type="hidden" asp-for="TypeId" />

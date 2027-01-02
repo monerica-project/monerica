@@ -5,7 +5,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
 {
     /// <summary>
     /// The sponsorship eligibility gate: a listing may sponsor only when it is Verified AND has
-    /// been in the directory at least the minimum number of days — unless grandfathered.
+    /// been in the directory at least the minimum number of days AND, if reviewed, rated at least the minimum.
     /// Happy + sad paths.
     /// </summary>
     public class SponsorshipEligibilityTests
@@ -33,7 +33,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
             const int businesses = 5;
             bool Can(SponsorshipType type, int? id) => SponsorshipEligibilityHelper.ForPlacement(
                 type, id, DirectoryStatus.Verified, Now.AddDays(-200), medical, businesses, mainSponsorshipDisabled: true,
-                new[] { (food, false) }, isActiveSponsor: false, MinDays, Now).Eligible;
+                new[] { (food, false) }, averageRating: null, MinDays, Now).Eligible;
 
             Assert.True(Can(SponsorshipType.SubcategorySponsor, food));
             Assert.False(Can(SponsorshipType.SubcategorySponsor, medical));
@@ -45,7 +45,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         public void VerifiedAndOldEnough_IsEligible()
         {
             var (ok, reasons) = SponsorshipEligibilityHelper.CheckEligibility(
-                DirectoryStatus.Verified, Now.AddDays(-200), grandfathered: false, MinDays, Now);
+                DirectoryStatus.Verified, Now.AddDays(-200), averageRating: null, MinDays, Now);
 
             Assert.True(ok);
             Assert.Empty(reasons);
@@ -55,7 +55,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         public void ExactlyMinimumDays_IsEligible()
         {
             var (ok, _) = SponsorshipEligibilityHelper.CheckEligibility(
-                DirectoryStatus.Verified, Now.AddDays(-MinDays), grandfathered: false, MinDays, Now);
+                DirectoryStatus.Verified, Now.AddDays(-MinDays), averageRating: null, MinDays, Now);
 
             Assert.True(ok);
         }
@@ -64,7 +64,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         public void TooNew_NotEligible_ReportsDaysLeft()
         {
             var (ok, reasons) = SponsorshipEligibilityHelper.CheckEligibility(
-                DirectoryStatus.Verified, Now.AddDays(-175), grandfathered: false, MinDays, Now);
+                DirectoryStatus.Verified, Now.AddDays(-175), averageRating: null, MinDays, Now);
 
             Assert.False(ok);
             Assert.Single(reasons);
@@ -77,7 +77,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         public void OneDayShort_UsesSingularDay()
         {
             var (_, reasons) = SponsorshipEligibilityHelper.CheckEligibility(
-                DirectoryStatus.Verified, Now.AddDays(-179), grandfathered: false, MinDays, Now);
+                DirectoryStatus.Verified, Now.AddDays(-179), averageRating: null, MinDays, Now);
 
             Assert.Contains("1 more day ", reasons[0]); // "1 more day to go" (singular)
         }
@@ -89,7 +89,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         public void NotVerified_NotEligible(DirectoryStatus status)
         {
             var (ok, reasons) = SponsorshipEligibilityHelper.CheckEligibility(
-                status, Now.AddDays(-300), grandfathered: false, MinDays, Now);
+                status, Now.AddDays(-300), averageRating: null, MinDays, Now);
 
             Assert.False(ok);
             Assert.Contains(reasons, r => r.Contains("Verified"));
@@ -99,7 +99,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         public void NotVerifiedAndTooNew_TwoReasons_StatusFirst()
         {
             var (ok, reasons) = SponsorshipEligibilityHelper.CheckEligibility(
-                DirectoryStatus.Admitted, Now.AddDays(-10), grandfathered: false, MinDays, Now);
+                DirectoryStatus.Admitted, Now.AddDays(-10), averageRating: null, MinDays, Now);
 
             Assert.False(ok);
             Assert.Equal(2, reasons.Count);
@@ -107,21 +107,27 @@ namespace DirectoryManager.Web.Tests.Sponsorship
             Assert.Contains("too new", reasons[1], StringComparison.OrdinalIgnoreCase);
         }
 
-        [Fact] // HAPPY: grandfathered bypasses every requirement (even removed + brand new).
-        public void Grandfathered_AlwaysEligible()
+        [Theory] // No reviews is fine; an average below 3.0 is not.
+        [InlineData(null, true)]
+        [InlineData(5.0, true)]
+        [InlineData(3.0, true)]
+        [InlineData(2.99, false)]
+        [InlineData(1.0, false)]
+        public void Rating_BelowThree_Disqualifies(double? rating, bool expected)
         {
             var (ok, reasons) = SponsorshipEligibilityHelper.CheckEligibility(
-                DirectoryStatus.Removed, Now, grandfathered: true, MinDays, Now);
+                DirectoryStatus.Verified, Now.AddDays(-200), rating, MinDays, Now);
 
-            Assert.True(ok);
-            Assert.Empty(reasons);
+            Assert.Equal(expected, ok);
+            Assert.Equal(expected, SponsorshipEligibilityHelper.CanBuy(DirectoryStatus.Verified, Now.AddDays(-200), rating, MinDays, Now));
+            Assert.Equal(expected ? 0 : 1, reasons.Count);
         }
 
         [Fact] // SAD: missing create date → "age is unknown".
         public void MissingCreateDate_AgeUnknown()
         {
             var (ok, reasons) = SponsorshipEligibilityHelper.CheckEligibility(
-                DirectoryStatus.Verified, DateTime.MinValue, grandfathered: false, MinDays, Now);
+                DirectoryStatus.Verified, DateTime.MinValue, averageRating: null, MinDays, Now);
 
             Assert.False(ok);
             Assert.Contains(reasons, r => r.Contains("age is unknown"));

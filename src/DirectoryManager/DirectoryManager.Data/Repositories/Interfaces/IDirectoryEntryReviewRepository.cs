@@ -40,6 +40,9 @@ namespace DirectoryManager.Data.Repositories.Interfaces
         Task<List<(decimal? Min, decimal? Max)>> GetVerifiedOrderAmountBandsAsync(int directoryEntryId, CancellationToken ct = default);
 
         Task<Dictionary<int, RatingSummaryDto>> GetRatingSummariesAsync(IReadOnlyCollection<int> directoryEntryIds);
+
+        /// <summary>Average approved rating per listing; listings with no rated reviews are left out.</summary>
+        Task<Dictionary<int, double>> GetAverageRatingsAsync(IReadOnlyCollection<int> directoryEntryIds);
         public Task<DirectoryEntryReview?> GetWithTagsByIdAsync(int id, CancellationToken ct = default);
         Task<int> CountApprovedForEntryAsync(int directoryEntryId, CancellationToken ct);
 

@@ -1,3 +1,5 @@
+using System.Globalization;
+using DirectoryManager.Common.Constants;
 using DirectoryManager.Data.Enums;
 using DirectoryManager.Data.Models;
 
@@ -5,8 +7,9 @@ namespace DirectoryManager.Web.Helpers
 {
     /// <summary>
     /// Pure, testable sponsorship-eligibility rules. A listing may sponsor only when it is
-    /// Verified AND has been in the directory for at least the minimum number of days —
-    /// unless it is "grandfathered" (a current/past sponsor), which always passes.
+    /// Verified, AND has been in the directory for at least the minimum number of days, AND (if it
+    /// has rated reviews) averages at least the minimum rating. No exceptions: renewals and past
+    /// sponsors follow the same rules, because the public pages promise visitors exactly that.
     /// Extracted from SponsorshipController so the rules can be unit-tested directly.
     /// </summary>
     public static class SponsorshipEligibilityHelper
@@ -24,21 +27,60 @@ namespace DirectoryManager.Web.Helpers
         }
 
         /// <summary>
-        /// The one rule for "can this listing buy a sponsorship right now": Verified and listed at
-        /// least <paramref name="minimumDaysListed"/> days, or a current sponsor (who may always
-        /// extend). Used by checkout and by the "Advertise here" buttons, so they never disagree.
+        /// Is the rating good enough? No rated reviews is fine; an average below the minimum is not.
         /// </summary>
-        public static bool CanBuy(DirectoryStatus status, DateTime createDateUtc, bool isActiveSponsor, int minimumDaysListed, DateTime nowUtc)
+        public static bool RatingAllowsSponsoring(double? averageRating) =>
+            averageRating is not double avg || avg >= IntegerConstants.MinimumRatingToSponsor;
+
+        /// <summary>
+        /// THE rule: every requirement this listing misses, in order (status, time listed, rating).
+        /// Empty = it may buy or renew. Checkout, the "Advertise here" buttons, sponsorship search,
+        /// waitlists and video sponsorship all go through here; change a requirement here only
+        /// (and its wording in _TrustRules.cshtml).
+        /// </summary>
+        public static List<(SponsorRequirement Requirement, string Short, string Full)> Missing(
+            DirectoryStatus status, DateTime createDateUtc, double? averageRating, int minimumDaysListed, DateTime nowUtc)
         {
-            if (isActiveSponsor)
+            var missing = new List<(SponsorRequirement, string, string)>();
+
+            if (status != DirectoryStatus.Verified)
             {
-                return true;
+                missing.Add((
+                    SponsorRequirement.Verified,
+                    status.ToString(),
+                    $"Status is {status}. Listing must be Verified (green checkmark) to sponsor."));
             }
 
-            return status == DirectoryStatus.Verified
-                && createDateUtc != DateTime.MinValue
-                && (nowUtc - createDateUtc).TotalDays >= minimumDaysListed;
+            var daysLeft = minimumDaysListed - ComputeAgeDays(createDateUtc, nowUtc);
+            if (createDateUtc == DateTime.MinValue)
+            {
+                missing.Add((SponsorRequirement.DaysListed, "age unknown", "Listing age is unknown (missing create date)."));
+            }
+            else if (daysLeft > 0)
+            {
+                var days = $"day{(daysLeft == 1 ? string.Empty : "s")}";
+                missing.Add((
+                    SponsorRequirement.DaysListed,
+                    $"{daysLeft} {days} to go",
+                    $"Listing is too new. A listing must be in the directory at least {minimumDaysListed} days to sponsor — {daysLeft} more {days} to go."));
+            }
+
+            if (!RatingAllowsSponsoring(averageRating))
+            {
+                // Two decimals, so an average like 2.96 is never described as "3.0".
+                var rating = averageRating!.Value.ToString("0.0#", CultureInfo.InvariantCulture);
+                missing.Add((
+                    SponsorRequirement.Rating,
+                    $"rated {rating}",
+                    $"Average review rating is {rating} out of 5. A listing with reviews must average at least {IntegerConstants.MinimumRatingToSponsor}.0 to sponsor."));
+            }
+
+            return missing;
         }
+
+        /// <summary>Can this listing buy or renew a sponsorship right now? See <see cref="Missing"/>.</summary>
+        public static bool CanBuy(DirectoryStatus status, DateTime createDateUtc, double? averageRating, int minimumDaysListed, DateTime nowUtc) =>
+            Missing(status, createDateUtc, averageRating, minimumDaysListed, nowUtc).Count == 0;
 
         /// <summary>
         /// Can this listing buy this exact placement right now? Same rules as checkout and the
@@ -56,36 +98,17 @@ namespace DirectoryManager.Web.Helpers
             int? mainCategoryId,
             bool mainSponsorshipDisabled,
             IReadOnlyCollection<(int SubCategoryId, bool SponsorshipDisabled)> additionalSubcategories,
-            bool isActiveSponsor,
+            double? averageRating,
             int minimumDaysListed,
             DateTime nowUtc)
         {
-            if (!CanBuy(status, createDateUtc, isActiveSponsor, minimumDaysListed, nowUtc))
+            var missing = Missing(status, createDateUtc, averageRating, minimumDaysListed, nowUtc);
+            if (missing.Count > 0)
             {
-                // Short: the status when it isn't Verified, and how many days until it's old enough.
-                // Questionable / Scam / Removed: that status is the whole reason, time listed doesn't matter.
-                if (status is DirectoryStatus.Questionable or DirectoryStatus.Scam or DirectoryStatus.Removed)
-                {
-                    return (false, status.ToString());
-                }
-
-                var parts = new List<string>();
-                if (status != DirectoryStatus.Verified)
-                {
-                    parts.Add(status.ToString());
-                }
-
-                var daysLeft = minimumDaysListed - ComputeAgeDays(createDateUtc, nowUtc);
-                if (createDateUtc == DateTime.MinValue)
-                {
-                    parts.Add("age unknown");
-                }
-                else if (daysLeft > 0)
-                {
-                    parts.Add($"{daysLeft} day{(daysLeft == 1 ? string.Empty : "s")} to go");
-                }
-
-                return (false, string.Join(" · ", parts));
+                // Questionable / Scam / Removed: that status is the whole reason, the rest doesn't matter.
+                return status is DirectoryStatus.Questionable or DirectoryStatus.Scam or DirectoryStatus.Removed
+                    ? (false, status.ToString())
+                    : (false, string.Join(" · ", missing.Select(m => m.Short)));
             }
 
             switch (type)
@@ -136,48 +159,16 @@ namespace DirectoryManager.Web.Helpers
 
         /// <summary>
         /// Returns whether the listing may advertise, plus the human-readable reasons it can't.
-        /// Reasons are ordered: status first, then age.
+        /// Reasons are ordered: status first, then age, then rating.
         /// </summary>
         public static (bool CanAdvertise, List<string> Reasons) CheckEligibility(
             DirectoryStatus status,
             DateTime createDateUtc,
-            bool grandfathered,
+            double? averageRating,
             int minimumDaysListed,
             DateTime nowUtc)
         {
-            // Grandfather clause: a current or past sponsor can always sponsor again or extend.
-            if (grandfathered)
-            {
-                return (true, new List<string>());
-            }
-
-            var reasons = new List<string>();
-
-            // Requirement 1: must be Verified (green checkmark).
-            if (status != DirectoryStatus.Verified)
-            {
-                reasons.Add(
-                    $"Status is {status}. " +
-                    "Listing must be Verified (green checkmark) to sponsor.");
-            }
-
-            // Requirement 2: must have been listed long enough.
-            if (createDateUtc == DateTime.MinValue)
-            {
-                reasons.Add("Listing age is unknown (missing create date).");
-            }
-            else
-            {
-                var days = ComputeAgeDays(createDateUtc, nowUtc);
-                if (days < minimumDaysListed)
-                {
-                    var daysLeft = minimumDaysListed - days;
-                    reasons.Add(
-                        $"Listing is too new. A listing must be in the directory at least " +
-                        $"{minimumDaysListed} days to sponsor — {daysLeft} more day{(daysLeft == 1 ? string.Empty : "s")} to go.");
-                }
-            }
-
+            var reasons = Missing(status, createDateUtc, averageRating, minimumDaysListed, nowUtc).Select(m => m.Full).ToList();
             return (reasons.Count == 0, reasons);
         }
     }

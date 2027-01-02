@@ -128,7 +128,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         [Fact]
         public void Eligibility_VerifiedAndOldEnough_CanSponsor()
         {
-            var (can, reasons) = VideoSponsorEligibility.Check(Entry(DirectoryStatus.Verified, daysListed: 200), Now);
+            var (can, reasons) = VideoSponsorEligibility.Check(Entry(DirectoryStatus.Verified, daysListed: 200), null, Now);
 
             Assert.True(can);
             Assert.Empty(reasons);
@@ -137,7 +137,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         [Fact]
         public void Eligibility_NotVerified_CannotSponsor()
         {
-            var (can, reasons) = VideoSponsorEligibility.Check(Entry(DirectoryStatus.Admitted, daysListed: 400), Now);
+            var (can, reasons) = VideoSponsorEligibility.Check(Entry(DirectoryStatus.Admitted, daysListed: 400), null, Now);
 
             Assert.False(can);
             Assert.Single(reasons);
@@ -146,7 +146,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         [Fact]
         public void Eligibility_TooNew_CannotSponsor()
         {
-            var (can, reasons) = VideoSponsorEligibility.Check(Entry(DirectoryStatus.Verified, daysListed: 179), Now);
+            var (can, reasons) = VideoSponsorEligibility.Check(Entry(DirectoryStatus.Verified, daysListed: 179), null, Now);
 
             Assert.False(can);
             Assert.Single(reasons);
@@ -155,7 +155,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         [Fact]
         public void Eligibility_ExactlyMinimumDays_CanSponsor()
         {
-            var (can, _) = VideoSponsorEligibility.Check(Entry(DirectoryStatus.Verified, daysListed: 180), Now);
+            var (can, _) = VideoSponsorEligibility.Check(Entry(DirectoryStatus.Verified, daysListed: 180), null, Now);
 
             Assert.True(can);
         }
@@ -166,7 +166,7 @@ namespace DirectoryManager.Web.Tests.Sponsorship
             var entry = Entry(DirectoryStatus.Verified, daysListed: 400);
             entry.SubCategory = new Subcategory { SponsorshipDisabled = true };
 
-            var (can, reasons) = VideoSponsorEligibility.Check(entry, Now);
+            var (can, reasons) = VideoSponsorEligibility.Check(entry, null, Now);
 
             Assert.False(can);
             Assert.Single(reasons);

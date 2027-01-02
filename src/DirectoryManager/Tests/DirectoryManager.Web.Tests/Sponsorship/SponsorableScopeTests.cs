@@ -40,12 +40,12 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         }
 
         [Fact]
-        public void CurrentSponsor_CountsEvenIfItNoLongerQualifies()
+        public void LowRatedListing_DoesNotCount()
         {
-            var s = Compute(new[] { Entry(1, 20, DirectoryStatus.Admitted, 10) }, active: new HashSet<int> { 1 });
+            var entries = new[] { Entry(1, 20, DirectoryStatus.Verified, 365) };
 
-            Assert.Contains(20, s.Subcategories);
-            Assert.Contains(2, s.Categories);
+            Assert.Empty(Compute(entries, ratings: new Dictionary<int, double> { [1] = 2.5 }).Subcategories);
+            Assert.Contains(20, Compute(entries, ratings: new Dictionary<int, double> { [1] = 4.5 }).Subcategories);
         }
 
         [Fact]
@@ -81,8 +81,8 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         private static SponsorableScopes Compute(
             IEnumerable<DirectoryEntry> entries,
             IEnumerable<(int, int)>? pairs = null,
-            HashSet<int>? active = null) =>
-            SponsorableScopeService.Compute(entries, pairs ?? Array.Empty<(int, int)>(), Subs, active ?? new HashSet<int>(), MinDays, Now);
+            Dictionary<int, double>? ratings = null) =>
+            SponsorableScopeService.Compute(entries, pairs ?? Array.Empty<(int, int)>(), Subs, ratings ?? new Dictionary<int, double>(), MinDays, Now);
 
         private static DirectoryEntry Entry(int id, int subId, DirectoryStatus status, int ageDays) => new()
         {

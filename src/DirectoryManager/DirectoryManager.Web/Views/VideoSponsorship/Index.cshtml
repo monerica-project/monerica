@@ -61,6 +61,7 @@
 
     @if (Model.Offers.Any())
     {
+    @await Html.PartialAsync("_TrustRules", "buyer")
         <h2>Options</h2>
         @foreach (var o in Model.Offers)
         {

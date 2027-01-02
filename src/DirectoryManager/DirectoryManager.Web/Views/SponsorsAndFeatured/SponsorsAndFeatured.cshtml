@@ -5,7 +5,7 @@
 
 @{
     PageMeta.Title = "Sponsors";
-    PageMeta.MetaDescription = $"Every paid sponsor on {Model.SiteName} in one place: main sponsors, then category and subcategory sponsors.";
+    PageMeta.MetaDescription = $"Every paid sponsor on {Model.SiteName} in one place. Each must be Verified, listed here for {DirectoryManager.Common.Constants.IntegerConstants.MinimumDaysListedBeforeSponsoring}+ days and, if reviewed, rated {DirectoryManager.Common.Constants.IntegerConstants.MinimumRatingToSponsor}.0 or higher.";
     Layout = "_LayoutWithNav";
 
     // Links to static pages stay on the root (and relative on Tor); buying is on the app.
@@ -50,6 +50,7 @@
                 <p class="sp-desc">@l.Description</p>
             }
             <ul class="sp-facts">
+                <li><span>Listed here since</span> @l.ListedSince.ToString("MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</li>
                 @if (l.ListedIn != null) { <li><span>Listed in</span> @l.ListedIn</li> }
                 @if (l.KycLabel != null) { <li><span>KYC</span> @l.KycLabel</li> }
                 @if (l.LiquidityLabel != null) { <li><span>Liquidity</span> @l.LiquidityLabel</li> }
@@ -96,11 +97,13 @@
     <hr />
 
     <div class="spots-intro">
-        <p>Every current sponsor, in one place. Sponsors are <strong>paid placements</strong>, not endorsements.</p>
+        <p>Every current sponsor, in one place.</p>
         <p class="u-mt-10px">
             <a class="app-link btn btn-primary btn-cta" href="@UrlResolver.ResolveToApp("/sponsor-options")">Become a Sponsor</a>
         </p>
     </div>
+
+    @await Html.PartialAsync("_TrustRules", "visitor")
 
     <hr />
     <h2>Main Sponsors</h2>

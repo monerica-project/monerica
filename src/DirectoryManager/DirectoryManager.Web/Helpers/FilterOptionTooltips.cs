@@ -42,6 +42,7 @@ namespace DirectoryManager.Web.Helpers
             Liquidity.OwnAndThirdParty => "Different swap modes use different sources: some are filled from its own funds, others by a third party.",
             Liquidity.ThirdParty => "Swaps are filled by other exchanges or parties, with this provider as a front end. Your funds may be inspected by them.",
             Liquidity.VariesByProvider => "Aggregates several providers, so where the liquidity comes from depends on which one fills your order.",
+            Liquidity.PeerToPeer => "Other users supply the coins and you trade with them directly. The service is not the other side of the trade.",
             _ => string.Empty,
         };
     }

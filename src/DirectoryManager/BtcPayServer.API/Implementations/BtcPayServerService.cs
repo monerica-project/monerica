@@ -214,6 +214,62 @@ namespace BtcPayServer.API.Implementations
             return methods.FirstOrDefault(IsXmrPaymentMethod);
         }
 
+        public async Task<List<BtcPayInvoiceResponse>> GetExpiredInvoicesWithPaymentsAsync(string? storeId, DateTime? createdSinceUtc)
+        {
+            const int pageSize = 100;
+            const int maxPages = 100;
+            var target = string.IsNullOrWhiteSpace(storeId) ? this.storeId : storeId.Trim();
+            var since = createdSinceUtc is DateTime s
+                ? $"&startDate={new DateTimeOffset(DateTime.SpecifyKind(s, DateTimeKind.Utc)).ToUnixTimeSeconds()}"
+                : string.Empty;
+            var found = new List<BtcPayInvoiceResponse>();
+
+            for (int page = 0; page < maxPages; page++)
+            {
+                var url = $"api/v1/stores/{target}/invoices?status=Expired&take={pageSize}&skip={page * pageSize}{since}";
+                using var response = await this.client.GetAsync(url).ConfigureAwait(false);
+                var body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new InvalidOperationException($"BTCPay list invoices failed ({(int)response.StatusCode}): {body}");
+                }
+
+                var batch = JsonConvert.DeserializeObject<List<BtcPayInvoiceResponse>>(body) ?? new List<BtcPayInvoiceResponse>();
+                found.AddRange(batch.Where(i => i.Status == "Expired" && (i.AdditionalStatus is "PaidLate" or "PaidPartial")));
+                if (batch.Count < pageSize)
+                {
+                    break;
+                }
+            }
+
+            return found;
+        }
+
+        public async Task<bool> MarkInvoiceSettledAsync(string? storeId, string invoiceId)
+        {
+            if (string.IsNullOrEmpty(invoiceId) || invoiceId.Length > 64 || !invoiceId.All(char.IsAsciiLetterOrDigit))
+            {
+                throw new ArgumentException("Invalid BTCPay invoice id.", nameof(invoiceId));
+            }
+
+            var target = string.IsNullOrWhiteSpace(storeId) ? this.storeId : storeId.Trim();
+            using var content = new StringContent("{\"status\":\"Settled\"}", Encoding.UTF8, StringConstants.JsonMediaType);
+            using var response = await this.client
+                .PostAsync($"api/v1/stores/{target}/invoices/{invoiceId}/status", content).ConfigureAwait(false);
+            if (response.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.Unauthorized)
+            {
+                return false;
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                throw new InvalidOperationException($"BTCPay mark settled failed ({(int)response.StatusCode}): {body}");
+            }
+
+            return true;
+        }
+
         public async Task<BtcPayStoreRateResponse?> GetStoreRateAsync(
             string baseCurrency,
             string quoteCurrency)

@@ -89,8 +89,7 @@ namespace DirectoryManager.Web.Helpers
                 parts.Add(kyc);
             }
 
-            if (facts.Liquidity is Liquidity.Own or Liquidity.Mixed or Liquidity.ThirdParty
-                or Liquidity.OwnAndThirdParty or Liquidity.VariesByProvider)
+            if (facts.Liquidity.IsPubliclyShown())
             {
                 parts.Add($"{EnumHelper.GetDescription(facts.Liquidity)} liquidity");
             }

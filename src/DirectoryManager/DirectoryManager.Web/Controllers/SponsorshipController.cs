@@ -60,6 +60,8 @@ namespace DirectoryManager.Web.Controllers
         private readonly IUrlResolutionService urlResolver;
         private readonly IDirectoryEntryAdditionalSubcategoryRepository additionalSubcategoryRepo;
 
+        private readonly IDirectoryEntryReviewRepository reviewRepo;
+
         public SponsorshipController(
             IDirectoryEntryRepository entryRepo,
             ICategoryRepository categoryRepo,
@@ -70,7 +72,8 @@ namespace DirectoryManager.Web.Controllers
             ISponsoredListingOpeningNotificationRepository waitlistRepo,
             ISponsoredListingInvoiceRepository invoiceRepo,
             IUrlResolutionService urlResolver,
-            IDirectoryEntryAdditionalSubcategoryRepository additionalSubcategoryRepo)
+            IDirectoryEntryAdditionalSubcategoryRepository additionalSubcategoryRepo,
+            IDirectoryEntryReviewRepository reviewRepo)
         {
             this.entryRepo = entryRepo;
             this.categoryRepo = categoryRepo;
@@ -82,6 +85,7 @@ namespace DirectoryManager.Web.Controllers
             this.invoiceRepo = invoiceRepo;
             this.urlResolver = urlResolver;
             this.additionalSubcategoryRepo = additionalSubcategoryRepo;
+            this.reviewRepo = reviewRepo;
         }
 
         [HttpGet("")]
@@ -114,9 +118,9 @@ namespace DirectoryManager.Web.Controllers
                 vm.TotalCount = result.TotalCount;
                 vm.TotalPages = ComputePageCount(
                     result.TotalCount, SearchPageSize);
-                var activelySponsored = await this.sponsoredListingRepo.GetActivelySponsoredDirectoryEntryIdsAsync();
+                var ratings = await this.reviewRepo.GetAverageRatingsAsync(result.Items.Select(e => e.DirectoryEntryId).ToList());
                 vm.Results = result.Items
-                    .Select(e => this.ToSearchItem(e, activelySponsored)).ToList();
+                    .Select(e => this.ToSearchItem(e, ratings)).ToList();
             }
 
             vm.WaitlistBoard = await this.BuildWaitlistBoardAsync();
@@ -159,10 +163,10 @@ namespace DirectoryManager.Web.Controllers
                     return this.RedirectToAction(nameof(this.Search), new { q });
                 }
 
-                var activelySponsored = await this.sponsoredListingRepo.GetActivelySponsoredDirectoryEntryIdsAsync();
+                var ratings = await this.reviewRepo.GetAverageRatingsAsync(result.Items.Select(e => e.DirectoryEntryId).ToList());
                 var viaAdditional = await this.IdsWithOpenAdditionalSubcategoryAsync(result.Items);
                 vm.Results = result.Items
-                    .Select(e => this.ToSearchItem(e, activelySponsored, viaAdditional.Contains(e.DirectoryEntryId))).ToList();
+                    .Select(e => this.ToSearchItem(e, ratings, viaAdditional.Contains(e.DirectoryEntryId))).ToList();
             }
 
             return this.View("Search", vm);
@@ -591,9 +595,9 @@ namespace DirectoryManager.Web.Controllers
                 var result = await this.entryRepo.SearchAsync(q, page, SearchPageSize);
                 vm.TotalCount = result.TotalCount;
                 vm.TotalPages = ComputePageCount(result.TotalCount, SearchPageSize);
-                var activelySponsored = await this.sponsoredListingRepo.GetActivelySponsoredDirectoryEntryIdsAsync();
+                var ratings = await this.reviewRepo.GetAverageRatingsAsync(result.Items.Select(e => e.DirectoryEntryId).ToList());
                 vm.Results = result.Items
-                    .Select(e => this.ToSearchItem(e, activelySponsored)).ToList();
+                    .Select(e => this.ToSearchItem(e, ratings)).ToList();
             }
 
             await this.PopulateMainSponsorInventoryAsync(vm);
@@ -833,14 +837,14 @@ namespace DirectoryManager.Web.Controllers
 
         // Thin wrapper over the pure, unit-tested SponsorshipEligibilityHelper, plus the
         // per-subcategory kill-switch (Subcategory.SponsorshipDisabled), which wins over
-        // everything — including the grandfather clause — exactly as checkout enforces it.
+        // everything — exactly as checkout enforces it.
         private static (bool CanAdvertise, List<string> Reasons)
-            CheckEligibility(DirectoryEntry e, bool grandfathered, bool viaAdditionalSubcategory = false)
+            CheckEligibility(DirectoryEntry e, double? averageRating, bool viaAdditionalSubcategory = false)
         {
             var (ok, reasons) = SponsorshipEligibilityHelper.CheckEligibility(
                 e.DirectoryStatus,
                 e.CreateDate,
-                grandfathered,
+                averageRating,
                 CommonConstants.MinimumDaysListedBeforeSponsoring,
                 DateTime.UtcNow);
 
@@ -1025,10 +1029,10 @@ namespace DirectoryManager.Web.Controllers
         }
 
         private SponsorshipSearchItemVm ToSearchItem(
-            DirectoryEntry e, HashSet<int> activelySponsored, bool viaAdditionalSubcategory = false)
+            DirectoryEntry e, Dictionary<int, double> ratings, bool viaAdditionalSubcategory = false)
         {
             var (ok, reasons) = CheckEligibility(
-                e, activelySponsored.Contains(e.DirectoryEntryId), viaAdditionalSubcategory);
+                e, ratings.TryGetValue(e.DirectoryEntryId, out var avg) ? avg : null, viaAdditionalSubcategory);
             var cat = e.SubCategory?.Category?.Name ?? "";
             var sub = e.SubCategory?.Name ?? "";
 
@@ -1094,12 +1098,11 @@ namespace DirectoryManager.Web.Controllers
             var subId = entry.SubCategoryId;
             var catName = entry.SubCategory?.Category?.Name;
             var subName = entry.SubCategory?.Name;
-            var grandfathered = await this.sponsoredListingRepo
-                .HasActiveSponsorshipAsync(entry.DirectoryEntryId);
+            var averageRating = await this.reviewRepo.AverageRatingForEntryApprovedAsync(entry.DirectoryEntryId);
             var additionalRows = await this.additionalSubcategoryRepo.GetByDirectoryEntryIdAsync(entry.DirectoryEntryId);
             var onlyAdditional = SponsorshipEligibilityHelper.OnlyViaAdditionalSubcategory(
                 entry.SubCategory?.SponsorshipDisabled == true, additionalRows.Select(a => a.SubCategory));
-            var (canAdvertise, reasons) = CheckEligibility(entry, grandfathered, onlyAdditional);
+            var (canAdvertise, reasons) = CheckEligibility(entry, averageRating, onlyAdditional);
 
             var main = await this.BuildTypeOptionAsync(
                 entry,
@@ -1187,7 +1190,7 @@ namespace DirectoryManager.Web.Controllers
                 });
             }
 
-            var videoCheck = VideoSponsorEligibility.Check(entry, DateTime.UtcNow);
+            var videoCheck = VideoSponsorEligibility.Check(entry, averageRating, DateTime.UtcNow);
 
             return new SponsorshipOptionsVm
             {

@@ -122,6 +122,36 @@ namespace DirectoryManager.TermsWatcher.Tests
         }
 
         [Fact]
+        public async Task QueuedSubmission_CarriesEveryContactOfTheListing()
+        {
+            using var db = NewContext();
+            Seed(db);
+            db.DirectoryEntryContacts.Add(new DirectoryEntryContact { DirectoryEntryId = 1, SortOrder = 1, ContactType = ContactType.Discord, Value = "https://discord.gg/example", CreatedByUserId = "t" });
+            db.SaveChanges();
+            var site = new FakeSite { ["https://example-swap.test/"] = HomeV1 };
+            var ai = new FakeAi(needsUpdate: true);
+            await Runner(db, site, ai).RunAsync(default);
+            await MakeDueAsync(db);
+            site["https://example-swap.test/"] = HomeV1.Replace("We never ask for KYC or identity documents.", "We may ask for identity verification on flagged transactions.");
+            await Runner(db, site, ai).RunAsync(default);
+
+            Assert.Equal("https://discord.gg/example", Assert.Single((await db.Submissions.SingleAsync()).Contacts).Value);
+        }
+
+        [Fact]
+        public async Task NullCharactersInAPage_AreNotStored()
+        {
+            using var db = NewContext();
+            Seed(db);
+            var site = new FakeSite { ["https://example-swap.test/"] = HomeV1.Replace("We never ask for KYC", "We never\0 ask for KYC") };
+            await Runner(db, site, new FakeAi(needsUpdate: false)).RunAsync(default);
+
+            var sentences = (await db.ListingTermsSnapshots.SingleAsync()).Sentences;
+            Assert.Contains("ask for KYC", sentences);
+            Assert.DoesNotContain('\0', sentences!);
+        }
+
+        [Fact]
         public async Task FlaggedChange_DoesNotQueueASecondSubmission_WhenOneIsAlreadyPending()
         {
             using var db = NewContext();

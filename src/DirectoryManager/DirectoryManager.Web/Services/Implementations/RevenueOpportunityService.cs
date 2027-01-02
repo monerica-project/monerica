@@ -31,6 +31,8 @@ namespace DirectoryManager.Web.Services.Implementations
         private Dictionary<int, string>? catNames;
         private Dictionary<int, string>? subLabels;
 
+        private readonly IDirectoryEntryReviewRepository reviewRepo;
+
         public RevenueOpportunityService(
             IRevenueOpportunityRepository repo,
             IDirectoryEntryRepository entryRepo,
@@ -38,6 +40,7 @@ namespace DirectoryManager.Web.Services.Implementations
             ISubcategoryRepository subcategoryRepo,
             ISponsoredListingOpeningNotificationRepository waitlistRepo,
             ISponsorInterestLogRepository interestRepo,
+            IDirectoryEntryReviewRepository reviewRepo,
             IMemoryCache cache)
         {
             this.repo = repo;
@@ -46,6 +49,7 @@ namespace DirectoryManager.Web.Services.Implementations
             this.subcategoryRepo = subcategoryRepo;
             this.waitlistRepo = waitlistRepo;
             this.interestRepo = interestRepo;
+            this.reviewRepo = reviewRepo;
             this.cache = cache;
         }
 
@@ -127,6 +131,12 @@ namespace DirectoryManager.Web.Services.Implementations
             return rows.OrderByDescending(r => r.LastAttempt).ToList();
         }
 
+        /// <summary>The public waitlist page for one spot (the main sponsor waitlist has no type id).</summary>
+        public static string WaitlistPath(SponsorshipType type, int? scope) =>
+            type == SponsorshipType.MainSponsor || scope is null
+                ? $"/sponsorship/waitlist?type={type}"
+                : $"/sponsorship/waitlist?type={type}&typeId={scope}";
+
         public async Task<(List<RenewalRow> Expiring, List<RenewalRow> Lapsed)> GetRenewalsAsync(bool withWaitlist = true)
         {
             var now = DateTime.UtcNow;
@@ -149,6 +159,7 @@ namespace DirectoryManager.Web.Services.Implementations
 
                 var entry = g.Select(s => s.DirectoryEntry).FirstOrDefault(e => e != null);
                 var invoices = g.Select(s => s.SponsoredListingInvoice).Where(i => i != null).Select(i => i!).ToList();
+                var lastInvoice = invoices.OrderByDescending(i => i.CreateDate).FirstOrDefault();
                 var row = new RenewalRow
                 {
                     DirectoryEntryId = g.Key.DirectoryEntryId,
@@ -161,6 +172,9 @@ namespace DirectoryManager.Web.Services.Implementations
                     TotalPaidUsd = invoices.Where(i => i.Currency == Currency.USD).Sum(i => i.Amount),
                     Email = invoices.OrderByDescending(i => i.CreateDate).Select(i => i.Email).FirstOrDefault(e => !string.IsNullOrWhiteSpace(e)),
                     WaitlistCount = withWaitlist ? await this.WaitlistAsync(g.Key.SponsorshipType, g.Key.Scope) : 0,
+                    WaitlistPath = WaitlistPath(g.Key.SponsorshipType, g.Key.Scope),
+                    LastInvoiceId = lastInvoice?.SponsoredListingInvoiceId,
+                    LastInvoiceUtc = lastInvoice?.CreateDate,
                     HasOtherActiveSponsorship = isExpiring && all.Any(s => s.DirectoryEntryId == g.Key.DirectoryEntryId
                         && s.CampaignStartDate <= now && s.CampaignEndDate > now
                         && (s.SponsorshipType != g.Key.SponsorshipType || ScopeId(s.SponsorshipType, s.CategoryId, s.SubCategoryId) != g.Key.Scope)),
@@ -181,8 +195,14 @@ namespace DirectoryManager.Web.Services.Implementations
             var minListed = now.AddDays(-DirectoryManager.Common.Constants.IntegerConstants.MinimumDaysListedBeforeSponsoring);
             await this.EnsureNamesAsync();
 
-            return (await this.entryRepo.GetActiveEntriesByStatusAsync(DirectoryStatus.Verified))
+            var candidates = (await this.entryRepo.GetActiveEntriesByStatusAsync(DirectoryStatus.Verified))
                 .Where(e => !everPaid.Contains(e.DirectoryEntryId) && e.CreateDate <= minListed)
+                .ToList();
+            var ratings = await this.reviewRepo.GetAverageRatingsAsync(candidates.Select(e => e.DirectoryEntryId).ToList());
+
+            return candidates
+                .Where(e => DirectoryManager.Web.Helpers.SponsorshipEligibilityHelper.RatingAllowsSponsoring(
+                    ratings.TryGetValue(e.DirectoryEntryId, out var avg) ? avg : null))
                 .Select(e =>
                 {
                     views.TryGetValue(e.DirectoryEntryKey, out var v);

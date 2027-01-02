@@ -21,6 +21,7 @@ namespace DirectoryManager.Data.Enums
             Liquidity.OwnAndThirdParty,
             Liquidity.ThirdParty,
             Liquidity.VariesByProvider,
+            Liquidity.PeerToPeer,
         };
 
         /// <summary>Values offered as filter checkboxes — only the meaningful sources.</summary>
@@ -31,6 +32,7 @@ namespace DirectoryManager.Data.Enums
             Liquidity.OwnAndThirdParty,
             Liquidity.ThirdParty,
             Liquidity.VariesByProvider,
+            Liquidity.PeerToPeer,
         };
     }
 }

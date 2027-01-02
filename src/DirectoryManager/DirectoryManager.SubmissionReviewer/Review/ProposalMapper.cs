@@ -47,7 +47,10 @@ namespace DirectoryManager.SubmissionReviewer.Review
             s.ProposedSocial = ContactLink(p.Social, s.Social, s);
             s.ProposedMessenger = ContactLink(p.Messenger, s.Messenger, s);
             s.ProposedTags = Clean(p.Tags, 255) ?? s.Tags;
-            s.ProposedKycPolicy = ParseEnum<KycPolicy>(p.KycPolicy) ?? s.KycPolicy;
+
+            // "Not stated" never erases the label a listing already has: that takes evidence.
+            var kyc = ParseEnum<KycPolicy>(p.KycPolicy);
+            s.ProposedKycPolicy = kyc == null || (kyc == KycPolicy.NotStated && s.DirectoryEntryId != null) ? s.KycPolicy : kyc;
             s.ProposedLiquidity = ParseEnum<Liquidity>(p.Liquidity) ?? (s.Liquidity == Liquidity.Unknown ? null : s.Liquidity);
             s.ProposedRateType = ParseEnum<RateType>(p.RateType) ?? (s.RateType == RateType.Unknown ? null : s.RateType);
             s.ProposedSiteJavaScript = ParseEnum<SiteJavaScript>(p.SiteJavaScript) ?? (s.SiteJavaScript == SiteJavaScript.Unknown ? null : s.SiteJavaScript);

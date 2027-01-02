@@ -175,6 +175,14 @@ namespace DirectoryManager.Web.Controllers
                 model.SubmissionId = draft.SubmissionId;
             }
 
+            // The KYC label is the directory's call, not the submitter's: a visitor's posted label is
+            // dropped, and the page they link to is read instead.
+            if (!this.User.IsAdmin())
+            {
+                model.KycPolicy = null;
+                this.ModelState.Remove(nameof(model.KycPolicy));
+            }
+
             // Captcha is verified later, at the preview/confirm step (ConfirmAsync), so
             // a wrong answer never discards the changes the user entered on this page.
 
@@ -252,6 +260,22 @@ namespace DirectoryManager.Web.Controllers
                         "accepts Monero. Blockchain-explorer links and third-party pages are not accepted — " +
                         "remove it, or replace it with a page on " +
                         (UrlHelper.TryGetHost(model.Link) is { } h ? h : "the listed site") + ".");
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(model.KycPolicyUrl))
+            {
+                if (!UrlHelper.IsValidUrl(model.KycPolicyUrl))
+                {
+                    this.ModelState.AddModelError(nameof(model.KycPolicyUrl), "The KYC policy page is not a valid URL.");
+                }
+                else if (!new[] { model.Link, model.Link2, model.Link3 }
+                    .Where(l => !string.IsNullOrWhiteSpace(l))
+                    .Any(l => UrlHelper.HostsRelated(model.KycPolicyUrl, l)))
+                {
+                    this.ModelState.AddModelError(
+                        nameof(model.KycPolicyUrl),
+                        "The KYC policy page must be on the site itself, such as its terms, FAQ or AML/KYC page.");
                 }
             }
 
@@ -676,6 +700,13 @@ namespace DirectoryManager.Web.Controllers
             }
 
             await this.RefreshAutomatedSnapshotAsync(submission, ct);
+
+            // An edit that says nothing about contacts is shown with the listing's current ones, so
+            // saving this form can't remove any. In memory only.
+            if (!submission.HasContactsList && submission.DirectoryEntryId is int contactsEntryId)
+            {
+                SubmissionContactCarry.Fill(submission, await this.EntryContactsAsync(contactsEntryId, ct));
+            }
 
             // "Edit then approve" from the automated-review page: show the reviewer's suggested
             // version in the form (in memory only; the submitted fields stay as they are until saved,
@@ -1112,7 +1143,8 @@ namespace DirectoryManager.Web.Controllers
                 submission.TorPolicy = model.TorPolicy;
                 submission.OtherRestrictions = model.OtherRestrictions;
                 submission.Guarantees = model.Guarantees;
-                submission.Contacts = model.Contacts;
+                // Copied as stored: the list itself would turn "says nothing" into "no contacts".
+                submission.ContactsJson = model.ContactsJson;
 
                 if (model.SubmissionStatus is SubmissionStatus.Approved or SubmissionStatus.Rejected or SubmissionStatus.Spam)
                 {
@@ -1493,7 +1525,7 @@ namespace DirectoryManager.Web.Controllers
             // ---- A domain blocked after this draft was made is still refused. ----
             var confirmLinks = new List<string?>
             {
-                submission.Link, submission.Link2, submission.Link3, submission.ProofLink, submission.VideoLink, submission.SourceCodeLink,
+                submission.Link, submission.Link2, submission.Link3, submission.ProofLink, submission.KycPolicyUrl, submission.VideoLink, submission.SourceCodeLink,
                 submission.Social, submission.Messenger,
             };
             confirmLinks.AddRange(submission.RelatedLinks);
@@ -1820,6 +1852,7 @@ namespace DirectoryManager.Web.Controllers
                 (nameof(model.Link2), "Link 2", model.Link2),
                 (nameof(model.Link3), "Link 3", model.Link3),
                 (nameof(model.ProofLink), "Proof link", model.ProofLink),
+                (nameof(model.KycPolicyUrl), "KYC policy page", model.KycPolicyUrl),
                 (nameof(model.VideoLink), "Video link", model.VideoLink),
                 (nameof(model.SourceCodeLink), "Source code link", model.SourceCodeLink),
                 (nameof(model.RelatedLink1), "Related link 1", model.RelatedLink1),
@@ -2151,6 +2184,7 @@ namespace DirectoryManager.Web.Controllers
                 Tags = submission.Tags,
                 CountryCode = submission.CountryCode,
                 KycPolicy = submission.KycPolicy,
+                KycPolicyUrl = submission.KycPolicyUrl,
                 Liquidity = submission.Liquidity,
                 RateType = submission.RateType,
                 SiteJavaScript = submission.SiteJavaScript,
@@ -2266,6 +2300,7 @@ namespace DirectoryManager.Web.Controllers
 
             return new SubmissionPreviewModel
             {
+                KycPolicyUrl = submission.KycPolicyUrl,
                 ListingPath = "/site/" + StringHelpers.UrlKey(submission.Name ?? string.Empty),
                 CurrentListingPath = currentListingPath,
                 DirectoryEntryViewModel = new DirectoryEntryViewModel
@@ -3024,7 +3059,10 @@ namespace DirectoryManager.Web.Controllers
                 NoteToAdmin = model.NoteToAdmin,
                 Tags = model.Tags?.Trim(),
                 CountryCode = model.CountryCode,
-                KycPolicy = model.KycPolicy,
+
+                // Set by the directory from the linked policy page, never by the submitter.
+                KycPolicy = this.User.IsAdmin() ? model.KycPolicy : null,
+                KycPolicyUrl = string.IsNullOrWhiteSpace(model.KycPolicyUrl) ? null : model.KycPolicyUrl.Trim(),
                 Liquidity = model.Liquidity,
                 RateType = model.RateType,
                 SiteJavaScript = model.SiteJavaScript,
@@ -3117,6 +3155,7 @@ namespace DirectoryManager.Web.Controllers
             existingSubmission.SuggestedSubCategory = submissionModel.SuggestedSubCategory;
             existingSubmission.CountryCode = submissionModel.CountryCode;
             existingSubmission.KycPolicy = submissionModel.KycPolicy;
+            existingSubmission.KycPolicyUrl = submissionModel.KycPolicyUrl;
             existingSubmission.Liquidity = submissionModel.Liquidity;
             existingSubmission.RateType = submissionModel.RateType;
             existingSubmission.SiteJavaScript = submissionModel.SiteJavaScript;
@@ -3333,9 +3372,10 @@ namespace DirectoryManager.Web.Controllers
                 }
             }
 
-            // KYC policy — nullable; null means "Not Stated". Any change (including to or
-            // from Not Stated) is a real edit, so a KYC-only change still queues a submission.
-            if (existingEntry.KycPolicy != model.KycPolicy)
+            // KYC policy: only an admin sets the label (null means "Not Stated"). A visitor asks for a
+            // KYC change by linking the policy page, so a link on its own still queues a submission.
+            if (!string.IsNullOrWhiteSpace(model.KycPolicyUrl)
+                || (this.User.IsAdmin() && existingEntry.KycPolicy != model.KycPolicy))
             {
                 return true;
             }

@@ -23,6 +23,17 @@ namespace DirectoryManager.Web.Tests.Helpers
         }
 
         [Fact]
+        public void KeepProtected_PublicEditCannotSetTheKycLabel()
+        {
+            var entry = Entry();
+            entry.KycPolicy = KycPolicy.ShotgunKyc;
+            var sub = new Submission { KycPolicy = KycPolicy.GuaranteedNoKyc, KycPolicyUrl = "https://xmr2cex.com/terms" };
+            SubmissionProtectedFields.KeepProtected(sub, entry);
+            Assert.Equal(KycPolicy.ShotgunKyc, sub.KycPolicy);
+            Assert.Equal("https://xmr2cex.com/terms", sub.KycPolicyUrl);
+        }
+
+        [Fact]
         public void KeepProtected_PublicEditCannotClearKey()
         {
             var sub = new Submission { PgpKey = string.Empty };
@@ -84,6 +95,49 @@ namespace DirectoryManager.Web.Tests.Helpers
             Assert.Equal(4, changes.Count);
             Assert.Contains(changes, c => c.Contains("REPLACED"));
             Assert.Contains(changes, c => c.Contains("Scam"));
+        }
+
+        [Fact]
+        public void OldContactColumns_CatchingUpWithTheListingsOwnList_IsNotAChange()
+        {
+            var (entry, sub, contacts) = StaleColumns();
+            Assert.Empty(SubmissionProtectedFields.SensitiveChanges(entry, sub, contacts));
+        }
+
+        [Theory]
+        [InlineData("https://t.me/shop https://t.me/shopnews https://t.me/imposter")]
+        [InlineData("https://t.me/imposter")]
+        public void OldContactColumns_WithAnAddressNewToTheListing_AreStillFlagged(string messenger)
+        {
+            var (entry, sub, contacts) = StaleColumns();
+            sub.Messenger = messenger;
+            Assert.Contains(SubmissionProtectedFields.SensitiveChanges(entry, sub, contacts), c => c.Contains("imposter"));
+        }
+
+        [Fact]
+        public void RemovedContact_IsStillFlagged()
+        {
+            var (entry, sub, contacts) = StaleColumns();
+            sub.Contacts = contacts.Take(1).ToList();
+            sub.Messenger = "https://t.me/shop";
+            Assert.Contains(SubmissionProtectedFields.SensitiveChanges(entry, sub, contacts), c => c.Contains("shopnews"));
+        }
+
+        private static (DirectoryEntry Entry, Submission Sub, List<ContactItem> Contacts) StaleColumns()
+        {
+            var contacts = new List<ContactItem>
+            {
+                new() { Type = ContactType.Telegram, Value = "https://t.me/shop" },
+                new() { Type = ContactType.Telegram, Value = "https://t.me/shopnews" },
+            };
+            var entry = Entry();
+            entry.Messenger = "https://t.me/shopnews";
+            var sub = new Submission
+            {
+                Link = entry.Link, Email = entry.Email, PgpKey = entry.PgpKey, DirectoryStatus = entry.DirectoryStatus,
+                Messenger = "https://t.me/shop https://t.me/shopnews", Contacts = contacts,
+            };
+            return (entry, sub, contacts);
         }
 
         [Fact]

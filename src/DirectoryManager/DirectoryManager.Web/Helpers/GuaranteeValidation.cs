@@ -53,6 +53,14 @@ namespace DirectoryManager.Web.Helpers
                     }
                 }
 
+                if (hasLink && BlockExplorerLinks.IsMatch(g.Link))
+                {
+                    modelState.AddModelError(
+                        $"Guarantees[{i}].Link",
+                        $"Guarantee {i + 1}: blockchain explorer links are not accepted. A transaction or wallet address does not show who holds the deposit. " +
+                        "Link to the page where a third party (for example a forum or a guarantor) confirms it.");
+                }
+
                 if (hasLink && !hasAmount)
                 {
                     modelState.AddModelError($"Guarantees[{i}].Amount", $"Guarantee {i + 1}: enter a deposit amount (a link needs an amount).");

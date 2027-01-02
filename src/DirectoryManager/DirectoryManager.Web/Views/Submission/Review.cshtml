@@ -243,6 +243,21 @@ else
                 <option value="@((int)kp)" selected="@(Model.KycPolicy == kp)">@EnumHelper.GetDescription(kp)</option>
             }
         </select>
+        <small class="form-text text-muted">
+            Policy page from the submitter:
+            @if (string.IsNullOrWhiteSpace(Model.KycPolicyUrl))
+            {
+                <span>none given</span>
+            }
+            else
+            {
+                <a href="@Model.KycPolicyUrl" target="_blank" rel="noopener noreferrer nofollow">@Model.KycPolicyUrl</a>
+            }
+            @if (Model.ProposedKycPolicy is KycPolicy suggestedKyc)
+            {
+                <br /><span>AI review suggests: <b>@EnumHelper.GetDescription(suggestedKyc)</b></span>
+            }
+        </small>
     </div>
 
     <div class="form-group">

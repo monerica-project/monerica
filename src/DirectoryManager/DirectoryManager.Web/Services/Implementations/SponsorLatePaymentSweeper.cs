@@ -13,8 +13,8 @@ namespace DirectoryManager.Web.Services.Implementations
     {
         public static readonly TimeSpan Interval = TimeSpan.FromMinutes(5);
 
-        // Timer (15 min) + grace (60 min) + time to confirm, with room to spare.
-        public static readonly TimeSpan Window = TimeSpan.FromHours(6);
+        // Timer (15 min) + grace (24 h) + time to confirm, with room to spare.
+        public static readonly TimeSpan Window = TimeSpan.FromHours(30);
         private static readonly TimeSpan StartDelay = TimeSpan.FromSeconds(75);
 
         private readonly IServiceScopeFactory scopes;

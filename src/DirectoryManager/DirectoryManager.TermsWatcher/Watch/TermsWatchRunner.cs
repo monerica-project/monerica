@@ -200,7 +200,17 @@ namespace DirectoryManager.TermsWatcher.Watch
                         snap.Fingerprint = fingerprint;
                     }
 
-                    await this.db.SaveChangesAsync(ct);
+                    try
+                    {
+                        await this.db.SaveChangesAsync(ct);
+                    }
+                    catch (DbUpdateException ex)
+                    {
+                        // One listing that can't be saved must not stop the check of all the others.
+                        this.db.ChangeTracker.Clear();
+                        Console.WriteLine($"  [{entry.DirectoryEntryId}] {entry.Name}: not saved: {ex.GetBaseException().Message}");
+                    }
+
                     done++;
                 }
 
@@ -242,7 +252,9 @@ namespace DirectoryManager.TermsWatcher.Watch
                 }
             }
 
+            // A page can contain NUL characters, which the database refuses to store.
             var distinct = sentences
+                .Select(s => s.Replace("\0", string.Empty, StringComparison.Ordinal))
                 .GroupBy(TermsSignalText.Normalize, StringComparer.Ordinal)
                 .Select(g => g.First())
                 .OrderBy(TermsSignalText.Normalize, StringComparer.Ordinal)
@@ -297,6 +309,8 @@ namespace DirectoryManager.TermsWatcher.Watch
                 .OrderBy(g => g.SortOrder).ThenBy(g => g.DirectoryEntryGuaranteeId)
                 .Select(g => new GuaranteeItem { Link = g.Link, Amount = g.Amount, Currency = g.Currency })
                 .ToListAsync(ct);
+
+            await SubmissionContactCarry.FillFromListingAsync(this.db, submission, ct);
 
             submission.NoteToAdmin = TermsSubmissionBuilder.NoteToAdmin(verdict.Summary, changes, ignored);
             submission.SubCategory = null;

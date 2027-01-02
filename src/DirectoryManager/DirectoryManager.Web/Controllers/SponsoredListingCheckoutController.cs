@@ -52,6 +52,13 @@ namespace DirectoryManager.Web.Controllers
         private readonly IDirectoryEntryAdditionalSubcategoryRepository? additionalSubcategoryRepo;
         private readonly ISponsorLatePaymentService? latePayments;
 
+        private static readonly string NotEligibleMessage =
+            "To sponsor, a listing must be Verified, listed in the directory for at least " +
+            $"{DirectoryManager.Common.Constants.IntegerConstants.MinimumDaysListedBeforeSponsoring} days and, if it has reviews, " +
+            $"rated {DirectoryManager.Common.Constants.IntegerConstants.MinimumRatingToSponsor}.0 or higher. This applies to renewals too.";
+
+        private readonly IDirectoryEntryReviewRepository reviewRepository;
+
         public SponsoredListingCheckoutController(
             ISubcategoryRepository subCategoryRepository,
             ICategoryRepository categoryRepository,
@@ -66,6 +73,7 @@ namespace DirectoryManager.Web.Controllers
             ICacheService cacheService,
             ISponsoredListingActivator activator,
             ILogger<SponsoredListingCheckoutController> logger,
+            IDirectoryEntryReviewRepository reviewRepository,
             IDirectoryEntryAdditionalSubcategoryRepository? additionalSubcategoryRepo = null,
             ISponsorLatePaymentService? latePayments = null)
             : base(cache)
@@ -82,6 +90,7 @@ namespace DirectoryManager.Web.Controllers
             this.cacheService = cacheService;
             this.activator = activator;
             this.logger = logger;
+            this.reviewRepository = reviewRepository;
             this.additionalSubcategoryRepo = additionalSubcategoryRepo;
             this.latePayments = latePayments;
         }
@@ -130,13 +139,10 @@ namespace DirectoryManager.Web.Controllers
                 return subcatBlocked;
             }
 
-            // Grandfather clause: a CURRENTLY ACTIVE sponsor can extend / re-sponsor even if the
-            // listing no longer meets the standard requirements. A lapsed or refunded past buyer
-            // is NOT grandfathered.
-            if (!this.IsEligibleToSponsor(entry)
-                && !await this.sponsoredListingRepository.HasActiveSponsorshipAsync(entry.DirectoryEntryId))
+            // Same rule for new sponsors and renewals: Verified, listed long enough, rated well enough.
+            if (!await this.IsEligibleToSponsorAsync(entry).ConfigureAwait(false))
             {
-                return this.BadRequest(new { Error = $"To sponsor, a listing must be Verified and listed in the directory for at least {DirectoryManager.Common.Constants.IntegerConstants.MinimumDaysListedBeforeSponsoring} days." });
+                return this.BadRequest(new { Error = NotEligibleMessage });
             }
 
             var typeIdForGroup = SponsoredListingCheckoutHelper.ResolveTypeIdForGroup(sponsorshipType, entry, subCategoryId, categoryId);
@@ -274,13 +280,10 @@ namespace DirectoryManager.Web.Controllers
                 return subcatBlocked;
             }
 
-            // Grandfather clause: a CURRENTLY ACTIVE sponsor can extend / re-sponsor even if the
-            // listing no longer meets the standard requirements. A lapsed or refunded past buyer
-            // is NOT grandfathered.
-            if (!this.IsEligibleToSponsor(entry)
-                && !await this.sponsoredListingRepository.HasActiveSponsorshipAsync(entry.DirectoryEntryId))
+            // Same rule for new sponsors and renewals: Verified, listed long enough, rated well enough.
+            if (!await this.IsEligibleToSponsorAsync(entry).ConfigureAwait(false))
             {
-                return this.BadRequest(new { Error = $"To sponsor, a listing must be Verified and listed in the directory for at least {DirectoryManager.Common.Constants.IntegerConstants.MinimumDaysListedBeforeSponsoring} days." });
+                return this.BadRequest(new { Error = NotEligibleMessage });
             }
 
             var typeIdForGroup = SponsoredListingCheckoutHelper.ResolveTypeIdForGroup(sponsorshipType, entry, null, null);
@@ -1195,10 +1198,9 @@ namespace DirectoryManager.Web.Controllers
 
             // Same eligibility rule as the first checkout steps, re-checked here so nobody can skip
             // straight to the final confirm for a listing that may not sponsor.
-            if (!this.IsEligibleToSponsor(entry)
-                && !await this.sponsoredListingRepository.HasActiveSponsorshipAsync(entry.DirectoryEntryId).ConfigureAwait(false))
+            if (!await this.IsEligibleToSponsorAsync(entry).ConfigureAwait(false))
             {
-                return ConfirmValidationResult.Fail(this.BadRequest(new { Error = $"To sponsor, a listing must be Verified and listed in the directory for at least {DirectoryManager.Common.Constants.IntegerConstants.MinimumDaysListedBeforeSponsoring} days." }));
+                return ConfirmValidationResult.Fail(this.BadRequest(new { Error = NotEligibleMessage }));
             }
 
             var offer = scopedOffer;
@@ -2175,8 +2177,7 @@ namespace DirectoryManager.Web.Controllers
         // null when sponsorship is allowed. Sponsorship is allowed by default — an admin turns
         // it off per subcategory on the subcategory edit page for ones that are a potential issue.
         // Null when this listing may sponsor right now; otherwise the response to return.
-        // Kill-switch first, then the eligibility rule (Verified + listed long enough), with the
-        // grandfather clause for a CURRENTLY active sponsor.
+        // Kill-switch first, then the eligibility rule.
         private async Task<IActionResult?> CannotSponsorAsync(DirectoryEntry entry)
         {
             var subcatBlocked = this.BlockedBySubcategorySponsorship(entry);
@@ -2185,10 +2186,9 @@ namespace DirectoryManager.Web.Controllers
                 return subcatBlocked;
             }
 
-            if (!this.IsEligibleToSponsor(entry)
-                && !await this.sponsoredListingRepository.HasActiveSponsorshipAsync(entry.DirectoryEntryId).ConfigureAwait(false))
+            if (!await this.IsEligibleToSponsorAsync(entry).ConfigureAwait(false))
             {
-                return this.BadRequest(new { Error = $"To sponsor, a listing must be Verified and listed in the directory for at least {DirectoryManager.Common.Constants.IntegerConstants.MinimumDaysListedBeforeSponsoring} days." });
+                return this.BadRequest(new { Error = NotEligibleMessage });
             }
 
             return null;
@@ -2208,25 +2208,34 @@ namespace DirectoryManager.Web.Controllers
             return this.View("SponsorshipNotAllowed");
         }
 
-        // Sponsorship eligibility: a listing must be Verified AND have been in the directory for
-        // at least the required number of months. Both conditions are required.
-        // Verified + listed long enough (current sponsors are allowed separately by each caller).
-        private bool IsEligibleToSponsor(DirectoryEntry entry) =>
+        // Sponsorship eligibility (see SponsorshipEligibilityHelper): Verified + listed long enough +
+        // at least the minimum rating when it has reviews. Renewals follow the same rule.
+        private static bool IsEligibleToSponsor(DirectoryEntry entry, double? averageRating) =>
             SponsorshipEligibilityHelper.CanBuy(
                 entry.DirectoryStatus,
                 entry.CreateDate,
-                isActiveSponsor: false,
+                averageRating,
                 DirectoryManager.Common.Constants.IntegerConstants.MinimumDaysListedBeforeSponsoring,
                 DateTime.UtcNow);
 
+        private async Task<bool> IsEligibleToSponsorAsync(DirectoryEntry entry) =>
+            IsEligibleToSponsor(
+                entry,
+                await this.reviewRepository.AverageRatingForEntryApprovedAsync(entry.DirectoryEntryId).ConfigureAwait(false));
+
+        private async Task<IEnumerable<DirectoryEntry>> EligibleAdvertisersAsync()
+        {
+            var all = (await this.directoryEntryRepository.GetAllowableAdvertisers().ConfigureAwait(false)).ToList();
+            var ratings = await this.reviewRepository
+                .GetAverageRatingsAsync(all.Select(e => e.DirectoryEntryId).ToList()).ConfigureAwait(false);
+            return all.Where(e => IsEligibleToSponsor(e, ratings.TryGetValue(e.DirectoryEntryId, out var r) ? r : null)).ToList();
+        }
+
         private async Task<IEnumerable<DirectoryEntry>> FilterEntriesForSelectionAsync(int? subCategoryId, int? categoryId)
         {
-            // Only surface listings that meet the sponsorship requirements (Verified + listed
-            // long enough) OR are currently active sponsors (who may extend/re-sponsor), so the
-            // public selection list never offers a truly ineligible entry.
-            var activelySponsored = await this.sponsoredListingRepository.GetActivelySponsoredDirectoryEntryIdsAsync();
-            var entries = (await this.directoryEntryRepository.GetAllowableAdvertisers())
-                .Where(e => this.IsEligibleToSponsor(e) || activelySponsored.Contains(e.DirectoryEntryId));
+            // Only surface listings that meet the sponsorship requirements, so the public selection
+            // list never offers an ineligible entry.
+            var entries = await this.EligibleAdvertisersAsync().ConfigureAwait(false);
             if (subCategoryId.HasValue)
             {
                 entries = await this.InSubcategoryIncludingAdditionalAsync(entries.ToList(), subCategoryId.Value).ConfigureAwait(false);
@@ -2246,9 +2255,7 @@ namespace DirectoryManager.Web.Controllers
 
         private async Task<IEnumerable<DirectoryEntry>> FilterEntriesByScopeAsync(SponsorshipType type, int typeId)
         {
-            var activelySponsored = await this.sponsoredListingRepository.GetActivelySponsoredDirectoryEntryIdsAsync().ConfigureAwait(false);
-            var entries = (await this.directoryEntryRepository.GetAllowableAdvertisers().ConfigureAwait(false))
-                .Where(e => this.IsEligibleToSponsor(e) || activelySponsored.Contains(e.DirectoryEntryId));
+            var entries = await this.EligibleAdvertisersAsync().ConfigureAwait(false);
             if (type == SponsorshipType.SubcategorySponsor)
             {
                 entries = await this.InSubcategoryIncludingAdditionalAsync(entries.ToList(), typeId).ConfigureAwait(false);

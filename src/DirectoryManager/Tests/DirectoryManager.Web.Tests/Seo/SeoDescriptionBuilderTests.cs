@@ -42,6 +42,16 @@ namespace DirectoryManager.Web.Tests.Seo
         }
 
         [Fact]
+        public void PeerToPeerLiquidity_IsShownOfferedAndExplained()
+        {
+            Assert.True(Liquidity.PeerToPeer.IsPubliclyShown());
+            Assert.Contains(Liquidity.PeerToPeer, LiquidityExtensions.Selectable);
+            Assert.Contains(Liquidity.PeerToPeer, LiquidityExtensions.Filterable);
+            Assert.Equal("liquidity-peer-to-peer", DirectoryManager.Web.Helpers.FaqAnchorHelper.LiquidityAnchor(Liquidity.PeerToPeer));
+            Assert.NotEmpty(DirectoryManager.Web.Helpers.FilterOptionTooltips.For(Liquidity.PeerToPeer));
+        }
+
+        [Fact]
         public void Listing_ShowsLiquidityTorAndI2P()
         {
             var facts = Trocador();

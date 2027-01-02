@@ -49,6 +49,11 @@
     <p><b>KYC Policy:</b> @DirectoryManager.Utilities.Helpers.EnumHelper.GetDescription(Model.DirectoryEntryViewModel.KycPolicy.Value)</p>
 }
 
+@if (!string.IsNullOrWhiteSpace(Model.KycPolicyUrl))
+{
+    <p><b>KYC policy page:</b> @Model.KycPolicyUrl <span class="text-muted">(we set the KYC label from this page)</span></p>
+}
+
 @if (DirectoryManager.Data.Enums.SiteJavaScriptExtensions.IsShown(Model.DirectoryEntryViewModel.SiteJavaScript))
 {
     <p><b>JavaScript:</b> @DirectoryManager.Utilities.Helpers.EnumHelper.GetDescription(Model.DirectoryEntryViewModel.SiteJavaScript)</p>

@@ -57,6 +57,39 @@ namespace DirectoryManager.Web.Tests.Validation
             Assert.True(ms.IsValid);
         }
 
+        [Theory] // SAD: a transaction or wallet address does not show who holds the deposit.
+        [InlineData("https://xmrchain.net/tx/dda4b68058e1d79bf229ad44654011420e6125a54df88a022a19373c108d5f75")]
+        [InlineData("https://moneroblocks.info/tx/9174a4194d14d2dd45bb707b248c54988fd4b49e0bc028d90aa18da1d3ed65bf")]
+        [InlineData("https://bscscan.com/tx/0x6b109235befcb37889ebeea4f872102fff017b9ccdd5e29ffc77bffcb10e8875")]
+        [InlineData("https://mempool.space/tx/c98c62fedc622b41f07925deecef81ff49499cd2e681b0db8b728a45a4523c1f?mode=details")]
+        [InlineData("https://www.blockchain.com/explorer/addresses/btc/1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")]
+        [InlineData("https://MEMPOOL.SPACE/address/1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")]
+        [InlineData("https://tronscan.org/#/transaction/853793d552635f533aa982b92b35b00e63a1c14e526154563a56315263547856")]
+        [InlineData("https://explorer.unknown-coin.example/something")]
+        [InlineData("https://unknown.example/address/1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")]
+        [InlineData("http://exampleonionaddress.onion/tx/c98c62fedc622b41f07925deecef81ff49499cd2e681b0db8b728a45a4523c1f")]
+        public void BlockExplorerLink_IsInvalid(string guaranteeLink)
+        {
+            var ms = Validate(new GuaranteeItem { Link = guaranteeLink, Amount = 1000m });
+
+            Assert.False(ms.IsValid);
+            Assert.Contains("blockchain explorer", ms["Guarantees[0].Link"]!.Errors[0].ErrorMessage);
+        }
+
+        [Theory] // HAPPY: the third-party sites listings use today are not mistaken for explorers.
+        [InlineData("https://orangefren.com/guarantee")]
+        [InlineData("https://cyphergoat.com/partners/example")]
+        [InlineData("https://antikyc.io/exchange/example")]
+        [InlineData("https://kycnone.com/service/example")]
+        [InlineData("https://bitcointalk.org/index.php?topic=5500000.msg65000000#msg65000000")]
+        [InlineData("https://forum.exploit.in/topic/123456/")]
+        [InlineData("https://kycless.cc/escrow")]
+        [InlineData("https://xmr.club/services/example")]
+        public void KnownGuarantorLink_IsValid(string guaranteeLink)
+        {
+            Assert.True(Validate(new GuaranteeItem { Link = guaranteeLink, Amount = 1000m }).IsValid);
+        }
+
         [Fact] // HAPPY: blank rows are ignored (guarantees are optional).
         public void EmptyRows_AreIgnored()
         {

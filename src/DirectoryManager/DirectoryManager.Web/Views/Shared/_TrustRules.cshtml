@@ -1,0 +1,63 @@
+@model string
+@using DirectoryManager.Common.Constants
+@inject DirectoryManager.Web.Services.Interfaces.IUrlResolutionService TrustUrls
+@*
+    What a listing must meet to sponsor. One place for the wording, so every page says the same
+    thing checkout enforces (SponsorshipEligibilityHelper). Model:
+      "visitor" = for people deciding whether to trust a sponsor
+      "buyer"   = for people who want to sponsor
+      "line"    = one quiet line under the Main Sponsors heading
+    Class names avoid "sponsor"/"ad" on purpose: ad blockers hide those.
+*@
+@{
+    var days = IntegerConstants.MinimumDaysListedBeforeSponsoring;
+    var rating = IntegerConstants.MinimumRatingToSponsor + ".0";
+    var buyer = Model == "buyer";
+}
+@if (Model == "line")
+{
+    <p class="spots-note">
+        &#9989; Every sponsor must be Verified, listed here @days+ days and, if reviewed, rated @rating or higher.
+        <a class="no-app-link" href="@TrustUrls.ResolveToRoot("/sponsors")">Our sponsor rules</a>
+    </p>
+}
+else
+{
+    <style>
+        .trust-rules { border: 1px solid var(--border-strong); border-radius: var(--radius); padding: .9rem 1rem; margin: 14px 0; }
+        .trust-rules h2 { margin: 0 0 .7rem; font-size: 1.2rem; }
+        .trust-rules ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 22px; }
+        .trust-rules li { margin: 0; padding: 0 0 0 12px; border-left: 2px solid #3fb950; line-height: 1.5; }
+        .trust-rules li strong { display: block; }
+        .trust-rules li span { font-size: .92rem; color: var(--fg-muted); }
+        .trust-rules > p { margin: .8rem 0 0; font-size: .92rem; }
+    </style>
+    <section class="trust-rules">
+        <h2>@(buyer ? "Who can sponsor" : "Sponsors have to earn it first")</h2>
+        <ul>
+            <li>
+                <strong>&#9989; Verified status</strong>
+                <span>@(buyer ? "Your listing must be in good standing, with the green checkmark." : "In good standing, with the green checkmark.") No other status qualifies.</span>
+            </li>
+            <li>
+                <strong>Listed here @days+ days</strong>
+                <span>Time in this directory, not just time in business.</span>
+            </li>
+            <li>
+                <strong>Rated @rating or higher</strong>
+                <span>An average below @rating out of 5 disqualifies it. Having no reviews yet is fine.</span>
+            </li>
+        </ul>
+        <p>
+            @if (buyer)
+            {
+                <text>All are required, for new sponsors and renewals, with no exceptions.</text>
+            }
+            else
+            {
+                <text>No one can buy or renew a sponsorship without meeting these. Sponsors still pay for their spot, so it isn't an endorsement.</text>
+            }
+            <a class="no-app-link" href="@TrustUrls.ResolveToRoot("/how-we-verify#sponsors")">How we verify &rarr;</a>
+        </p>
+    </section>
+}

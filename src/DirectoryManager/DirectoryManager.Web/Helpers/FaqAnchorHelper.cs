@@ -28,6 +28,7 @@ namespace DirectoryManager.Web.Helpers
             Liquidity.OwnAndThirdParty => "liquidity-own-third-party",
             Liquidity.ThirdParty => "liquidity-third-party",
             Liquidity.VariesByProvider => "liquidity-varies",
+            Liquidity.PeerToPeer => "liquidity-peer-to-peer",
             _ => "liquidity",
         };
 

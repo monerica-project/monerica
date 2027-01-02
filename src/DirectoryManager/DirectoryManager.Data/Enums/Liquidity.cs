@@ -8,7 +8,7 @@ namespace DirectoryManager.Data.Enums
     /// <see cref="Unknown"/> (0) is the reserved default for rows that predate this field.
     /// <see cref="NotApplicable"/> is the form default and what most listings are set to. Only
     /// <see cref="Own"/> / <see cref="Mixed"/> / <see cref="OwnAndThirdParty"/> / <see cref="ThirdParty"/> /
-    /// <see cref="VariesByProvider"/> are shown publicly — Unknown and NotApplicable render nothing on the listing page.
+    /// <see cref="VariesByProvider"/> / <see cref="PeerToPeer"/> are shown publicly — Unknown and NotApplicable render nothing on the listing page.
     /// </para>
     /// </summary>
     public enum Liquidity
@@ -32,5 +32,12 @@ namespace DirectoryManager.Data.Enums
 
         [Description("Own & Third-Party")]
         OwnAndThirdParty = 6,
+
+        /// <summary>
+        /// Other users supply the coins and trade with each other directly (atomic swaps, for example);
+        /// the service itself is never the other side of the trade.
+        /// </summary>
+        [Description("Peer-to-Peer")]
+        PeerToPeer = 7,
     }
 }

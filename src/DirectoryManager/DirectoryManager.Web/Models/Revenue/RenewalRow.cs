@@ -23,6 +23,13 @@ namespace DirectoryManager.Web.Models.Revenue
 
         public int WaitlistCount { get; set; }
 
+        /// <summary>Waitlist page for this exact spot.</summary>
+        public string WaitlistPath { get; set; } = string.Empty;
+
+        public int? LastInvoiceId { get; set; }
+
+        public DateTime? LastInvoiceUtc { get; set; }
+
         public bool HasOtherActiveSponsorship { get; set; }
     }
 }

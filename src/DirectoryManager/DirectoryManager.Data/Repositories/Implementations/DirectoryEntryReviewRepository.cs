@@ -574,6 +574,11 @@ namespace DirectoryManager.Data.Repositories.Implementations
                 .ToList();
         }
 
+        public async Task<Dictionary<int, double>> GetAverageRatingsAsync(IReadOnlyCollection<int> directoryEntryIds) =>
+            (await this.GetRatingSummariesAsync(directoryEntryIds).ConfigureAwait(false))
+                .Where(x => x.Value.ReviewCount > 0)
+                .ToDictionary(x => x.Key, x => x.Value.AvgRating);
+
         public async Task<Dictionary<int, RatingSummaryDto>> GetRatingSummariesAsync(IReadOnlyCollection<int> directoryEntryIds)
         {
             if (directoryEntryIds == null || directoryEntryIds.Count == 0)

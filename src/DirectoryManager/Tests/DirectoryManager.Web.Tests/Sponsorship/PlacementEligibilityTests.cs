@@ -15,8 +15,8 @@ namespace DirectoryManager.Web.Tests.Sponsorship
 
         private static (bool Eligible, string? Reason) Check(
             SponsorshipType type, int? typeId, DirectoryStatus status = DirectoryStatus.Verified, DateTime? created = null,
-            bool mainOff = false, bool active = false, params (int, bool)[] alts) =>
-            SponsorshipEligibilityHelper.ForPlacement(type, typeId, status, created ?? Old, Vps, Hosting, mainOff, alts, active, Min, Now);
+            bool mainOff = false, double? rating = null, params (int, bool)[] alts) =>
+            SponsorshipEligibilityHelper.ForPlacement(type, typeId, status, created ?? Old, Vps, Hosting, mainOff, alts, rating, Min, Now);
 
         [Fact]
         public void VerifiedOldListing_InItsCategory_IsEligible() =>
@@ -31,13 +31,21 @@ namespace DirectoryManager.Web.Tests.Sponsorship
         }
 
         [Fact]
-        public void NotVerified_IsNot_UnlessActiveSponsor()
+        public void NotVerified_IsNot()
         {
             Assert.Equal("Admitted", Check(SponsorshipType.MainSponsor, null, DirectoryStatus.Admitted).Reason);
             // Questionable / Scam: the status alone is the reason (time listed is irrelevant).
             Assert.Equal("Scam", Check(SponsorshipType.MainSponsor, null, DirectoryStatus.Scam, Now.AddDays(-30)).Reason);
             Assert.Equal("Questionable", Check(SponsorshipType.MainSponsor, null, DirectoryStatus.Questionable, Now.AddDays(-30)).Reason);
-            Assert.True(Check(SponsorshipType.MainSponsor, null, DirectoryStatus.Admitted, active: true).Eligible);
+        }
+
+        [Fact]
+        public void LowRating_IsNot_AndSaysTheRating()
+        {
+            var r = Check(SponsorshipType.MainSponsor, null, rating: 2.96);
+            Assert.False(r.Eligible);
+            Assert.Equal("rated 2.96", r.Reason);
+            Assert.True(Check(SponsorshipType.MainSponsor, null, rating: 3.0).Eligible);
         }
 
         [Fact]

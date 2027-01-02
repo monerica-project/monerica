@@ -46,6 +46,8 @@ namespace DirectoryManager.Web.Controllers
         private readonly ICacheService cacheService;
         private readonly ILogger<VideoSponsorshipController> logger;
 
+        private readonly IDirectoryEntryReviewRepository reviewRepository;
+
         public VideoSponsorshipController(
             IMemoryCache cache,
             IVideoSponsorshipRepository repository,
@@ -54,6 +56,7 @@ namespace DirectoryManager.Web.Controllers
             IVideoSponsorPaymentGateway gateway,
             IVideoSponsorOrderProcessor orderProcessor,
             ICacheService cacheService,
+            IDirectoryEntryReviewRepository reviewRepository,
             ILogger<VideoSponsorshipController> logger)
             : base(cache)
         {
@@ -64,6 +67,7 @@ namespace DirectoryManager.Web.Controllers
             this.orderProcessor = orderProcessor;
             this.cacheService = cacheService;
             this.logger = logger;
+            this.reviewRepository = reviewRepository;
         }
 
         // =====================================================================
@@ -193,12 +197,13 @@ namespace DirectoryManager.Web.Controllers
             {
                 var result = await this.entryRepository.SearchAsync(q, page, SearchPageSize);
                 var now = DateTime.UtcNow;
+                var ratings = await this.reviewRepository.GetAverageRatingsAsync(result.Items.Select(e => e.DirectoryEntryId).ToList());
 
                 vm.TotalCount = result.TotalCount;
                 vm.TotalPages = (int)Math.Ceiling(result.TotalCount / (double)SearchPageSize);
                 vm.Results = result.Items.Select(e =>
                 {
-                    var (can, reasons) = VideoSponsorEligibility.Check(e, now);
+                    var (can, reasons) = VideoSponsorEligibility.Check(e, ratings.TryGetValue(e.DirectoryEntryId, out var avg) ? avg : null, now);
                     return new VideoSponsorListingRow
                     {
                         DirectoryEntryId = e.DirectoryEntryId,
@@ -792,7 +797,8 @@ namespace DirectoryManager.Web.Controllers
                 return (null, this.NotFound());
             }
 
-            var (canSponsor, _) = VideoSponsorEligibility.Check(entry, DateTime.UtcNow);
+            var averageRating = await this.reviewRepository.AverageRatingForEntryApprovedAsync(entry.DirectoryEntryId);
+            var (canSponsor, _) = VideoSponsorEligibility.Check(entry, averageRating, DateTime.UtcNow);
             if (!canSponsor)
             {
                 return (null, this.RedirectToAction(nameof(this.Start), new { q = entry.Name }));

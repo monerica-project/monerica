@@ -19,20 +19,20 @@ namespace DirectoryManager.Web.Services.Implementations
         private readonly IDirectoryEntryRepository entryRepo;
         private readonly IDirectoryEntryAdditionalSubcategoryRepository additionalRepo;
         private readonly ISubcategoryRepository subcategoryRepo;
-        private readonly ISponsoredListingRepository sponsoredListingRepo;
+        private readonly IDirectoryEntryReviewRepository reviewRepo;
 
         public SponsorableScopeService(
             IMemoryCache cache,
             IDirectoryEntryRepository entryRepo,
             IDirectoryEntryAdditionalSubcategoryRepository additionalRepo,
             ISubcategoryRepository subcategoryRepo,
-            ISponsoredListingRepository sponsoredListingRepo)
+            IDirectoryEntryReviewRepository reviewRepo)
         {
             this.cache = cache;
             this.entryRepo = entryRepo;
             this.additionalRepo = additionalRepo;
             this.subcategoryRepo = subcategoryRepo;
-            this.sponsoredListingRepo = sponsoredListingRepo;
+            this.reviewRepo = reviewRepo;
         }
 
         public async Task<bool> CategoryHasBuyerAsync(int categoryId) =>
@@ -52,7 +52,7 @@ namespace DirectoryManager.Web.Services.Implementations
             IEnumerable<DirectoryEntry> advertisers,
             IEnumerable<(int DirectoryEntryId, int SubCategoryId)> additionalPairs,
             IReadOnlyDictionary<int, Subcategory> subcategoriesById,
-            ISet<int> activeSponsorEntryIds,
+            IReadOnlyDictionary<int, double> averageRatings,
             int minimumDaysListed,
             DateTime nowUtc)
         {
@@ -63,7 +63,7 @@ namespace DirectoryManager.Web.Services.Implementations
             foreach (var e in advertisers)
             {
                 if (!SponsorshipEligibilityHelper.CanBuy(
-                        e.DirectoryStatus, e.CreateDate, activeSponsorEntryIds.Contains(e.DirectoryEntryId), minimumDaysListed, nowUtc))
+                        e.DirectoryStatus, e.CreateDate, averageRatings.TryGetValue(e.DirectoryEntryId, out var avg) ? avg : null, minimumDaysListed, nowUtc))
                 {
                     continue;
                 }
@@ -99,17 +99,17 @@ namespace DirectoryManager.Web.Services.Implementations
                 return cached;
             }
 
-            var advertisers = await this.entryRepo.GetAllowableAdvertisers().ConfigureAwait(false);
+            var advertisers = (await this.entryRepo.GetAllowableAdvertisers().ConfigureAwait(false)).ToList();
             var pairs = await this.additionalRepo.GetAllPairsAsync().ConfigureAwait(false);
             var subcategories = (await this.subcategoryRepo.GetAllAsync().ConfigureAwait(false))
                 .ToDictionary(s => s.SubCategoryId);
-            var active = await this.sponsoredListingRepo.GetActivelySponsoredDirectoryEntryIdsAsync().ConfigureAwait(false);
+            var ratings = await this.reviewRepo.GetAverageRatingsAsync(advertisers.Select(e => e.DirectoryEntryId).ToList()).ConfigureAwait(false);
 
             var scopes = Compute(
                 advertisers,
                 pairs,
                 subcategories,
-                active,
+                ratings,
                 DirectoryManager.Common.Constants.IntegerConstants.MinimumDaysListedBeforeSponsoring,
                 DateTime.UtcNow);
 

@@ -20,7 +20,7 @@
 
         <p class="text-muted">
             @Model.Rows.Count listing@(Model.Rows.Count == 1 ? "" : "s") with pending requests, oldest listing first.
-            A listing can sponsor once it is Verified and has been listed @Model.MinimumDaysListed days;
+            A listing can sponsor once it is Verified and has been listed @Model.MinimumDaysListed days (and, if reviewed, rated 3.0 or higher);
             <strong>@readyNow</strong> of these could sponsor as soon as they're verified.
         </p>
 

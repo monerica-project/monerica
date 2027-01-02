@@ -25,5 +25,12 @@ namespace DirectoryManager.Web.Tests.Helpers
             Assert.Equal(5, RevenueOpportunityService.ScopeId(SponsorshipType.CategorySponsor, 5, 75));
             Assert.Equal(75, RevenueOpportunityService.ScopeId(SponsorshipType.SubcategorySponsor, 5, 75));
         }
+
+        [Theory]
+        [InlineData(SponsorshipType.MainSponsor, null, "/sponsorship/waitlist?type=MainSponsor")]
+        [InlineData(SponsorshipType.CategorySponsor, 5, "/sponsorship/waitlist?type=CategorySponsor&typeId=5")]
+        [InlineData(SponsorshipType.SubcategorySponsor, 75, "/sponsorship/waitlist?type=SubcategorySponsor&typeId=75")]
+        public void WaitlistPath_OpensTheListForThatSpot(SponsorshipType type, int? scope, string expected)
+            => Assert.Equal(expected, RevenueOpportunityService.WaitlistPath(type, scope));
     }
 }

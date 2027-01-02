@@ -12,7 +12,7 @@ namespace DirectoryManager.Web.Services.Implementations
 {
     /// <summary>
     /// Accepts a sponsorship payment that reached BTCPay after the invoice timer ran out.
-    /// Rules (see <see cref="LatePaymentRules"/>): paid in full, every payment confirmed, received
+    /// Rules (see <see cref="LatePaymentRules"/>): paid in full or very nearly, every payment confirmed, received
     /// no later than the grace period after expiry, and the slot is still free (or it is a renewal).
     /// Anything else is left for the owner and noted on the invoice.
     /// </summary>
@@ -93,7 +93,7 @@ namespace DirectoryManager.Web.Services.Implementations
             var processorInvoice = await this.btcPay.GetInvoiceAsync(invoice.ProcessorInvoiceId).ConfigureAwait(false);
 
             // Payment details are only needed (and only fetched) for an expired invoice BTCPay says was paid.
-            var method = processorInvoice is { Status: "Expired", AdditionalStatus: "PaidLate" } || processorInvoice?.IsSettled == true
+            var method = LatePaymentRules.IsExpiredWithPayment(processorInvoice) || processorInvoice?.IsSettled == true
                 ? await this.btcPay.GetXmrPaymentMethodAsync(invoice.ProcessorInvoiceId).ConfigureAwait(false)
                 : null;
             var check = LatePaymentRules.Evaluate(processorInvoice, method, this.grace);
@@ -120,7 +120,7 @@ namespace DirectoryManager.Web.Services.Implementations
                 {
                     await this.NoteForOwnerAsync(invoice, "LatePaymentSlotTaken", check).ConfigureAwait(false);
                 }
-                else if (slot == LatePaymentOutcome.SlotHeld && DateTime.UtcNow - invoice.CreateDate > HeldTooLong)
+                else if (slot == LatePaymentOutcome.SlotHeld && DateTime.UtcNow - (check.LastReceivedUtc ?? invoice.CreateDate) > HeldTooLong)
                 {
                     // Someone else has kept the slot on hold for hours (a busy day, or a competitor
                     // refreshing a hold on purpose). The automatic re-checks stop after a while, so
@@ -287,8 +287,10 @@ namespace DirectoryManager.Web.Services.Implementations
                 var until = invoice.CampaignEndDate.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) + " UTC";
                 var subject = $"Payment received: {listing} sponsorship on {siteName} is live";
 
+                // Expired but not late means the amount was slightly short.
+                var why = check.MinutesLate > 0 ? "arrived after the invoice timer had run out" : "was slightly less than the invoice amount";
                 var text =
-                    $"Your payment for \"{invoice.InvoiceDescription}\" arrived after the invoice timer had run out.\n\n" +
+                    $"Your payment for \"{invoice.InvoiceDescription}\" {why}.\n\n" +
                     $"We accepted it anyway. You do not need to pay again or contact us.\n\n" +
                     $"Listing: {listing}\n" +
                     $"Sponsored until: {until}\n" +
@@ -297,7 +299,7 @@ namespace DirectoryManager.Web.Services.Implementations
 
                 string E(string s) => WebUtility.HtmlEncode(s);
                 var html =
-                    $"<p>Your payment for <strong>{E(invoice.InvoiceDescription)}</strong> arrived after the invoice timer had run out.</p>" +
+                    $"<p>Your payment for <strong>{E(invoice.InvoiceDescription)}</strong> {why}.</p>" +
                     $"<p><strong>We accepted it anyway.</strong> You do not need to pay again or contact us.</p>" +
                     $"<p>Listing: <strong>{E(listing)}</strong><br>Sponsored until: <strong>{E(until)}</strong><br>Order ID: {E(invoice.InvoiceId.ToString())}</p>" +
                     $"<p>Thank you for supporting {E(siteName)}.</p>";

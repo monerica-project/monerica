@@ -66,6 +66,7 @@ namespace DirectoryManager.Web.Tests.Helpers
             yield return new object[] { "business", new SubmissionRequest { FoundedYear = "2019" } };
             yield return new object[] { "business", new SubmissionRequest { Note = "Use code XMR10" } };
             yield return new object[] { "kyc-javascript", new SubmissionRequest { KycPolicy = KycPolicy.MandatoryKyc } };
+            yield return new object[] { "kyc-javascript", new SubmissionRequest { KycPolicyUrl = "https://example.com/terms" } };
             yield return new object[] { "kyc-javascript", new SubmissionRequest { SiteJavaScript = SiteJavaScript.None } };
             yield return new object[] { "restrictions", new SubmissionRequest { TorPolicy = TorPolicy.Allowed } };
             yield return new object[] { "exchanges", new SubmissionRequest { Liquidity = Liquidity.Own } };

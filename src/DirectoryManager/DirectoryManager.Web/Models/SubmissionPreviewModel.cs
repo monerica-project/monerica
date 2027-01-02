@@ -4,6 +4,9 @@ namespace DirectoryManager.Web.Models
 {
     public class SubmissionPreviewModel
     {
+        /// <summary>Page the submitter gave for the site's KYC policy.</summary>
+        public string? KycPolicyUrl { get; set; }
+
         required public DirectoryEntryViewModel DirectoryEntryViewModel { get; set; }
         public string? NoteToAdmin { get; set; }
         public int SubmissionId { get; set; }

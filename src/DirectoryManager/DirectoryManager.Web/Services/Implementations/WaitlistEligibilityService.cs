@@ -14,18 +14,18 @@ namespace DirectoryManager.Web.Services.Implementations
         private readonly IDirectoryEntryRepository entryRepo;
         private readonly ISubcategoryRepository subcategoryRepo;
         private readonly IDirectoryEntryAdditionalSubcategoryRepository additionalSubcategoryRepo;
-        private readonly ISponsoredListingRepository sponsoredListingRepo;
+        private readonly IDirectoryEntryReviewRepository reviewRepo;
 
         public WaitlistEligibilityService(
             IDirectoryEntryRepository entryRepo,
             ISubcategoryRepository subcategoryRepo,
             IDirectoryEntryAdditionalSubcategoryRepository additionalSubcategoryRepo,
-            ISponsoredListingRepository sponsoredListingRepo)
+            IDirectoryEntryReviewRepository reviewRepo)
         {
             this.entryRepo = entryRepo;
             this.subcategoryRepo = subcategoryRepo;
             this.additionalSubcategoryRepo = additionalSubcategoryRepo;
-            this.sponsoredListingRepo = sponsoredListingRepo;
+            this.reviewRepo = reviewRepo;
         }
 
         /// <returns>Waitlist row id → (eligible now, short reason when not).</returns>
@@ -50,7 +50,7 @@ namespace DirectoryManager.Web.Services.Implementations
             }
 
             var subcategories = (await this.subcategoryRepo.GetAllAsync()).ToDictionary(s => s.SubCategoryId);
-            var activeSponsors = await this.sponsoredListingRepo.GetActivelySponsoredDirectoryEntryIdsAsync();
+            var ratings = await this.reviewRepo.GetAverageRatingsAsync(entries.Keys.ToList());
             var alternatives = new Dictionary<int, List<(int SubCategoryId, bool SponsorshipDisabled)>>();
             var now = DateTime.UtcNow;
 
@@ -80,7 +80,7 @@ namespace DirectoryManager.Web.Services.Implementations
                     mainSub?.CategoryId,
                     mainSub?.SponsorshipDisabled == true,
                     alts,
-                    activeSponsors.Contains(eid),
+                    ratings.TryGetValue(eid, out var avg) ? avg : null,
                     DirectoryManager.Common.Constants.IntegerConstants.MinimumDaysListedBeforeSponsoring,
                     now);
             }

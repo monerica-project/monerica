@@ -126,6 +126,7 @@
 
         <section class="backers">
             <h2 class="section-title">Main Sponsors</h2>
+            @await Html.PartialAsync("_TrustRules", "line")
             <div class="backers-grid">
                 @foreach (var vm in shownVms)
                 {

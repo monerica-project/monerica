@@ -190,6 +190,7 @@ namespace DirectoryManager.Web.Controllers
                 LiquidityLabel = e.Liquidity.IsPubliclyShown() ? DirectoryManager.Utilities.Helpers.EnumHelper.GetDescription(e.Liquidity) : null,
                 RateLabel = e.RateType.IsShown() ? DirectoryManager.Utilities.Helpers.EnumHelper.GetDescription(e.RateType) : null,
                 FoundedYear = e.FoundedDate?.Year,
+                ListedSince = e.CreateDate,
                 WebsiteUrl = string.IsNullOrWhiteSpace(e.Link) ? null : e.Link,
                 TorUrl = tor,
             };

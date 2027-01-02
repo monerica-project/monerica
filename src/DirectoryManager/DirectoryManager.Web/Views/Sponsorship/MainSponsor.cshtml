@@ -186,14 +186,8 @@
     }
 
     @* ---- Eligibility ---- *@
-    <div class="panel u-mt-14px">
-        <strong>Who can buy the Main slot (both required):</strong>
-        <ol class="u-m-6px-0-0-18px">
-            <li>Your listing is <strong>Verified</strong> (the green checkmark &#9989;).</li>
-            <li>Your listing has been in the directory for at least <strong>@DirectoryManager.Common.Constants.IntegerConstants.MinimumDaysListedBeforeSponsoring days</strong>.</li>
-        </ol>
-        <span class="u-dim-85">Searching your listing above tells you exactly if it qualifies. Already a current sponsor? You can always renew.</span>
-    </div>
+    @await Html.PartialAsync("_TrustRules", "buyer")
+    <p class="u-dim-85">Search your listing above to see exactly if it qualifies.</p>
 
     @* The chart plots past purchases; with none there is nothing to show. *@
     @if (Model.RecentPaid?.Items != null && Model.RecentPaid.Items.Any())

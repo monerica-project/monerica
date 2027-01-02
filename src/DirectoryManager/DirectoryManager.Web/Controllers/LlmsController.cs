@@ -237,8 +237,7 @@ namespace DirectoryManager.Web.Controllers
                     status = e.DirectoryStatus.ToString(),
                     warning = isScam ? "Listed as a scam: do not use." : null,
                     kycPolicy = e.KycPolicy is { } k && k != KycPolicy.Unknown ? EnumHelper.GetDescription(k) : null,
-                    liquidity = e.Liquidity is Liquidity.Own or Liquidity.Mixed or Liquidity.ThirdParty
-                        or Liquidity.OwnAndThirdParty or Liquidity.VariesByProvider
+                    liquidity = e.Liquidity.IsPubliclyShown()
                         ? EnumHelper.GetDescription(e.Liquidity)
                         : null,
                     rates = e.RateType.IsShown() ? EnumHelper.GetDescription(e.RateType) : null,
@@ -403,8 +402,7 @@ namespace DirectoryManager.Web.Controllers
                 facts.Add($"KYC: {EnumHelper.GetDescription(kyc)}");
             }
 
-            if (entry.Liquidity is Liquidity.Own or Liquidity.Mixed or Liquidity.ThirdParty
-                or Liquidity.OwnAndThirdParty or Liquidity.VariesByProvider)
+            if (entry.Liquidity.IsPubliclyShown())
             {
                 facts.Add($"Liquidity: {EnumHelper.GetDescription(entry.Liquidity)}");
             }
